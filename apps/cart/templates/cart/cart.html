@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load l10n %}
+
+{% block language %}fa{% endblock %}
+{% block direction %}rtl{% endblock %}
+{% block title %}سبد خرید | کافه وب{% endblock %}
+{% block body_class %}bg-landing-background font-landing text-landing-ink antialiased{% endblock %}
+
+{% block content %}
+  <main class="mx-auto max-w-5xl px-4 py-8 sm:px-8 sm:py-12">
+    <a class="text-sm font-bold text-landing-blue underline" href="{% url 'catalog:product-list' %}">محصولات</a>
+    <h1 class="mt-4 text-3xl font-extrabold sm:text-4xl">سبد خرید</h1>
+    {% for message in messages %}
+      <p class="mt-4 rounded-lg bg-red-50 px-4 py-3 text-red-800" role="alert">{{ message }}</p>
+    {% endfor %}
+    {% if cart.rows %}
+      <ul class="mt-6 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
+        {% for row in cart.rows %}
+          {% with line=row.line product=row.line.product %}
+            <li class="grid min-w-0 gap-4 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-6">
+              <div class="min-w-0">
+                <h2 class="wrap-anywhere text-lg font-bold">
+                  {% if row.product_visible %}
+                    <a class="hover:text-landing-blue hover:underline" href="{% url 'catalog:product-detail' product.pk %}">{{ product.name }}</a>
+                  {% else %}
+                    {{ product.name }}
+                  {% endif %}
+                </h2>
+                <p class="mt-1 text-sm text-slate-700">قیمت واحد: <bdi>{{ product.sale_price_toman }}</bdi> تومان</p>
+                <p class="mt-1 font-bold"><bdi>{{ row.amount_toman }}</bdi> تومان</p>
+              </div>
+              <div class="flex flex-wrap items-end gap-3">
+                {% if row.product_visible and product.can_order %}
+                  <form action="{% url 'cart:update' line.pk %}" method="post" class="flex flex-wrap items-end gap-2">
+                    {% csrf_token %}
+                    <div>
+                      <label class="block text-sm" for="quantity-{{ line.pk }}">مقدار {{ product.name }}</label>
+                      <input class="mt-1 w-32 rounded-lg border border-slate-300 px-2 py-2" id="quantity-{{ line.pk }}" name="quantity" type="number" step="any" min="0.001" value="{{ line.quantity|unlocalize }}" dir="ltr" required>
+                    </div>
+                    <button class="rounded-lg border border-landing-blue px-3 py-2 font-bold text-landing-blue hover:bg-blue-50" type="submit">به‌روزرسانی</button>
+                  </form>
+                {% else %}
+                  <p class="text-sm text-amber-900">در دسترس نیست</p>
+                {% endif %}
+                <form action="{% url 'cart:remove' line.pk %}" method="post">
+                  {% csrf_token %}
+                  <button class="rounded-lg px-2 py-2 text-red-800 underline" type="submit">حذف</button>
+                </form>
+              </div>
+            </li>
+          {% endwith %}
+        {% endfor %}
+      </ul>
+      <p class="mt-6 flex flex-wrap justify-between gap-2 rounded-xl bg-slate-100 p-4 text-lg font-extrabold">
+        <span>جمع سبد</span>
+        <span><bdi>{{ cart.total_toman }}</bdi> تومان</span>
+      </p>
+    {% else %}
+      <p class="mt-6 rounded-xl border border-slate-200 bg-white p-6">سبد خرید شما خالی است.</p>
+    {% endif %}
+  </main>
+{% endblock %}

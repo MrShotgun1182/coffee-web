@@ -1,0 +1,69 @@
+from uuid import UUID
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import redirect_to_login
+from django.core.exceptions import ObjectDoesNotExist, ValidationError
+from django.http import Http404, HttpRequest, HttpResponse
+from django.shortcuts import redirect, render
+from django.urls import reverse
+from django.views.decorators.http import require_POST, require_safe
+
+from cart import actions as cart_actions
+from cart.forms import CartQuantityForm
+
+
+def _show_quantity_errors(request: HttpRequest, form: CartQuantityForm) -> None:
+    for error in form.errors.get("quantity", ()):
+        messages.error(request, error)
+
+
+@login_required
+@require_safe
+def CartView(request: HttpRequest) -> HttpResponse:
+    return render(request, "cart/cart.html", {"cart": cart_actions.ViewCartAction(request.user.pk)})
+
+
+@require_POST
+def AddCartLineView(request: HttpRequest, product_id: UUID) -> HttpResponse:
+    product_url = reverse("catalog:product-detail", args=[product_id])
+    if not request.user.is_authenticated:
+        return redirect_to_login(product_url)
+    form = CartQuantityForm(request.POST)
+    if not form.is_valid():
+        _show_quantity_errors(request, form)
+        return redirect(product_url)
+    try:
+        cart_actions.AddCartLineAction(request.user.pk, product_id, form.cleaned_data["quantity"])
+    except ValidationError as error:
+        messages.error(request, error.messages[0])
+        if error.code == "product_unavailable":
+            return redirect("cart:detail")
+        return redirect(product_url)
+    return redirect("cart:detail")
+
+
+@login_required
+@require_POST
+def UpdateCartLineView(request: HttpRequest, line_id: UUID) -> HttpResponse:
+    form = CartQuantityForm(request.POST)
+    if not form.is_valid():
+        _show_quantity_errors(request, form)
+        return redirect("cart:detail")
+    try:
+        cart_actions.UpdateCartLineAction(request.user.pk, line_id, form.cleaned_data["quantity"])
+    except ObjectDoesNotExist as error:
+        raise Http404 from error
+    except ValidationError as error:
+        messages.error(request, error.messages[0])
+    return redirect("cart:detail")
+
+
+@login_required
+@require_POST
+def RemoveCartLineView(request: HttpRequest, line_id: UUID) -> HttpResponse:
+    try:
+        cart_actions.RemoveCartLineAction(request.user.pk, line_id)
+    except ObjectDoesNotExist as error:
+        raise Http404 from error
+    return redirect("cart:detail")

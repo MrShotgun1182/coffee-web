@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load l10n %}
 
 {% block title %}{{ product.name }} | Coffee Web{% endblock %}
 
@@ -34,6 +35,26 @@
           <dt>Order step</dt><dd>{{ product.quantity_step }}</dd>
         </dl>
         {% if product.description %}<p class="whitespace-pre-line">{{ product.description }}</p>{% endif %}
+        {% for message in messages %}
+          <p role="alert" lang="fa" dir="rtl" class="rounded-lg bg-red-50 p-3 text-red-800">{{ message }}</p>
+        {% endfor %}
+        {% if product.can_order %}
+          {% if user.is_authenticated %}
+            <form method="post" action="{% url 'cart:add' product.pk %}" lang="fa" dir="rtl" class="flex flex-wrap items-end justify-end gap-3">
+              {% csrf_token %}
+              <div>
+                <label for="add-quantity" class="block text-sm">مقدار سفارش</label>
+                <input id="add-quantity" name="quantity" type="number" min="0.001" step="any" value="{{ product.min_order_quantity|unlocalize }}" required dir="ltr" class="mt-1 w-28 rounded-lg border border-slate-300 px-3 py-2">
+              </div>
+              <button type="submit" class="rounded-lg bg-landing-blue px-4 py-2 font-bold text-white hover:bg-blue-800">افزودن به سبد</button>
+            </form>
+          {% else %}
+            <a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}" lang="fa" dir="rtl" class="inline-flex rounded-lg bg-landing-blue px-4 py-2 font-bold text-white hover:bg-blue-800">افزودن به سبد</a>
+          {% endif %}
+        {% endif %}
+        {% if user.is_authenticated %}
+          <p><a href="{% url 'cart:detail' %}" lang="fa" dir="rtl" class="text-landing-blue underline">مشاهدهٔ سبد خرید</a></p>
+        {% endif %}
       </section>
     </div>
   </main>

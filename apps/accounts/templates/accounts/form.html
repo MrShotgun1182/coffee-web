@@ -7,6 +7,7 @@
     <h1 class="text-3xl font-semibold">{{ title }}</h1>
     <form method="post" class="space-y-4 rounded-lg border border-stone-200 bg-white p-6 [&_input]:block [&_input]:w-full [&_input]:rounded [&_input]:border [&_input]:p-2 [&_.errorlist]:text-red-700">
       {% csrf_token %}
+      {% if return_to %}<input type="hidden" name="next" value="{{ return_to }}">{% endif %}
       {{ form.as_p }}
       <button class="rounded bg-stone-900 px-4 py-2 text-white" type="submit">{{ submit }}</button>
     </form>

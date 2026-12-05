@@ -45,3 +45,10 @@ def GetPublicProductRepository(product_id: UUID) -> catalog_models.ProductModel 
 PUBLIC_CATEGORY = Q(category__is_active=True) & (
     Q(category__parent__isnull=True) | Q(category__parent__is_active=True)
 )
+
+
+def GetOrderableProductRepository(product_id: UUID) -> catalog_models.ProductModel | None:
+    """Return a publicly visible product with both ordering flags enabled."""
+    return catalog_models.ProductModel.objects.filter(
+        PUBLIC_CATEGORY, pk=product_id, is_active=True, is_orderable=True,
+    ).first()

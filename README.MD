@@ -24,7 +24,7 @@ frontend sources, regenerate the stylesheet with `docker compose up --build -d`.
 
 ```sh
 docker compose exec web python manage.py check
-docker compose exec web python manage.py test accounts catalog
+docker compose exec web python manage.py test accounts catalog cart
 docker compose down
 ```
 
@@ -50,7 +50,7 @@ if the old stack is running. Then run migrations on the new database:
 ```sh
 WEB_PORT=8001 docker compose -p coffee-web-accounts up --build -d
 WEB_PORT=8001 docker compose -p coffee-web-accounts exec web python manage.py migrate
-WEB_PORT=8001 docker compose -p coffee-web-accounts exec web python manage.py test accounts catalog
+WEB_PORT=8001 docker compose -p coffee-web-accounts exec web python manage.py test accounts catalog cart
 ```
 
 Use the same project name for subsequent commands. This starts an empty
@@ -79,3 +79,10 @@ in the `product_media` Compose volume. The development server serves them
 at `/media/` with debug enabled. Configure persistent media serving
 separately when deploying. Adding to the cart is planned for a later change
 and will require login.
+
+## Shopping cart
+
+Open a visible, orderable product from `/products/`, sign in if prompted,
+then submit the quantity on the product page. Review or edit saved lines
+at `/cart/`. Cart amounts are estimates with per-line rounding to whole
+toman. Apply migrations after rebuilding the image to enable the cart.

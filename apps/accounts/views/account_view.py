@@ -5,6 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from django.views.decorators.http import require_http_methods
 
@@ -30,13 +31,20 @@ def RegisterView(request: HttpRequest) -> HttpResponse:
 
 @require_http_methods(["GET", "HEAD", "POST"])
 def LoginView(request: HttpRequest) -> HttpResponse:
+    return_to = request.POST.get("next", request.GET.get("next", ""))
+    if not return_to.startswith("/") or not url_has_allowed_host_and_scheme(
+        return_to, allowed_hosts=set(), require_https=request.is_secure(),
+    ):
+        return_to = ""
     if request.user.is_authenticated:
-        return redirect("accounts:profile")
+        return redirect(return_to or "accounts:profile")
     form = LoginForm(request, data=request.POST if request.method == "POST" else None)
     if form.is_valid():
         login(request, form.get_user())
-        return redirect("accounts:profile")
-    return render(request, "accounts/form.html", {"form": form, "title": "Sign in", "submit": "Sign in"})
+        return redirect(return_to or "accounts:profile")
+    return render(request, "accounts/form.html", {
+        "form": form, "title": "Sign in", "submit": "Sign in", "return_to": return_to,
+    })
 
 
 @require_POST

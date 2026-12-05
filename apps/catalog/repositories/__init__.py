@@ -19,6 +19,7 @@ __all__ = [
 from .product_repository import (
     CategoryHasProductsRepository,
     ClearOtherPrimaryImagesRepository,
+    GetOrderableProductRepository,
     GetPublicProductRepository,
     ListPublicProductsRepository,
     SaveProductRepository,
@@ -27,6 +28,7 @@ from .product_repository import (
 __all__ += [
     "CategoryHasProductsRepository",
     "ClearOtherPrimaryImagesRepository",
+    "GetOrderableProductRepository",
     "GetPublicProductRepository",
     "ListPublicProductsRepository",
     "SaveProductRepository",
