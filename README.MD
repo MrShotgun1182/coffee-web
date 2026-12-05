@@ -98,9 +98,10 @@ confirmed prices. Readiness does not submit an order.
 
 ## Development seed data
 
-After applying migrations, seed sample data on a development database:
+Apply any pending migrations before seeding a development database:
 
 ```sh
+docker compose exec web python manage.py migrate
 docker compose exec web python manage.py seed_demo
 ```
 

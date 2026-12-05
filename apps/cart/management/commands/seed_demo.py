@@ -6,7 +6,8 @@ from uuid import NAMESPACE_URL, UUID, uuid5
 from django.conf import settings
 from django.core.files import File
 from django.core.management.base import BaseCommand, CommandError, CommandParser
-from django.db import transaction
+from django.db import connection, transaction
+from django.db.migrations.executor import MigrationExecutor
 
 from accounts import models as accounts_models
 from cart import models as cart_models
@@ -48,6 +49,11 @@ class Command(BaseCommand):
     def handle(self, *args: object, catalog_only: bool, **options: object) -> None:
         if not settings.DEBUG:
             raise CommandError("seed_demo is available only in the development environment (DEBUG=True).")
+        executor = MigrationExecutor(connection)
+        if executor.migration_plan(executor.loader.graph.leaf_nodes()):
+            raise CommandError(
+                "Apply pending migrations before seeding: docker compose exec web python manage.py migrate"
+            )
         with transaction.atomic():
             catalog_repositories.LockCategoryHierarchyRepository()
             products = self.seed_catalog()

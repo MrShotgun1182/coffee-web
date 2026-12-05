@@ -2,6 +2,8 @@ from io import StringIO
 from tempfile import TemporaryDirectory
 
 from django.core.management import CommandError, call_command
+from django.db import connection
+from django.db.migrations.recorder import MigrationRecorder
 from django.test import TestCase
 
 from accounts import models as accounts_models
@@ -55,3 +57,9 @@ class SeedDemoTests(TestCase):
             self.assertEqual(catalog_models.ProductModel.objects.count(), 5)
             self.assertFalse(accounts_models.UserModel.objects.exists())
             self.assertFalse(cart_models.CartSettingsModel.objects.exists())
+
+    def test_pending_migrations_stop_seed_before_writes(self) -> None:
+        MigrationRecorder(connection).record_unapplied("cart", "0002_cartsettingsmodel")
+        with self.settings(DEBUG=True), self.assertRaisesMessage(CommandError, "Apply pending migrations"):
+            call_command("seed_demo", stdout=StringIO())
+        self.assertFalse(catalog_models.CategoryModel.objects.exists())
