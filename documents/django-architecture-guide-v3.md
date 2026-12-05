@@ -55,7 +55,7 @@ my_project/
 │   ├── src/                      # Raw CSS files & input styles for Tailwind
 │   │   └── input.css
 │   ├── package.json              # Compilation scripts for Tailwind
-│   └── tailwind.config.js        # Custom Tailwind configuration
+│   └── package-lock.json        # Locked frontend dependencies
 │
 ├── static/                       # Final compiled static output (final CSS files)
 │   └── css/
@@ -194,28 +194,9 @@ All application-owned functions and methods, including private helpers, MUST ann
 
 All project-owned Django templates MUST use Tailwind CSS utility classes for styling. This requirement applies to both shared templates in `templates/` and app-local templates in `apps/<app>/templates/<app>/`.
 
-To allow the frontend layer to monitor and compile utility classes used in HTML files across both global templates and application-level templates, configure `frontend/tailwind.config.js` as follows:
+The Tailwind CSS v4 entry point is `frontend/src/input.css`. It declares the source paths for shared templates, app-local content, and frontend sources.
 
-```javascript
-/** @type {import('tailwindcss').Config} */
-module.exports = {
-  content: [
-    // Watch project root templates
-    "../templates/**/*.html",
-    // Watch all app templates inside apps directory
-    "../apps/**/templates/**/*.html",
-    // Watch frontend JavaScript files if any
-    "./src/**/*.js",
-  ],
-  theme: {
-    extend: {},
-  },
-  plugins: [],
-}
-```
-
-> **Build Note:** In `frontend/package.json`, set the build script so that compiled CSS output is generated directly into the project root's `static` directory:  
-> `"build": "tailwindcss -i ./src/input.css -o ../static/css/output.css --watch"`
+Run `npm run build` inside the frontend Docker build stage. The stage installs locked dependencies with `npm ci` and writes the compiled stylesheet to `static/css/output.css`. The Django image copies that stylesheet from the frontend stage and the base template loads it through Django's static tag.
 
 ---
 
@@ -395,7 +376,7 @@ Repository methods must document missing-record behavior, locking requirements, 
 - Audit package aliases, public exports, circular imports, and type-checker results.
 - Audit direct ORM access, model saves, lazy relations, and serializer-driven writes outside the persistence boundary.
 
-The existing frontend, template configuration, and Tailwind build instructions are retained from v1. The application import convention and type-hinting requirements are revised in v3. They are not revised or version-validated by this architecture change.
+The application import convention and type-hinting requirements are revised in v3.
 
 ## 12. Docker and Docker Compose
 
