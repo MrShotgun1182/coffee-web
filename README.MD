@@ -30,3 +30,31 @@ docker compose down
 
 See the [requirements](documents/srs.md) and
 [architecture guide](documents/django-architecture-guide-v3.md) for the application design.
+
+## Accounts
+
+Open `/accounts/register/` to create a customer account. Use an Iranian
+mobile number in local or international form and a password. For the
+initial administrator, run the trusted Django management command and use
+the resulting credentials at `/admin/`:
+
+```sh
+docker compose exec web python manage.py createsuperuser
+```
+
+The previous scaffold used Django's default user model. For a database that
+already applied its auth migrations, preserve the original volume and
+launch this version with a new Compose project name and unused host port
+if the old stack is running. Then run migrations on the new database:
+
+```sh
+WEB_PORT=8001 docker compose -p coffee-web-accounts up --build -d
+WEB_PORT=8001 docker compose -p coffee-web-accounts exec web python manage.py migrate
+WEB_PORT=8001 docker compose -p coffee-web-accounts exec web python manage.py test accounts
+```
+
+Use the same project name for subsequent commands. This starts an empty
+database. If existing data needs to move, prepare and rehearse a migration
+against a backup before switching. To roll back, stop the new stack with
+`docker compose -p coffee-web-accounts down`, then use the prior app version
+with its original Compose project and database volume.
