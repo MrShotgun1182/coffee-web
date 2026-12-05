@@ -192,6 +192,8 @@ All application-owned functions and methods, including private helpers, MUST ann
 
 ## 6. Tailwind CSS Configuration in Frontend Directory
 
+All project-owned Django templates MUST use Tailwind CSS utility classes for styling. This requirement applies to both shared templates in `templates/` and app-local templates in `apps/<app>/templates/<app>/`.
+
 To allow the frontend layer to monitor and compile utility classes used in HTML files across both global templates and application-level templates, configure `frontend/tailwind.config.js` as follows:
 
 ```javascript
