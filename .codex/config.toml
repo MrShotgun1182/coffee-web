@@ -1,0 +1,2 @@
+# Use cached web search for Codex sessions in this project.
+web_search = "cached"
