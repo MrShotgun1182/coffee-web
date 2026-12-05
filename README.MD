@@ -24,7 +24,7 @@ frontend sources, regenerate the stylesheet with `docker compose up --build -d`.
 
 ```sh
 docker compose exec web python manage.py check
-docker compose exec web python manage.py test accounts
+docker compose exec web python manage.py test accounts catalog
 docker compose down
 ```
 
@@ -50,7 +50,7 @@ if the old stack is running. Then run migrations on the new database:
 ```sh
 WEB_PORT=8001 docker compose -p coffee-web-accounts up --build -d
 WEB_PORT=8001 docker compose -p coffee-web-accounts exec web python manage.py migrate
-WEB_PORT=8001 docker compose -p coffee-web-accounts exec web python manage.py test accounts
+WEB_PORT=8001 docker compose -p coffee-web-accounts exec web python manage.py test accounts catalog
 ```
 
 Use the same project name for subsequent commands. This starts an empty
@@ -58,3 +58,11 @@ database. If existing data needs to move, prepare and rehearse a migration
 against a backup before switching. To roll back, stop the new stack with
 `docker compose -p coffee-web-accounts down`, then use the prior app version
 with its original Compose project and database volume.
+
+## Catalog categories
+
+After applying the catalog migration, open `/admin/catalog/categorymodel/`
+with an administrator account. Create root categories and one level of
+children. Use **Sort order** to order siblings and **Is active** to control
+visibility. Deactivating a root also hides its children from customer-facing
+catalog reads while preserving their own active settings.
