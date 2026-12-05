@@ -1,0 +1,57 @@
+from io import StringIO
+from tempfile import TemporaryDirectory
+
+from django.core.management import CommandError, call_command
+from django.test import TestCase
+
+from accounts import models as accounts_models
+from cart import actions as cart_actions
+from cart import models as cart_models
+from catalog import models as catalog_models
+
+
+class SeedDemoTests(TestCase):
+    def test_seed_creates_useful_carts_and_preserves_existing_changes(self) -> None:
+        with TemporaryDirectory() as media, self.settings(DEBUG=True, MEDIA_ROOT=media):
+            first_output = StringIO()
+            call_command("seed_demo", stdout=first_output)
+            customer = accounts_models.UserModel.objects.get(mobile="+989000000001")
+            review = accounts_models.UserModel.objects.get(mobile="+989000000002")
+            self.assertTrue(cart_actions.ViewCartAction(customer.pk).is_ready)
+            self.assertFalse(cart_actions.ViewCartAction(review.pk).is_ready)
+            self.assertTrue(any(row.price_changed for row in cart_actions.ViewCartAction(review.pk).rows))
+            self.assertTrue(any(not row.quantity_valid for row in cart_actions.ViewCartAction(review.pk).rows))
+            self.assertFalse(customer.is_staff)
+            for image in catalog_models.ProductImageModel.objects.all():
+                self.assertTrue(image.image.storage.exists(image.image.name))
+
+            password_hash = customer.password
+            product = catalog_models.ProductModel.objects.get(sku="DEMO-BEANS")
+            product.sale_price_toman = 1
+            product.save(update_fields=["sale_price_toman"])
+            cart_models.CartLineModel.objects.filter(cart__customer=customer).delete()
+            cart_models.CartSettingsModel.objects.update(minimum_order_amount=0)
+
+            second_output = StringIO()
+            call_command("seed_demo", stdout=second_output)
+            customer.refresh_from_db()
+            product.refresh_from_db()
+            self.assertEqual(customer.password, password_hash)
+            self.assertEqual(product.sale_price_toman, 1)
+            self.assertFalse(cart_models.CartLineModel.objects.filter(cart__customer=customer).exists())
+            self.assertEqual(cart_models.CartSettingsModel.objects.get().minimum_order_amount, 0)
+            self.assertEqual(catalog_models.CategoryModel.objects.count(), 7)
+            self.assertEqual(catalog_models.ProductModel.objects.count(), 5)
+            self.assertEqual(catalog_models.ProductImageModel.objects.count(), 3)
+            self.assertEqual(accounts_models.UserModel.objects.count(), 2)
+            self.assertIn("generated password", first_output.getvalue())
+            self.assertNotIn("generated password", second_output.getvalue())
+
+    def test_catalog_only_and_development_guard(self) -> None:
+        with self.settings(DEBUG=False), self.assertRaises(CommandError):
+            call_command("seed_demo", stdout=StringIO())
+        with TemporaryDirectory() as media, self.settings(DEBUG=True, MEDIA_ROOT=media):
+            call_command("seed_demo", catalog_only=True, stdout=StringIO())
+            self.assertEqual(catalog_models.ProductModel.objects.count(), 5)
+            self.assertFalse(accounts_models.UserModel.objects.exists())
+            self.assertFalse(cart_models.CartSettingsModel.objects.exists())

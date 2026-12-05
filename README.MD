@@ -95,3 +95,23 @@ Set the optional minimum order amount at `/admin/cart/cartsettingsmodel/`.
 The default is zero toman until a setting is saved. The cart reports
 readiness after checking availability, quantity rules, and explicitly
 confirmed prices. Readiness does not submit an order.
+
+## Development seed data
+
+After applying migrations, seed sample data on a development database:
+
+```sh
+docker compose exec web python manage.py seed_demo
+```
+
+This creates sample root and child categories, products with and without
+images, two customer accounts, and example carts. The available cart
+belongs to `09000000001`. Use `09000000002` to see price confirmation,
+unavailable products, an invalid quantity, a hidden category, and a minimum-order shortfall.
+A new database gets an illustrative minimum of 500,000 toman. Existing
+settings, products, credentials, and carts are preserved.
+
+The command prints generated passwords only when the corresponding
+customers are created. To seed without customers, carts, or settings,
+use `seed_demo --catalog-only`. Provision a development administrator
+separately using `createsuperuser`.
