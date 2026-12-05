@@ -15,3 +15,19 @@ __all__ = [
     "LockCategoryHierarchyRepository",
     "SaveCategoryRepository",
 ]
+
+from .product_repository import (
+    CategoryHasProductsRepository,
+    ClearOtherPrimaryImagesRepository,
+    GetPublicProductRepository,
+    ListPublicProductsRepository,
+    SaveProductRepository,
+)
+
+__all__ += [
+    "CategoryHasProductsRepository",
+    "ClearOtherPrimaryImagesRepository",
+    "GetPublicProductRepository",
+    "ListPublicProductsRepository",
+    "SaveProductRepository",
+]

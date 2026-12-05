@@ -66,3 +66,16 @@ with an administrator account. Create root categories and one level of
 children. Use **Sort order** to order siblings and **Is active** to control
 visibility. Deactivating a root also hides its children from customer-facing
 catalog reads while preserving their own active settings.
+
+## Products
+
+Apply the latest migrations, then visit `/admin/catalog/productmodel/` as
+an administrator to manage products, pricing, availability, and images.
+Prices are entered and stored in toman per selling unit. A product can
+have no images. If you add images, select exactly one as primary.
+
+The public catalog is at `/products/`. The development stack stores uploads
+in the `product_media` Compose volume. The development server serves them
+at `/media/` with debug enabled. Configure persistent media serving
+separately when deploying. Adding to the cart is planned for a later change
+and will require login.

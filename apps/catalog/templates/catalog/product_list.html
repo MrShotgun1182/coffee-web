@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Products | Coffee Web{% endblock %}
+
+{% block content %}
+  <main class="mx-auto max-w-6xl px-6 py-12">
+    <h1 class="text-4xl font-semibold">Products</h1>
+    <ul class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {% for product in products %}
+        <li class="overflow-hidden rounded-xl border border-stone-200 bg-white">
+          <a class="block" href="{% url 'catalog:product-detail' product.pk %}">
+            {% if product.primary_images %}
+              {% with image=product.primary_images.0 %}
+                <img class="aspect-[4/3] w-full object-cover" src="{{ image.image.url }}" alt="{{ image.alt_text|default:product.name }}" loading="lazy">
+              {% endwith %}
+            {% else %}
+              <div class="grid aspect-[4/3] place-items-center bg-stone-100 text-sm text-stone-600">No image</div>
+            {% endif %}
+            <div class="space-y-2 p-5">
+              <h2 class="text-xl font-semibold">{{ product.name }}</h2>
+              <p>{{ product.sale_price_toman }} toman / {{ product.get_unit_display }}</p>
+              {% if not product.can_order %}
+                <p class="text-amber-900" lang="fa" dir="rtl">در دسترس نیست</p>
+              {% endif %}
+            </div>
+          </a>
+        </li>
+      {% empty %}
+        <li>No products are listed yet.</li>
+      {% endfor %}
+    </ul>
+  </main>
+{% endblock %}

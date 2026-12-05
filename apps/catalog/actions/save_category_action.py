@@ -18,6 +18,8 @@ def ValidateCategoryParentAction(category_id: UUID, parent_id: UUID | None) -> N
     catalog_services.ValidateCategoryParentService(
         category_id, parent, catalog_repositories.CategoryHasChildrenRepository(category_id),
     )
+    if catalog_repositories.CategoryHasProductsRepository(parent_id):
+        raise ValidationError("Move this category's products before adding children.", code="parent_has_products")
 
 
 @transaction.atomic

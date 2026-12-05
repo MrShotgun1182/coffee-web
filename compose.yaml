@@ -8,6 +8,7 @@ services:
       - ./apps:/app/apps
       - ./core:/app/core
       - ./templates:/app/templates
+      - product_media:/app/media
     depends_on:
       db:
         condition: service_healthy
@@ -30,3 +31,4 @@ services:
 
 volumes:
   postgres_data:
+  product_media:

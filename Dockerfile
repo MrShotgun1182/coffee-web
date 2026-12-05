@@ -6,9 +6,7 @@ RUN --mount=type=secret,id=proxy_ca \
     if [ -f /run/secrets/proxy_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/proxy_ca; fi; \
     npm ci
 
-COPY frontend/src ./src
-COPY apps /app/apps
-COPY templates /app/templates
+COPY . /app/
 RUN npm run build
 
 FROM python:3.13-slim

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} | Coffee Web{% endblock %}
+
+{% block content %}
+  <main class="mx-auto max-w-5xl space-y-8 px-6 py-12">
+    <a class="underline" href="{% url 'catalog:product-list' %}">Products</a>
+    <div class="grid gap-8 md:grid-cols-2">
+      <div class="grid gap-4">
+        {% for image in product.gallery %}
+          {% if image.is_primary %}
+            <img class="aspect-square w-full rounded-xl object-cover" src="{{ image.image.url }}" alt="{{ image.alt_text|default:product.name }}">
+          {% endif %}
+        {% empty %}
+          <div class="grid aspect-square place-items-center rounded-xl bg-stone-100 text-stone-600">No image</div>
+        {% endfor %}
+        {% for image in product.gallery %}
+          {% if not image.is_primary %}
+            <img class="aspect-square w-28 rounded-lg object-cover" src="{{ image.image.url }}" alt="{{ image.alt_text|default:product.name }}" loading="lazy">
+          {% endif %}
+        {% endfor %}
+      </div>
+      <section class="space-y-4">
+        <p>{{ product.category.name }}</p>
+        <h1 class="text-4xl font-semibold">{{ product.name }}</h1>
+        {% if product.brand %}<p>{{ product.brand }}</p>{% endif %}
+        <p class="text-xl font-semibold">{{ product.sale_price_toman }} toman / {{ product.get_unit_display }}</p>
+        {% if not product.can_order %}
+          <p class="text-amber-900" lang="fa" dir="rtl">در دسترس نیست</p>
+        {% endif %}
+        <dl class="grid grid-cols-2 gap-2">
+          <dt>Unit size</dt><dd>{{ product.unit_quantity }}</dd>
+          <dt>Minimum order</dt><dd>{{ product.min_order_quantity }}</dd>
+          <dt>Order step</dt><dd>{{ product.quantity_step }}</dd>
+        </dl>
+        {% if product.description %}<p class="whitespace-pre-line">{{ product.description }}</p>{% endif %}
+      </section>
+    </div>
+  </main>
+{% endblock %}

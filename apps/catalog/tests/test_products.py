@@ -1,0 +1,147 @@
+from decimal import Decimal
+from io import BytesIO
+from tempfile import TemporaryDirectory
+from uuid import uuid4
+
+from PIL import Image
+from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import IntegrityError, transaction
+from django.test import TestCase
+from django.urls import reverse
+
+from accounts import models as accounts_models
+from catalog import actions as catalog_actions
+from catalog import models as catalog_models
+
+
+def create_category(name: str, parent: catalog_models.CategoryModel | None = None) -> catalog_models.CategoryModel:
+    category = catalog_models.CategoryModel(name=name, parent=parent)
+    catalog_actions.SaveCategoryAction(category)
+    return category
+
+
+def image_upload(name: str) -> SimpleUploadedFile:
+    stream = BytesIO()
+    Image.new("RGB", (4, 4), "brown").save(stream, "PNG")
+    return SimpleUploadedFile(name, stream.getvalue(), content_type="image/png")
+
+
+class ProductTests(TestCase):
+    def setUp(self) -> None:
+        self.root = create_category("Coffee")
+        self.category = create_category("Beans", self.root)
+
+    def product(self, **fields: object) -> catalog_models.ProductModel:
+        attributes = {
+            "sku": uuid4().hex,
+            "name": "Roasted beans",
+            "category": self.category,
+            "unit": "kg",
+            "sale_price_toman": 72000,
+            **fields,
+        }
+        product = catalog_models.ProductModel(**attributes)
+        catalog_actions.SaveProductAction(product)
+        return product
+
+    def test_assignment_protects_the_leaf_in_both_directions(self) -> None:
+        with self.assertRaisesMessage(ValidationError, "Choose a category without children."):
+            self.product(category=self.root)
+        product = self.product()
+        occupied_root = create_category("Filters")
+        product.category = occupied_root
+        catalog_actions.SaveProductAction(product)
+        with self.assertRaisesMessage(ValidationError, "Move this category's products"):
+            create_category("Paper filters", occupied_root)
+
+    def test_quantity_rules_and_database_constraints(self) -> None:
+        product = self.product(sku="COFFEE", min_order_quantity=Decimal("0.500"), quantity_step=Decimal("0.250"))
+        for raw in ("0.500", "0.750", "1.000"):
+            self.assertTrue(product.accepts_quantity(Decimal(raw)))
+        for raw in ("0.250", "0.600", "NaN"):
+            self.assertFalse(product.accepts_quantity(Decimal(raw)))
+        pack = self.product(unit="pack", unit_quantity=Decimal("12"))
+        self.assertFalse(pack.accepts_quantity(Decimal("1.5")))
+        with self.assertRaises(ValidationError):
+            self.product(unit="pack", quantity_step=Decimal("0.5"))
+        for invalid in ({"sku": "COFFEE"}, {"sale_price_toman": -1}, {"quantity_step": 0}):
+            with self.assertRaises(IntegrityError), transaction.atomic():
+                self.product(**invalid)
+
+    def test_public_availability_and_category_visibility(self) -> None:
+        product_list = reverse("catalog:product-list")
+        for active, orderable in ((True, True), (True, False), (False, True), (False, False)):
+            product = self.product(is_active=active, is_orderable=orderable)
+            detail = reverse("catalog:product-detail", args=[product.pk])
+            response = self.client.get(detail)
+            self.assertContains(response, "72000 toman")
+            if active and orderable:
+                self.assertNotContains(response, "در دسترس نیست")
+            else:
+                self.assertContains(response, "در دسترس نیست")
+            self.assertContains(self.client.get(product_list), detail)
+        for category in (self.category, self.root):
+            category.is_active = False
+            catalog_actions.SaveCategoryAction(category)
+            self.assertNotContains(self.client.get(product_list), "Roasted beans")
+            self.assertEqual(self.client.get(detail).status_code, 404)
+            category.is_active = True
+            catalog_actions.SaveCategoryAction(category)
+
+
+class ProductAdminTests(TestCase):
+    def setUp(self) -> None:
+        self.category = create_category("Coffee")
+        self.client.force_login(accounts_models.UserModel.objects.create_superuser("09123456789", "Sample-pass-24!"))
+        self.add_url = reverse("admin:catalog_productmodel_add")
+
+    def payload(self, total: int, initial: int = 0) -> dict[str, object]:
+        return {
+            "sku": "BEANS", "name": "Beans", "category": self.category.pk, "unit": "pack",
+            "unit_quantity": "12", "min_order_quantity": "1", "quantity_step": "1", "sale_price_toman": "72000",
+            "is_active": "on", "is_orderable": "on", "images-TOTAL_FORMS": total, "images-INITIAL_FORMS": initial,
+        }
+
+    def test_empty_gallery_is_allowed(self) -> None:
+        self.assertEqual(self.client.post(self.add_url, self.payload(0)).status_code, 302)
+        product = catalog_models.ProductModel.objects.get()
+        self.assertContains(self.client.get(reverse("catalog:product-detail", args=[product.pk])), "No image")
+
+    def test_nonempty_gallery_requires_one_primary(self) -> None:
+        for selected in (False, True):
+            payload = self.payload(2)
+            for index in range(2):
+                payload[f"images-{index}-image"] = image_upload(f"{index}.png")
+                payload[f"images-{index}-sort_order"] = index
+                if selected:
+                    payload[f"images-{index}-is_primary"] = "on"
+            self.assertContains(self.client.post(self.add_url, payload), "Choose exactly one primary image")
+        self.assertFalse(catalog_models.ProductModel.objects.exists())
+
+    def test_primary_replacement_is_saved_and_displayed(self) -> None:
+        with TemporaryDirectory() as media, self.settings(MEDIA_ROOT=media):
+            payload = self.payload(2)
+            for index in range(2):
+                payload[f"images-{index}-image"] = image_upload(f"{index}.png")
+                payload[f"images-{index}-sort_order"] = index
+            payload["images-1-is_primary"] = "on"
+            response = self.client.post(self.add_url, payload)
+            self.assertEqual(response.status_code, 302)
+            product = catalog_models.ProductModel.objects.get()
+            first, second = product.images.all()
+            self.assertTrue(second.is_primary)
+            self.assertTrue(second.image.storage.exists(second.image.name))
+            payload = self.payload(2, 2)
+            for index, image in enumerate((first, second)):
+                payload[f"images-{index}-id"] = image.pk
+                payload[f"images-{index}-sort_order"] = index
+            payload["images-0-is_primary"] = "on"
+            response = self.client.post(reverse("admin:catalog_productmodel_change", args=[product.pk]), payload)
+            self.assertEqual(response.status_code, 302)
+            self.assertEqual(product.images.get(is_primary=True), first)
+            with self.assertRaises(IntegrityError), transaction.atomic():
+                product.images.exclude(pk=first.pk).update(is_primary=True)
+            response = self.client.get(reverse("catalog:product-list"))
+            self.assertContains(response, first.image.url)
+            self.assertNotContains(response, second.image.url)
