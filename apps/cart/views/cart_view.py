@@ -10,7 +10,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_POST, require_safe
 
 from cart import actions as cart_actions
-from cart.forms import CartQuantityForm
+from cart.forms import CartQuantityForm, ConfirmCartPriceForm
 
 
 def _show_quantity_errors(request: HttpRequest, form: CartQuantityForm) -> None:
@@ -66,4 +66,20 @@ def RemoveCartLineView(request: HttpRequest, line_id: UUID) -> HttpResponse:
         cart_actions.RemoveCartLineAction(request.user.pk, line_id)
     except ObjectDoesNotExist as error:
         raise Http404 from error
+    return redirect("cart:detail")
+
+
+@login_required
+@require_POST
+def ConfirmCartLinePriceView(request: HttpRequest, line_id: UUID) -> HttpResponse:
+    form = ConfirmCartPriceForm(request.POST)
+    if not form.is_valid():
+        messages.error(request, "قیمت نمایش‌داده‌شده معتبر نیست. دوباره تلاش کنید.")
+        return redirect("cart:detail")
+    try:
+        cart_actions.ConfirmCartLinePriceAction(request.user.pk, line_id, form.cleaned_data["price_toman"])
+    except ObjectDoesNotExist as error:
+        raise Http404 from error
+    except ValidationError as error:
+        messages.error(request, error.messages[0])
     return redirect("cart:detail")

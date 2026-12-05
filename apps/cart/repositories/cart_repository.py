@@ -34,3 +34,8 @@ def SaveCartLineRepository(line: cart_models.CartLineModel) -> None:
 
 def RemoveCartLineRepository(line: cart_models.CartLineModel) -> None:
     line.delete()
+
+
+def GetMinimumOrderAmountRepository() -> int:
+    amount = cart_models.CartSettingsModel.objects.filter(pk=1).values_list("minimum_order_amount", flat=True).first()
+    return amount if amount is not None else 0

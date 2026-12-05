@@ -47,8 +47,13 @@ PUBLIC_CATEGORY = Q(category__is_active=True) & (
 )
 
 
-def GetOrderableProductRepository(product_id: UUID) -> catalog_models.ProductModel | None:
-    """Return a publicly visible product with both ordering flags enabled."""
-    return catalog_models.ProductModel.objects.filter(
+def GetOrderableProductRepository(
+    product_id: UUID, *, for_update: bool = False,
+) -> catalog_models.ProductModel | None:
+    """Return a visible orderable product. Locking requires a transaction."""
+    products = catalog_models.ProductModel.objects.filter(
         PUBLIC_CATEGORY, pk=product_id, is_active=True, is_orderable=True,
-    ).first()
+    )
+    if for_update:
+        products = products.select_for_update(of=("self",))
+    return products.first()

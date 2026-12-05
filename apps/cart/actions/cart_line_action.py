@@ -11,8 +11,8 @@ from catalog import models as catalog_models
 from catalog import repositories as catalog_repositories
 
 
-def _get_orderable_product(product_id: UUID) -> catalog_models.ProductModel:
-    product = catalog_repositories.GetOrderableProductRepository(product_id)
+def _get_orderable_product(product_id: UUID, *, for_update: bool = False) -> catalog_models.ProductModel:
+    product = catalog_repositories.GetOrderableProductRepository(product_id, for_update=for_update)
     if product is None:
         raise ValidationError("این محصول در دسترس نیست.", code="product_unavailable")
     return product
@@ -50,3 +50,16 @@ def RemoveCartLineAction(customer_id: UUID, line_id: UUID) -> None:
     cart = cart_repositories.LockCartRepository(customer_id)
     line = cart_repositories.GetCartLineRepository(cart.pk, line_id)
     cart_repositories.RemoveCartLineRepository(line)
+
+
+@transaction.atomic
+def ConfirmCartLinePriceAction(customer_id: UUID, line_id: UUID, shown_price_toman: Decimal) -> None:
+    cart = cart_repositories.LockCartRepository(customer_id)
+    line = cart_repositories.GetCartLineRepository(cart.pk, line_id)
+    product = _get_orderable_product(line.product_id, for_update=True)
+    cart_services.ValidateCartQuantityService(product, line.quantity)
+    if shown_price_toman != product.sale_price_toman:
+        raise ValidationError("قیمت دوباره تغییر کرده است. قیمت جدید را بررسی کنید.", code="stale_cart_price")
+    if line.confirmed_unit_price_toman != shown_price_toman:
+        line.confirmed_unit_price_toman = product.sale_price_toman
+        cart_repositories.SaveCartLineRepository(line)

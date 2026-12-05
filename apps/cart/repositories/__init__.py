@@ -1,6 +1,7 @@
 from .cart_repository import (
     GetCartLineRepository,
     GetLineForProductRepository,
+    GetMinimumOrderAmountRepository,
     ListCartLinesRepository,
     LockCartRepository,
     RemoveCartLineRepository,
@@ -10,6 +11,7 @@ from .cart_repository import (
 __all__ = [
     "GetCartLineRepository",
     "GetLineForProductRepository",
+    "GetMinimumOrderAmountRepository",
     "ListCartLinesRepository",
     "LockCartRepository",
     "RemoveCartLineRepository",

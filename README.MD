@@ -2,7 +2,11 @@
 
 ## Local development
 
-Install Docker with Docker Compose v2. From the repository root:
+Install Docker with Docker Compose v2. From the repository root, copy
+`.env.example` to `.env` if you do not already have one. On Windows CMD,
+use `copy .env.example .env`. Run Compose from the same directory as `.env`.
+
+On Linux or macOS:
 
 ```sh
 cp .env.example .env
@@ -86,3 +90,8 @@ Open a visible, orderable product from `/products/`, sign in if prompted,
 then submit the quantity on the product page. Review or edit saved lines
 at `/cart/`. Cart amounts are estimates with per-line rounding to whole
 toman. Apply migrations after rebuilding the image to enable the cart.
+
+Set the optional minimum order amount at `/admin/cart/cartsettingsmodel/`.
+The default is zero toman until a setting is saved. The cart reports
+readiness after checking availability, quantity rules, and explicitly
+confirmed prices. Readiness does not submit an order.

@@ -27,10 +27,31 @@
                   {% endif %}
                 </h2>
                 <p class="mt-1 text-sm text-slate-700">قیمت واحد: <bdi>{{ product.sale_price_toman }}</bdi> تومان</p>
-                <p class="mt-1 font-bold"><bdi>{{ row.amount_toman }}</bdi> تومان</p>
+                {% if row.amount_toman != None %}
+                  <p class="mt-1 wrap-anywhere font-bold"><bdi>{{ row.amount_toman }}</bdi> تومان</p>
+                {% endif %}
+                {% if not row.product_orderable %}
+                  <p class="mt-2 text-sm text-amber-900">در دسترس نیست</p>
+                {% elif not row.quantity_valid %}
+                  <p class="mt-2 text-sm text-amber-900">مقدار این ردیف با حداقل <bdi>{{ product.min_order_quantity }}</bdi> یا گام <bdi>{{ product.quantity_step }}</bdi> سفارش سازگار نیست.</p>
+                {% endif %}
+                {% if row.price_changed %}
+                  <div class="mt-3 space-y-1 rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
+                    <p>قیمت تأییدشدهٔ قبلی: <bdi>{{ line.confirmed_unit_price_toman }}</bdi> تومان</p>
+                    <p>قیمت جدید: <bdi>{{ product.sale_price_toman }}</bdi> تومان</p>
+                    <p>اختلاف قیمت واحد: <bdi>{% if row.price_difference_toman > 0 %}+{% endif %}{{ row.price_difference_toman }}</bdi> تومان</p>
+                    {% if row.can_confirm_price %}
+                      <form action="{% url 'cart:confirm-price' line.pk %}" method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="price_toman" value="{{ product.sale_price_toman|unlocalize }}">
+                        <button class="mt-2 rounded-lg bg-landing-blue px-3 py-2 font-bold text-white hover:bg-blue-800" type="submit">تأیید قیمت جدید</button>
+                      </form>
+                    {% endif %}
+                  </div>
+                {% endif %}
               </div>
               <div class="flex flex-wrap items-end gap-3">
-                {% if row.product_visible and product.can_order %}
+                {% if row.product_orderable %}
                   <form action="{% url 'cart:update' line.pk %}" method="post" class="flex flex-wrap items-end gap-2">
                     {% csrf_token %}
                     <div>
@@ -39,8 +60,6 @@
                     </div>
                     <button class="rounded-lg border border-landing-blue px-3 py-2 font-bold text-landing-blue hover:bg-blue-50" type="submit">به‌روزرسانی</button>
                   </form>
-                {% else %}
-                  <p class="text-sm text-amber-900">در دسترس نیست</p>
                 {% endif %}
                 <form action="{% url 'cart:remove' line.pk %}" method="post">
                   {% csrf_token %}
@@ -51,10 +70,21 @@
           {% endwith %}
         {% endfor %}
       </ul>
-      <p class="mt-6 flex flex-wrap justify-between gap-2 rounded-xl bg-slate-100 p-4 text-lg font-extrabold">
-        <span>جمع سبد</span>
-        <span><bdi>{{ cart.total_toman }}</bdi> تومان</span>
-      </p>
+      <section aria-label="خلاصهٔ سبد خرید" class="mt-6 space-y-2 rounded-xl bg-slate-100 p-4">
+        <p class="flex flex-wrap justify-between gap-2 text-lg font-extrabold">
+          <span>جمع اقلام قابل سفارش</span>
+          <span class="wrap-anywhere"><bdi>{{ cart.total_toman }}</bdi> تومان</span>
+        </p>
+        <p class="text-sm">حداقل سفارش: <bdi>{{ cart.minimum_order_toman }}</bdi> تومان</p>
+        {% if cart.shortfall_toman %}
+          <p class="text-sm text-amber-900">کسری تا حداقل سفارش: <bdi>{{ cart.shortfall_toman }}</bdi> تومان</p>
+        {% endif %}
+        {% if cart.is_ready %}
+          <p class="font-bold text-emerald-800">سبد آمادهٔ ثبت سفارش است.</p>
+        {% else %}
+          <p class="font-bold text-amber-900">سبد هنوز آمادهٔ ثبت سفارش نیست.</p>
+        {% endif %}
+      </section>
     {% else %}
       <p class="mt-6 rounded-xl border border-slate-200 bg-white p-6">سبد خرید شما خالی است.</p>
     {% endif %}
