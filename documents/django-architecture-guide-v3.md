@@ -396,3 +396,9 @@ Repository methods must document missing-record behavior, locking requirements, 
 - Audit direct ORM access, model saves, lazy relations, and serializer-driven writes outside the persistence boundary.
 
 The existing frontend, template configuration, and Tailwind build instructions are retained from v1. The application import convention and type-hinting requirements are revised in v3. They are not revised or version-validated by this architecture change.
+
+## 12. Docker and Docker Compose
+
+The entire project MUST be containerized with Docker. Provide a Docker Compose setup that can build and start the Django application and all required local services, including the database. Compile Tailwind assets in a containerized build or development service so the project can run and build its CSS without Python, Node.js, or a database server installed on the host.
+
+Document the Compose commands for starting the stack, applying migrations, and running tests in `README.MD` when the application scaffold is added.
