@@ -24,7 +24,7 @@ frontend sources, regenerate the stylesheet with `docker compose up --build -d`.
 
 ```sh
 docker compose exec web python manage.py check
-docker compose exec web python manage.py test
+docker compose exec web python manage.py test accounts
 docker compose down
 ```
 
