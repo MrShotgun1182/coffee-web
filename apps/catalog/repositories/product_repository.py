@@ -20,9 +20,14 @@ def ClearOtherPrimaryImagesRepository(product_id: UUID, primary_id: UUID) -> Non
     ).update(is_primary=False)
 
 
-def ListPublicProductsRepository() -> list[catalog_models.ProductModel]:
+def ListPublicProductsRepository(category_name: str = "") -> list[catalog_models.ProductModel]:
+    products = catalog_models.ProductModel.objects.filter(PUBLIC_CATEGORY)
+    if category_name:
+        products = products.filter(
+            Q(category__name__iexact=category_name) | Q(category__parent__name__iexact=category_name)
+        )
     return list(
-        catalog_models.ProductModel.objects.filter(PUBLIC_CATEGORY)
+        products
         .select_related("category")
         .prefetch_related(Prefetch("images", queryset=catalog_models.ProductImageModel.objects.filter(is_primary=True),
                                    to_attr="primary_images"))

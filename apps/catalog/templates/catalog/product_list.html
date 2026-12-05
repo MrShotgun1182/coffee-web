@@ -4,7 +4,10 @@
 
 {% block content %}
   <main class="mx-auto max-w-6xl px-6 py-12">
-    <h1 class="text-4xl font-semibold">Products</h1>
+    <h1 class="text-4xl font-semibold">Products{% if category_name %} · <bdi>{{ category_name }}</bdi>{% endif %}</h1>
+    {% if category_name %}
+      <a class="mt-4 inline-block underline" href="{% url 'catalog:product-list' %}">All products</a>
+    {% endif %}
     <ul class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {% for product in products %}
         <li class="overflow-hidden rounded-xl border border-stone-200 bg-white">

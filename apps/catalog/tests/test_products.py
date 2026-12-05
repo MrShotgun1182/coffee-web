@@ -90,6 +90,24 @@ class ProductTests(TestCase):
             catalog_actions.SaveCategoryAction(category)
 
 
+    def test_public_category_filter_includes_visible_descendants_only(self) -> None:
+        in_category = self.product(name="Roasted beans")
+        other = self.product(name="Tea leaves", category=create_category("Tea"))
+        self.category.is_active = False
+        hidden = self.product(name="Hidden beans")
+        self.category.is_active = True
+        catalog_actions.SaveCategoryAction(self.category)
+        hidden_category = create_category("Decaf", self.root)
+        hidden_category.is_active = False
+        catalog_actions.SaveCategoryAction(hidden_category)
+        hidden.category = hidden_category
+        catalog_actions.SaveProductAction(hidden)
+        response = self.client.get(reverse("catalog:product-list"), {"category": self.root.name})
+        self.assertContains(response, in_category.name)
+        self.assertNotContains(response, other.name)
+        self.assertNotContains(response, hidden.name)
+
+
 class ProductAdminTests(TestCase):
     def setUp(self) -> None:
         self.category = create_category("Coffee")

@@ -9,8 +9,10 @@ from catalog import repositories as catalog_repositories
 
 @require_safe
 def ProductListView(request: HttpRequest) -> HttpResponse:
+    category_name = request.GET.get("category", "").strip()[:150]
     return render(request, "catalog/product_list.html", {
-        "products": catalog_repositories.ListPublicProductsRepository(),
+        "products": catalog_repositories.ListPublicProductsRepository(category_name),
+        "category_name": category_name,
     })
 
 

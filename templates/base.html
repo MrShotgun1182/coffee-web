@@ -1,13 +1,14 @@
 {% load static %}
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="{% block language %}en{% endblock %}" dir="{% block direction %}ltr{% endblock %}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Coffee Web{% endblock %}</title>
+  <link rel="icon" href="{% static 'landing/coffee.svg' %}" type="image/svg+xml">
   <link rel="stylesheet" href="{% static 'css/output.css' %}">
 </head>
-<body class="bg-stone-50 text-stone-900">
+<body class="{% block body_class %}bg-stone-50 text-stone-900{% endblock %}">
   {% block content %}{% endblock %}
 </body>
 </html>

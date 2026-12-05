@@ -3,3 +3,18 @@
 @source "../../templates";
 @source "../../apps";
 @source ".";
+
+@font-face {
+  font-family: Vazirmatn;
+  src: url("/static/landing/vazirmatn.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@theme {
+  --font-landing: Vazirmatn, system-ui, sans-serif;
+  --color-landing-ink: #0c1936;
+  --color-landing-blue: #153dea;
+  --color-landing-background: #f7f7fa;
+}

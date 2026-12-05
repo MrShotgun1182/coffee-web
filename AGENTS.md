@@ -7,6 +7,7 @@
 - Keep secrets out of version control. Use placeholder values in any example configuration.
 
 ## Verification
+- Verify interface changes at mobile, tablet, and desktop widths.
 
 - Run the checks relevant to the change when the repository provides them.
 - Report which checks ran and any checks that could not run.
