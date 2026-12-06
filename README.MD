@@ -11,14 +11,15 @@ On Linux or macOS:
 ```sh
 cp .env.example .env
 docker compose up --build -d
-docker compose exec web python manage.py migrate
 ```
 
 Open [Coffee Web](http://127.0.0.1:8000/) locally. Set `WEB_PORT` in
 `.env` if you need a different host port. Use the example credentials only
 for local development. Compose starts Django after PostgreSQL accepts a
-connection with the configured database credentials. PostgreSQL data is
-stored in the Compose volume. The `POSTGRES_DB`, `POSTGRES_USER`, and
+connection with the configured database credentials. Before starting Django,
+the web container applies migrations and seeds the initial delivery settings.
+PostgreSQL data is stored in the Compose volume. The `POSTGRES_DB`,
+`POSTGRES_USER`, and
 `POSTGRES_PASSWORD` values initialize an empty volume. To change them for
 an existing database, update the database itself before changing `.env`.
 
@@ -28,7 +29,7 @@ frontend sources, regenerate the stylesheet with `docker compose up --build -d`.
 
 ```sh
 docker compose exec web python manage.py check
-docker compose exec web python manage.py test accounts catalog cart
+docker compose exec web python manage.py test accounts catalog cart orders
 docker compose down
 ```
 
@@ -49,12 +50,11 @@ docker compose exec web python manage.py createsuperuser
 The previous scaffold used Django's default user model. For a database that
 already applied its auth migrations, preserve the original volume and
 launch this version with a new Compose project name and unused host port
-if the old stack is running. Then run migrations on the new database:
+if the old stack is running. Compose applies migrations on the new database:
 
 ```sh
 WEB_PORT=8001 docker compose -p coffee-web-accounts up --build -d
-WEB_PORT=8001 docker compose -p coffee-web-accounts exec web python manage.py migrate
-WEB_PORT=8001 docker compose -p coffee-web-accounts exec web python manage.py test accounts catalog cart
+WEB_PORT=8001 docker compose -p coffee-web-accounts exec web python manage.py test accounts catalog cart orders
 ```
 
 Use the same project name for subsequent commands. This starts an empty
@@ -89,7 +89,7 @@ and will require login.
 Open a visible, orderable product from `/products/`, sign in if prompted,
 then submit the quantity on the product page. Review or edit saved lines
 at `/cart/`. Cart amounts are estimates with per-line rounding to whole
-toman. Apply migrations after rebuilding the image to enable the cart.
+toman.
 
 Set the optional minimum order amount at `/admin/cart/cartsettingsmodel/`.
 The default is zero toman until a setting is saved. The cart reports
@@ -98,10 +98,9 @@ confirmed prices. Readiness does not submit an order.
 
 ## Development seed data
 
-Apply any pending migrations before seeding a development database:
+With the development stack running, load the optional catalog and cart examples:
 
 ```sh
-docker compose exec web python manage.py migrate
 docker compose exec web python manage.py seed_demo
 ```
 
@@ -119,12 +118,17 @@ separately using `createsuperuser`.
 
 ## Order checkout
 
-Apply the latest migrations. In Django admin under **Orders**, set the
-delivery policy's service weekdays and coverage notice, add active
-two-hour delivery slots, and add closure dates for exceptions. Checkout
-offers only the next calendar date and includes the 20:00:00 Tehran cutoff.
-Customers can proceed from a ready cart once a schedule and notice are
-configured. The confirmation shows the saved unpaid order.
+`docker compose up --build` applies migrations and runs `seed_delivery`
+before serving requests. When both the delivery policy and slot list are
+empty, this creates a sample Saturday–Thursday service schedule, two
+morning windows (08:00–10:00 and 10:00–12:00 Tehran time), and a Persian
+notice about coverage in Tehran. An existing policy or any existing slot
+causes the seed to skip initialization. Existing closure dates are preserved.
+
+In Django admin under **Orders**, update the sample policy and slots for
+the actual service area and schedule, and add closure dates for exceptions.
+Checkout offers only the next calendar date and includes the 20:00:00
+Tehran cutoff. The confirmation shows the saved unpaid order.
 
 Run the full application suite after rebuilding:
 

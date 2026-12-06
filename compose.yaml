@@ -2,6 +2,13 @@ services:
   web:
     build: .
     env_file: .env
+    command:
+      - sh
+      - -ec
+      - |
+        python manage.py migrate --noinput
+        python manage.py seed_delivery
+        exec python manage.py runserver 0.0.0.0:8000
     ports:
       - "127.0.0.1:${WEB_PORT:-8000}:8000"
     volumes:
