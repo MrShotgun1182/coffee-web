@@ -81,6 +81,7 @@
         {% endif %}
         {% if cart.is_ready %}
           <p class="font-bold text-emerald-800">سبد آمادهٔ ثبت سفارش است.</p>
+          <a class="inline-flex rounded-lg bg-landing-blue px-4 py-2 font-bold text-white hover:bg-blue-800" href="{% url 'orders:checkout' %}">ادامه و ثبت سفارش</a>
         {% else %}
           <p class="font-bold text-amber-900">سبد هنوز آمادهٔ ثبت سفارش نیست.</p>
         {% endif %}

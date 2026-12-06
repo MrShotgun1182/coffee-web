@@ -116,3 +116,18 @@ The command prints generated passwords only when the corresponding
 customers are created. To seed without customers, carts, or settings,
 use `seed_demo --catalog-only`. Provision a development administrator
 separately using `createsuperuser`.
+
+## Order checkout
+
+Apply the latest migrations. In Django admin under **Orders**, set the
+delivery policy's service weekdays and coverage notice, add active
+two-hour delivery slots, and add closure dates for exceptions. Checkout
+offers only the next calendar date and includes the 20:00:00 Tehran cutoff.
+Customers can proceed from a ready cart once a schedule and notice are
+configured. The confirmation shows the saved unpaid order.
+
+Run the full application suite after rebuilding:
+
+```sh
+docker compose exec web python manage.py test accounts catalog cart orders
+```
