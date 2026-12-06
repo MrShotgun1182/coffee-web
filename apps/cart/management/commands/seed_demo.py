@@ -28,9 +28,9 @@ class DemoProduct:
 
 
 PRODUCTS = (
-    DemoProduct("BEANS", "دانه قهوه ترکیبی اسپرسو", "beans", 420_000, "kg", "coffee.webp"),
-    DemoProduct("SYRUP", "سیروپ وانیل", "syrups", 180_000, "liter", "ingredients.webp"),
-    DemoProduct("CUPS", "بسته لیوان کاغذی", "cups", 210_000, "pack", "supplies.webp"),
+    DemoProduct("BEANS", "دانه قهوه ترکیبی اسپرسو", "beans", 420_000, "kg", "demo-catalog-beans.webp"),
+    DemoProduct("SYRUP", "سیروپ وانیل", "syrups", 180_000, "liter", "demo-catalog-syrup.webp"),
+    DemoProduct("CUPS", "بسته لیوان کاغذی", "cups", 210_000, "pack", "demo-catalog-cups.webp"),
     DemoProduct("LIDS", "بسته درپوش لیوان", "cups", 95_000, "pack", is_orderable=False),
     DemoProduct("ARCHIVED", "نمونه قهوه بایگانی‌شده", "archived", 270_000, "pack"),
 )

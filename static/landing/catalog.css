@@ -1,0 +1,216 @@
+.storefront-nav-links a[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-color: var(--storefront-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.6em;
+}
+
+.catalog-layout {
+  display: grid;
+  grid-template-columns: minmax(14rem, 24%) minmax(0, 1fr);
+  gap: clamp(1.25rem, 2.8vw, 2.75rem);
+  max-width: 100rem;
+  margin-inline: auto;
+  padding: clamp(1.75rem, 3vw, 3rem) clamp(1.25rem, 3.8vw, 3.75rem) 2.5rem;
+}
+
+.catalog-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.65rem 0 0 1.5rem;
+  border-inline-end: 1px solid #d8c2ad;
+}
+
+.catalog-category {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.65rem, 1.4vw, 1.25rem);
+  min-height: 4.75rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid #e8d5c3;
+  border-radius: 0.9rem;
+  font-size: clamp(1.05rem, 1.65vw, 1.5rem);
+  font-weight: 850;
+  overflow-wrap: anywhere;
+}
+
+.catalog-category img {
+  flex: 0 0 auto;
+  width: clamp(3.25rem, 6vw, 5.625rem);
+  height: auto;
+  aspect-ratio: 90 / 66;
+  border-radius: 0.65rem;
+  object-fit: cover;
+}
+
+.catalog-category:hover {
+  background: var(--storefront-cream);
+}
+
+.catalog-category[aria-current="page"] {
+  border-color: var(--storefront-accent);
+  background: var(--storefront-accent);
+  color: white;
+}
+
+.catalog-content h1 {
+  margin: 0 0 clamp(1.15rem, 2.2vw, 2.1rem);
+  font-size: clamp(2.15rem, 4.3vw, 4rem);
+  font-weight: 950;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.catalog-content h1 span {
+  font-size: 0.55em;
+  font-weight: 750;
+}
+
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.8rem, 1.6vw, 1.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.catalog-card {
+  min-width: 0;
+  border: 1px solid #e8d5c3;
+  border-radius: 1rem;
+  background: #fcf7f0;
+}
+
+.catalog-card a {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.catalog-card a:hover h2 {
+  color: var(--storefront-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.catalog-photo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 1.8;
+  border-radius: 0.95rem 0.95rem 0 0;
+  background: #eee1d4;
+}
+
+.catalog-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.catalog-card-unavailable img {
+  filter: saturate(0.35);
+}
+
+.catalog-no-photo {
+  color: #675447;
+  font-weight: 650;
+}
+
+.catalog-unavailable {
+  position: absolute;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background: #68584c;
+  color: white;
+  font-size: 0.85rem;
+  font-weight: 750;
+}
+
+.catalog-card-body {
+  display: grid;
+  align-content: center;
+  flex: 1;
+  gap: 0.35rem;
+  padding: clamp(0.8rem, 1.4vw, 1.25rem);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.catalog-card-body h2,
+.catalog-card-body p {
+  margin: 0;
+}
+
+.catalog-card-body h2 {
+  font-size: clamp(1rem, 2vw, 1.75rem);
+  font-weight: 850;
+}
+
+.catalog-card-body p {
+  font-size: clamp(0.85rem, 1.55vw, 1.35rem);
+}
+
+.catalog-card-body bdi {
+  font-weight: 850;
+}
+
+.catalog-card-unavailable .catalog-card-body {
+  color: #675447;
+}
+
+.catalog-empty {
+  padding: 1.5rem;
+  border: 1px solid #e8d5c3;
+  border-radius: 1rem;
+  background: #fcf7f0;
+}
+
+.catalog-empty p {
+  margin: 0 0 1rem;
+}
+
+@media (max-width: 850px) {
+  .catalog-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .catalog-categories {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+    padding: 0;
+    border: 0;
+  }
+
+  .catalog-category {
+    min-height: 3.25rem;
+    padding: 0.5rem 0.65rem;
+  }
+
+  .catalog-category img {
+    width: clamp(2.15rem, 7vw, 3.75rem);
+  }
+}
+
+@media (max-width: 500px) {
+  .catalog-category {
+    font-size: 0.9rem;
+  }
+
+  .catalog-photo {
+    aspect-ratio: 1.25;
+  }
+
+  .catalog-no-photo,
+  .catalog-unavailable {
+    font-size: 0.75rem;
+  }
+}

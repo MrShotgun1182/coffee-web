@@ -7,12 +7,37 @@ from django.views.decorators.http import require_safe
 from catalog import repositories as catalog_repositories
 
 
+CATEGORY_PRESENTATION = {
+    "قهوه": ("دانه قهوه", "landing/storefront-beans.webp"),
+    "دانه قهوه": ("دانه قهوه", "landing/storefront-beans.webp"),
+    "مواد اولیه": ("مواد اولیه", "landing/storefront-ingredients.webp"),
+    "اقلام مصرفی": ("ملزومات کافه", "landing/storefront-supplies.webp"),
+    "ملزومات کافه": ("ملزومات کافه", "landing/storefront-supplies.webp"),
+}
+
+
 @require_safe
 def ProductListView(request: HttpRequest) -> HttpResponse:
     category_name = request.GET.get("category", "").strip()[:150]
+    categories = []
+    for category in catalog_repositories.ListVisibleCategoriesRepository():
+        label, image = CATEGORY_PRESENTATION.get(category.name, (category.name, ""))
+        categories.append({
+            "name": category.name,
+            "label": label,
+            "image": image,
+            "selected": category.name.casefold() == category_name.casefold(),
+        })
+    selected_label = next(
+        (category["label"] for category in categories if category["selected"]), category_name,
+    )
+    products = catalog_repositories.ListPublicProductsRepository(category_name)
+    products.sort(key=lambda product: not product.can_order)
     return render(request, "catalog/product_list.html", {
-        "products": catalog_repositories.ListPublicProductsRepository(category_name),
+        "products": products,
         "category_name": category_name,
+        "category_label": selected_label,
+        "categories": categories,
     })
 
 

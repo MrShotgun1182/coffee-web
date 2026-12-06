@@ -1,36 +1,69 @@
 {% extends "base.html" %}
+{% load static catalog_display %}
 
-{% block title %}Products | Coffee Web{% endblock %}
+{% block language %}fa{% endblock %}
+{% block direction %}rtl{% endblock %}
+{% block title %}محصولات | کافه‌وب{% endblock %}
+{% block stylesheets %}
+  <link rel="stylesheet" href="{% static 'landing/storefront.css' %}">
+  <link rel="stylesheet" href="{% static 'landing/catalog.css' %}">
+{% endblock %}
+{% block body_class %}storefront{% endblock %}
 
 {% block content %}
-  <main class="mx-auto max-w-6xl px-6 py-12">
-    <h1 class="text-4xl font-semibold">Products{% if category_name %} · <bdi>{{ category_name }}</bdi>{% endif %}</h1>
-    {% if category_name %}
-      <a class="mt-4 inline-block underline" href="{% url 'catalog:product-list' %}">All products</a>
-    {% endif %}
-    <ul class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {% for product in products %}
-        <li class="overflow-hidden rounded-xl border border-stone-200 bg-white">
-          <a class="block" href="{% url 'catalog:product-detail' product.pk %}">
-            {% if product.primary_images %}
-              {% with image=product.primary_images.0 %}
-                <img class="aspect-[4/3] w-full object-cover" src="{{ image.image.url }}" alt="{{ image.alt_text|default:product.name }}" loading="lazy">
-              {% endwith %}
-            {% else %}
-              <div class="grid aspect-[4/3] place-items-center bg-stone-100 text-sm text-stone-600">No image</div>
-            {% endif %}
-            <div class="space-y-2 p-5">
-              <h2 class="text-xl font-semibold">{{ product.name }}</h2>
-              <p>{{ product.sale_price_toman }} toman / {{ product.get_unit_display }}</p>
-              {% if not product.can_order %}
-                <p class="text-amber-900" lang="fa" dir="rtl">در دسترس نیست</p>
-              {% endif %}
-            </div>
-          </a>
-        </li>
-      {% empty %}
-        <li>No products are listed yet.</li>
+  {% url 'catalog:product-list' as product_list_url %}
+  {% include "storefront/header.html" with catalog_current=True %}
+  <main class="catalog-layout">
+    <nav class="catalog-categories" aria-label="دسته‌بندی محصولات">
+      <a class="catalog-category" href="{{ product_list_url }}"{% if not category_name %} aria-current="page"{% endif %}>
+        <img src="{% static 'landing/storefront-beans.webp' %}" alt="" width="90" height="66">
+        <span>همهٔ محصولات</span>
+      </a>
+      {% for category in categories %}
+        <a class="catalog-category" href="{{ product_list_url }}?category={{ category.name|urlencode }}"{% if category.selected %} aria-current="page"{% endif %}>
+          {% if category.image %}
+            <img src="{% static category.image %}" alt="" width="90" height="66">
+          {% endif %}
+          <span>{{ category.label }}</span>
+        </a>
       {% endfor %}
-    </ul>
+    </nav>
+
+    <section class="catalog-content" aria-labelledby="catalog-title">
+      <h1 id="catalog-title">محصولات{% if category_label %}<span> / <bdi>{{ category_label }}</bdi></span>{% endif %}</h1>
+      {% if products %}
+        <ul class="catalog-grid">
+          {% for product in products %}
+            <li class="catalog-card{% if not product.can_order %} catalog-card-unavailable{% endif %}">
+              <a href="{% url 'catalog:product-detail' product.pk %}">
+                <div class="catalog-photo">
+                  {% if product.primary_images %}
+                    {% with image=product.primary_images.0 %}
+                      <img src="{{ image.image.url }}" alt="{{ image.alt_text }}" loading="lazy">
+                    {% endwith %}
+                  {% else %}
+                    <span class="catalog-no-photo">تصویری ثبت نشده</span>
+                  {% endif %}
+                  {% if not product.can_order %}
+                    <span class="catalog-unavailable">ناموجود</span>
+                  {% endif %}
+                </div>
+                <div class="catalog-card-body">
+                  <h2>{{ product.name }}</h2>
+                  <p><bdi>{{ product.sale_price_toman|toman_price }}</bdi> تومان / {{ product|persian_unit }}</p>
+                </div>
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="catalog-empty">
+          <p>محصولی برای نمایش وجود ندارد.</p>
+          {% if category_name %}
+            <a href="{{ product_list_url }}" class="storefront-button">مشاهدهٔ همهٔ محصولات</a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </section>
   </main>
 {% endblock %}

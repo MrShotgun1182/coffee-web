@@ -90,6 +90,19 @@ class ProductTests(TestCase):
             catalog_actions.SaveCategoryAction(category)
 
 
+    def test_catalog_distinguishes_missing_photos_from_unavailable_products(self) -> None:
+        available = self.product(name="Paper cups", unit="pack", unit_quantity=Decimal("50"))
+        unavailable = self.product(name="Cup lids", unit="pack", is_orderable=False)
+        response = self.client.get(reverse("catalog:product-list"), {"category": self.root.name})
+
+        self.assertContains(response, "تصویری ثبت نشده", count=2)
+        self.assertContains(response, "ناموجود", count=1)
+        self.assertContains(response, "۷۲٬۰۰۰")
+        self.assertContains(response, "بستهٔ ۵۰ عددی")
+        self.assertContains(response, reverse("catalog:product-detail", args=[unavailable.pk]))
+        self.assertEqual(response.context["products"], [available, unavailable])
+        self.assertTrue(response.context["categories"][0]["selected"])
+
     def test_public_category_filter_includes_visible_descendants_only(self) -> None:
         in_category = self.product(name="Roasted beans")
         other = self.product(name="Tea leaves", category=create_category("Tea"))
