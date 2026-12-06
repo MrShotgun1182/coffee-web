@@ -4,7 +4,10 @@
 {% block language %}fa{% endblock %}
 {% block direction %}rtl{% endblock %}
 {% block title %}کافه‌وب | تأمین روزانهٔ کافه‌ها{% endblock %}
-{% block body_class %}storefront-home font-landing antialiased{% endblock %}
+{% block stylesheets %}
+  <link rel="stylesheet" href="{% static 'landing/storefront.css' %}">
+{% endblock %}
+{% block body_class %}storefront-home{% endblock %}
 
 {% block content %}
   {% url 'catalog:product-list' as product_list_url %}

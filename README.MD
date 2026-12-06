@@ -27,6 +27,11 @@ The Docker image builds Tailwind from the locked npm dependencies and
 includes `static/css/output.css`. After changing template classes or
 frontend sources, regenerate the stylesheet with `docker compose up --build -d`.
 
+The homepage stylesheet is tracked in `static/landing/`. When running
+Django directly, use `DJANGO_DEBUG=1` for local static-file serving and run
+`npm ci` followed by `npm run build` from `frontend/` to build the catalog,
+account, cart, and checkout styles.
+
 ```sh
 docker compose exec web python manage.py check
 docker compose exec web python manage.py test accounts catalog cart orders

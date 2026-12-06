@@ -1,3 +1,11 @@
+@font-face {
+  font-family: Vazirmatn;
+  src: url("vazirmatn.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 .storefront-home {
   --storefront-paper: #faf0e3;
   --storefront-cream: #f7e9d8;
@@ -5,8 +13,32 @@
   --storefront-accent: #a63e0e;
   --storefront-accent-hover: #82310c;
 
+  margin: 0;
   background: var(--storefront-paper);
+  font-family: Vazirmatn, system-ui, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
   color: var(--storefront-ink);
+}
+
+.storefront-home *,
+.storefront-home *::before,
+.storefront-home *::after {
+  box-sizing: border-box;
+}
+
+:where(.storefront-home) a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.storefront-home img {
+  display: block;
+}
+
+.storefront-hero h1,
+.storefront-hero p {
+  margin: 0;
 }
 
 .storefront-home a:focus-visible {

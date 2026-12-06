@@ -1,5 +1,4 @@
 @import "tailwindcss" source(none);
-@import "./storefront.css";
 
 @source "../../templates";
 @source "../../apps";

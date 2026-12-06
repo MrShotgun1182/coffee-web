@@ -6,7 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Coffee Web{% endblock %}</title>
   <link rel="icon" href="{% static 'landing/coffee.svg' %}" type="image/svg+xml">
-  <link rel="stylesheet" href="{% static 'css/output.css' %}">
+  {% block stylesheets %}
+    <link rel="stylesheet" href="{% static 'css/output.css' %}">
+  {% endblock %}
 </head>
 <body class="{% block body_class %}bg-stone-50 text-stone-900{% endblock %}">
   {% block content %}{% endblock %}
