@@ -3,51 +3,54 @@
 
 {% block language %}fa{% endblock %}
 {% block direction %}rtl{% endblock %}
-{% block title %}کافه وب | خرید ملزومات کافه{% endblock %}
-{% block body_class %}bg-landing-background font-landing text-landing-ink antialiased{% endblock %}
+{% block title %}کافه‌وب | تأمین روزانهٔ کافه‌ها{% endblock %}
+{% block body_class %}storefront-home font-landing antialiased{% endblock %}
 
 {% block content %}
-  <header class="border-b border-slate-200/80">
-    <nav aria-label="منوی اصلی" class="mx-auto flex min-h-17 max-w-[96rem] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:min-h-24 sm:px-8 lg:px-11">
-      <a href="{% url 'home' %}" class="inline-flex items-center gap-2 text-2xl font-black tracking-tight sm:text-4xl">
-        <img src="{% static 'landing/coffee.svg' %}" alt="" width="44" height="44" class="size-8 sm:size-11">
-        کافه وب
+  {% url 'catalog:product-list' as product_list_url %}
+  <header class="storefront-header">
+    <nav class="storefront-nav" aria-label="منوی اصلی">
+      <a href="{% url 'home' %}" class="storefront-brand">
+        <img src="{% static 'landing/coffee.svg' %}" alt="" width="44" height="44">
+        <span>کافه‌وب</span>
       </a>
-      <div class="flex items-center gap-3 text-sm font-bold sm:gap-8 sm:text-base">
-        <a href="{% url 'catalog:product-list' %}" class="py-2 hover:text-landing-blue">محصولات</a>
+      <div class="storefront-nav-links">
+        <a href="{{ product_list_url }}">محصولات</a>
         {% if user.is_authenticated %}
-          <a href="{% url 'cart:detail' %}" class="py-2 hover:text-landing-blue">سبد خرید</a>
-          <a href="{% url 'accounts:profile' %}" class="rounded-xl bg-landing-blue px-4 py-2.5 text-white hover:bg-blue-800 sm:px-6">حساب کاربری</a>
+          <a href="{% url 'accounts:profile' %}">حساب کاربری</a>
+          <a href="{% url 'cart:detail' %}" class="storefront-button">
+            <img src="{% static 'landing/storefront-cart.svg' %}" alt="" width="22" height="22">
+            سبد خرید
+          </a>
         {% else %}
-          <a href="{% url 'accounts:login' %}" class="rounded-xl bg-landing-blue px-4 py-2.5 text-white hover:bg-blue-800 sm:px-7">ورود</a>
+          <a href="{% url 'accounts:login' %}">ورود</a>
         {% endif %}
       </div>
     </nav>
   </header>
 
-  <main class="mx-auto max-w-[96rem] px-4 pb-14 sm:px-8 lg:px-11">
-    <section aria-labelledby="landing-title" class="grid items-center gap-4 py-9 md:grid-cols-2 md:gap-8 md:py-12 lg:py-15">
-      <div class="text-center md:text-start">
-        <h1 id="landing-title" class="text-[clamp(2rem,4.6vw,4.75rem)] leading-[1.25] font-black tracking-tight">خرید ملزومات کافه</h1>
-        <p class="mt-4 text-base leading-relaxed text-slate-700 sm:text-lg lg:text-xl">تأمین تخصصی نیازهای کافه‌ها و کسب‌وکارهای حوزهٔ قهوه</p>
-        <a href="{% url 'catalog:product-list' %}" class="mt-7 inline-flex min-h-12 items-center justify-center rounded-xl bg-landing-blue px-7 py-3 text-base font-extrabold text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-landing-blue sm:px-12 sm:text-lg">مشاهدهٔ محصولات</a>
+  <main class="storefront-main">
+    <section class="storefront-hero" aria-labelledby="landing-title">
+      <div class="storefront-hero-copy">
+        <h1 id="landing-title">تأمین روزانهٔ کافه‌ها</h1>
+        <p>قهوه، مواد اولیه و ملزومات کافه با تحویل صبح روز بعد برای سفارش‌های واجد شرایط</p>
+        <a href="{{ product_list_url }}" class="storefront-button">مشاهدهٔ محصولات</a>
       </div>
-      <img src="{% static 'landing/hero.webp' %}" alt="دستگاه اسپرسو، آسیاب قهوه و لوازم آماده‌سازی" width="768" height="512" fetchpriority="high" class="mx-auto block w-full max-w-[40rem] rounded-2xl object-cover">
+      <img class="storefront-hero-image" src="{% static 'landing/storefront-hero.webp' %}" alt="دستگاه اسپرسو، آسیاب و دانهٔ قهوه روی پیشخوان کافه" width="1280" height="896" fetchpriority="high">
     </section>
 
-    <section aria-label="دسته‌بندی محصولات" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-      {% url 'catalog:product-list' as product_list_url %}
-      <a href="{{ product_list_url }}?category={{ 'قهوه'|urlencode }}" class="group relative overflow-hidden rounded-3xl bg-[#cfdef2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-landing-blue">
-        <img src="{% static 'landing/coffee.webp' %}" alt="" width="768" height="512" class="aspect-[3/2] w-full object-cover transition-transform group-hover:scale-[1.025]">
-        <span class="relative block px-4 pb-5 text-center text-xl font-black sm:text-2xl">قهوه</span>
+    <section class="storefront-categories" aria-label="دسته‌بندی محصولات">
+      <a href="{{ product_list_url }}?category={{ 'قهوه'|urlencode }}" class="storefront-category">
+        <img src="{% static 'landing/storefront-beans.webp' %}" alt="" width="768" height="470" loading="lazy">
+        <span>دانه قهوه</span>
       </a>
-      <a href="{{ product_list_url }}?category={{ 'مواد اولیه'|urlencode }}" class="group relative overflow-hidden rounded-3xl bg-[#cfdef2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-landing-blue">
-        <img src="{% static 'landing/ingredients.webp' %}" alt="" width="768" height="512" class="aspect-[3/2] w-full object-cover transition-transform group-hover:scale-[1.025]">
-        <span class="relative block px-4 pb-5 text-center text-xl font-black sm:text-2xl">مواد اولیه</span>
+      <a href="{{ product_list_url }}?category={{ 'مواد اولیه'|urlencode }}" class="storefront-category">
+        <img src="{% static 'landing/storefront-ingredients.webp' %}" alt="" width="768" height="470" loading="lazy">
+        <span>مواد اولیه</span>
       </a>
-      <a href="{{ product_list_url }}?category={{ 'اقلام مصرفی'|urlencode }}" class="group relative overflow-hidden rounded-3xl bg-[#cfdef2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-landing-blue">
-        <img src="{% static 'landing/supplies.webp' %}" alt="" width="768" height="512" class="aspect-[3/2] w-full object-cover transition-transform group-hover:scale-[1.025]">
-        <span class="relative block px-4 pb-5 text-center text-xl font-black sm:text-2xl">اقلام مصرفی</span>
+      <a href="{{ product_list_url }}?category={{ 'اقلام مصرفی'|urlencode }}" class="storefront-category">
+        <img src="{% static 'landing/storefront-supplies.webp' %}" alt="" width="768" height="470" loading="lazy">
+        <span>ملزومات کافه</span>
       </a>
     </section>
   </main>
