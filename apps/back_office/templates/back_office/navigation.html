@@ -1,0 +1,20 @@
+<nav aria-label="بخش‌های پنل">
+  <ul class="navigation">
+    {% for icon, label in navigation %}
+      <li>
+        {% if forloop.first %}
+          <a class="navigation-row current" href="{% url 'back_office:dashboard' %}" aria-current="page">
+            {% include "back_office/icon.html" %}
+            <span>{{ label }}</span>
+          </a>
+        {% else %}
+          <span class="navigation-row">
+            {% include "back_office/icon.html" %}
+            <span>{{ label }}</span>
+            <span class="coming-soon">به‌زودی</span>
+          </span>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+</nav>

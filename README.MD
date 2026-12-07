@@ -140,3 +140,13 @@ Run the full application suite after rebuilding:
 ```sh
 docker compose exec web python manage.py test accounts catalog cart orders
 ```
+
+### Local back-office access
+
+To provision a staff account when running `docker compose up --build`, set
+`DEV_STAFF_ENABLED=1`, an unused Iranian mobile number in `DEV_STAFF_MOBILE`,
+a display name in `DEV_STAFF_NAME`, and a local password in
+`DEV_STAFF_PASSWORD` in your untracked `.env`. Compose provisions the account
+after migrations. Existing accounts keep their credentials and permissions.
+
+Open `/back-office/` and sign in with the configured mobile number and password.

@@ -27,4 +27,5 @@ urlpatterns = [
     path("products/", include("catalog.urls")),
     path("cart/", include("cart.urls")),
     path("orders/", include("orders.urls")),
+    path("back-office/", include("back_office.urls")),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
