@@ -1,0 +1,46 @@
+{% extends "back_office/base.html" %}
+{% load static %}
+
+{% block title %}{% if editing %}ویرایش محصول{% else %}افزودن محصول{% endif %}{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{% static 'back-office/products.css' %}">
+  <script src="{% static 'back-office/gallery.js' %}" defer></script>
+{% endblock %}
+{% block content %}
+  <a class="back-to-products" href="{% url 'back_office:products' %}">بازگشت به محصولات</a>
+  <h1>{% if editing %}ویرایش محصول{% else %}افزودن محصول{% endif %}</h1>
+  <form method="post" enctype="multipart/form-data" class="product-editor" autocomplete="off">
+    {% csrf_token %}
+    <section class="panel" aria-labelledby="details-title">
+      <h2 id="details-title">مشخصات محصول</h2>
+      {{ form.non_field_errors }}
+      <div class="product-fields">
+        {% for field in form %}
+          {% include "back_office/product_field.html" %}
+        {% endfor %}
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="gallery-title" data-gallery>
+      <h2 id="gallery-title">تصاویر محصول</h2>
+      <p class="gallery-help">افزودن تصویر اختیاری است. اگر تصویر اضافه می‌کنید، یکی را به‌عنوان تصویر اصلی انتخاب کنید. عدد کوچک‌تر زودتر نمایش داده می‌شود.</p>
+      {{ gallery.management_form }}
+      {{ gallery.non_form_errors }}
+      {% if form.errors or gallery.total_error_count %}
+        <p class="gallery-help">برای ارسال دوباره، فایل‌های تازه را دوباره انتخاب کنید.</p>
+      {% endif %}
+      <div class="gallery-rows" data-gallery-rows>
+        {% for image_form in gallery %}
+          {% include "back_office/gallery_row.html" %}
+        {% endfor %}
+      </div>
+      <template data-gallery-template>
+        {% include "back_office/gallery_row.html" with image_form=gallery.empty_form %}
+      </template>
+      <button class="product-button secondary" type="button" data-add-image hidden>افزودن تصویر دیگر</button>
+    </section>
+    <div class="product-actions">
+      <button class="product-button" type="submit">ذخیره محصول</button>
+      <a href="{% url 'back_office:products' %}">انصراف</a>
+    </div>
+  </form>
+{% endblock %}

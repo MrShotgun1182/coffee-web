@@ -1,0 +1,55 @@
+{% extends "back_office/base.html" %}
+{% load catalog_display static %}
+
+{% block title %}محصولات{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'back-office/products.css' %}">{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <h1>محصولات</h1>
+    <a class="product-button" href="{% url 'back_office:product_create' %}">افزودن محصول</a>
+  </div>
+  <section class="panel" aria-labelledby="product-list-title">
+    <h2 id="product-list-title">فهرست محصولات</h2>
+    <form class="product-filters" method="get" role="search" aria-label="جست‌وجوی محصولات">
+      {% for field in filters %}
+        <div class="product-field">
+          {{ field.label_tag }}{{ field }}{{ field.errors }}
+        </div>
+      {% endfor %}
+      <button class="product-button secondary" type="submit">جست‌وجو</button>
+    </form>
+    {% if products %}
+      <div class="table-scroll products-table" role="region" aria-labelledby="product-list-title" tabindex="0">
+        <table aria-labelledby="product-list-title">
+          <thead>
+            <tr>
+              <th scope="col">نام محصول</th>
+              <th scope="col">کد کالا</th>
+              <th scope="col">دسته‌بندی</th>
+              <th scope="col">قیمت (تومان)</th>
+              <th scope="col">وضعیت فعالیت</th>
+              <th scope="col">وضعیت سفارش</th>
+              <th scope="col">عملیات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for product in products %}
+              <tr>
+                <th scope="row"><bdi>{{ product.name }}</bdi></th>
+                <td><bdi class="product-sku">{{ product.sku }}</bdi></td>
+                <td><bdi>{{ product.category.name }}</bdi></td>
+                <td><bdi>{{ product.sale_price_toman|toman_price }}</bdi></td>
+                <td>{% if product.is_active %}فعال{% else %}غیرفعال{% endif %}</td>
+                <td>{% if product.is_orderable %}قابل سفارش{% else %}غیرقابل سفارش{% endif %}</td>
+                <td><a class="edit-product" href="{% url 'back_office:product_edit' product.pk %}"
+                       aria-label="ویرایش {{ product.name }}">ویرایش</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="empty-state">محصولی یافت نشد.</p>
+    {% endif %}
+  </section>
+{% endblock %}

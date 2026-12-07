@@ -1,0 +1,21 @@
+<fieldset class="gallery-row" data-gallery-row>
+  <legend>تصویر</legend>
+  {% for hidden in image_form.hidden_fields %}{{ hidden }}{{ hidden.errors }}{% endfor %}
+  {{ image_form.non_field_errors }}
+  {% if image_form.initial.image %}
+    <img class="gallery-preview" src="{{ image_form.initial.image.url }}" alt="{{ image_form.initial.alt_text }}"
+         width="72" height="72" loading="lazy">
+  {% endif %}
+  <div class="product-fields">
+    {% for field in image_form.visible_fields %}
+      {% if field.name != "DELETE" or image_form.initial.image %}
+        {% include "back_office/product_field.html" %}
+      {% else %}
+        {{ field.as_hidden }}
+      {% endif %}
+    {% endfor %}
+  </div>
+  {% if not image_form.initial.image %}
+    <button class="product-button secondary" type="button" data-discard-image hidden>برداشتن ردیف</button>
+  {% endif %}
+</fieldset>

@@ -1,12 +1,12 @@
 from datetime import datetime, time, timedelta
 
-from django.db.models import Count, Sum
+from django.db.models import Count, Q, Sum
 from django.db.models.functions import TruncDate
 from django.utils import timezone
 
+from catalog.models import ProductModel
 from orders.models import OrderModel
 from orders.services.delivery_service import TEHRAN
-
 
 
 def GetDashboardOrders():
@@ -32,3 +32,12 @@ def GetDashboardOrders():
     pending = orders.filter(status=OrderModel.Status.AWAITING_PAYMENT).count()
     recent = orders.select_related("customer").order_by("-created_at", "-pk")[:5]
     return days, pending, recent
+
+
+def ListStaffProducts(query, category_id):
+    products = ProductModel.objects.select_related("category").order_by("name", "sku")
+    if query:
+        products = products.filter(Q(name__icontains=query) | Q(sku__icontains=query))
+    if category_id:
+        products = products.filter(category_id=category_id)
+    return products

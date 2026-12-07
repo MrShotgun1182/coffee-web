@@ -81,6 +81,8 @@ summary { cursor: pointer; }
   background: #faeddf;
 }
 .current .nav-icon { color: var(--accent); }
+.navigation a:not(.current) { text-decoration: none; }
+.navigation a:hover { color: var(--accent); }
 .coming-soon {
   margin-inline-start: auto;
   border-radius: 2rem;

@@ -1,7 +1,3 @@
-from django.contrib.auth import SESSION_KEY, get_user_model
-from django.contrib.auth.views import redirect_to_login
-from django.core.exceptions import PermissionDenied
-from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
@@ -9,19 +5,11 @@ from orders.models import OrderModel
 from orders.services.delivery_service import TEHRAN
 
 from .selectors import GetDashboardOrders
+from .staff import RenderStaffPage, active_staff_required
 
 PERSIAN_DIGITS = str.maketrans("0123456789,", "۰۱۲۳۴۵۶۷۸۹٬")
 WEEKDAYS = ("دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه", "یکشنبه")
 PAYMENT_LABELS = {OrderModel.PaymentStatus.PENDING: "در انتظار پرداخت"}
-NAVIGATION = (
-    ("dashboard", "داشبورد"),
-    ("orders", "سفارش‌ها"),
-    ("payments", "پرداخت‌ها و رسیدها"),
-    ("products", "محصولات"),
-    ("categories", "دسته‌بندی‌ها"),
-    ("accounts", "حساب‌ها"),
-    ("settings", "تنظیمات"),
-)
 
 
 def PersianNumber(value):
@@ -42,22 +30,12 @@ def ChartPoints(days, key):
 
 
 @never_cache
+@active_staff_required
 @require_safe
 def DashboardView(request):
-    user = request.user
-    if not user.is_authenticated:
-        session_user_id = request.session.get(SESSION_KEY)
-        if session_user_id and get_user_model().objects.filter(pk=session_user_id, is_active=False).exists():
-            raise PermissionDenied
-        return redirect_to_login(request.get_full_path())
-    if not user.is_active or not user.is_staff:
-        raise PermissionDenied
-
     days, pending, recent = GetDashboardOrders()
     today = days[-1]
-    return render(request, "back_office/dashboard.html", {
-        "staff_name": user.full_name.strip() or user.mobile,
-        "navigation": NAVIGATION,
+    return RenderStaffPage(request, "back_office/dashboard.html", "dashboard", {
         "summaries": (
             ("سفارش‌های ثبت‌شده امروز", PersianNumber(today["count"]), ""),
             ("ارزش سفارش‌های ثبت‌شده امروز", PersianNumber(today["value"]), "تومان"),
