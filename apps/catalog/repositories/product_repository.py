@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from django.db.models import Prefetch, Q
+from django.db.models import Prefetch, Q, QuerySet
 
 from catalog import models as catalog_models
 
@@ -21,16 +21,27 @@ def ClearOtherPrimaryImagesRepository(product_id: UUID, primary_id: UUID) -> Non
 
 
 def ListPublicProductsRepository(category_name: str = "") -> list[catalog_models.ProductModel]:
-    products = catalog_models.ProductModel.objects.filter(PUBLIC_CATEGORY)
+    products = _public_products_with_images()
     if category_name:
         products = products.filter(
             Q(category__name__iexact=category_name) | Q(category__parent__name__iexact=category_name)
         )
-    return list(
-        products
+    return list(products)
+
+
+def ListHomepageProductsRepository() -> list[catalog_models.ProductModel]:
+    return list(_public_products_with_images().filter(is_active=True, is_orderable=True)[:4])
+
+
+def _public_products_with_images() -> QuerySet[catalog_models.ProductModel]:
+    return (
+        catalog_models.ProductModel.objects.filter(PUBLIC_CATEGORY)
         .select_related("category")
-        .prefetch_related(Prefetch("images", queryset=catalog_models.ProductImageModel.objects.filter(is_primary=True),
-                                   to_attr="primary_images"))
+        .prefetch_related(Prefetch(
+            "images",
+            queryset=catalog_models.ProductImageModel.objects.filter(is_primary=True),
+            to_attr="primary_images",
+        ))
     )
 
 

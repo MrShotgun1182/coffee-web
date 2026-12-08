@@ -17,6 +17,13 @@ CATEGORY_PRESENTATION = {
 
 
 @require_safe
+def StorefrontHomeView(request: HttpRequest) -> HttpResponse:
+    return render(request, "home.html", {
+        "products": catalog_repositories.ListHomepageProductsRepository(),
+    })
+
+
+@require_safe
 def ProductListView(request: HttpRequest) -> HttpResponse:
     category_name = request.GET.get("category", "").strip()[:150]
     categories = []

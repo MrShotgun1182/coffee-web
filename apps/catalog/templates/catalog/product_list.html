@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static catalog_display %}
+{% load static %}
 
 {% block language %}fa{% endblock %}
 {% block direction %}rtl{% endblock %}
@@ -13,7 +13,7 @@
 {% block content %}
   {% url 'catalog:product-list' as product_list_url %}
   {% include "storefront/header.html" with catalog_current=True %}
-  <main class="catalog-layout">
+  <main id="storefront-content" class="catalog-layout">
     <nav class="catalog-categories" aria-label="دسته‌بندی محصولات">
       <a class="catalog-category" href="{{ product_list_url }}"{% if not category_name %} aria-current="page"{% endif %}>
         <img src="{% static 'landing/storefront-beans.webp' %}" alt="" width="90" height="66">
@@ -32,30 +32,7 @@
     <section class="catalog-content" aria-labelledby="catalog-title">
       <h1 id="catalog-title">محصولات{% if category_label %}<span> / <bdi>{{ category_label }}</bdi></span>{% endif %}</h1>
       {% if products %}
-        <ul class="catalog-grid">
-          {% for product in products %}
-            <li class="catalog-card{% if not product.can_order %} catalog-card-unavailable{% endif %}">
-              <a href="{% url 'catalog:product-detail' product.pk %}">
-                <div class="catalog-photo">
-                  {% if product.primary_images %}
-                    {% with image=product.primary_images.0 %}
-                      <img src="{{ image.image.url }}" alt="{{ image.alt_text }}" loading="lazy">
-                    {% endwith %}
-                  {% else %}
-                    <span class="catalog-no-photo">تصویری ثبت نشده</span>
-                  {% endif %}
-                  {% if not product.can_order %}
-                    <span class="catalog-unavailable">ناموجود</span>
-                  {% endif %}
-                </div>
-                <div class="catalog-card-body">
-                  <h2>{{ product.name }}</h2>
-                  <p><bdi>{{ product.sale_price_toman|toman_price }}</bdi> تومان / {{ product|persian_unit }}</p>
-                </div>
-              </a>
-            </li>
-          {% endfor %}
-        </ul>
+        {% include "catalog/product_grid.html" %}
       {% else %}
         <div class="catalog-empty">
           <p>محصولی برای نمایش وجود ندارد.</p>

@@ -21,6 +21,7 @@ from .product_repository import (
     ClearOtherPrimaryImagesRepository,
     GetOrderableProductRepository,
     GetPublicProductRepository,
+    ListHomepageProductsRepository,
     ListPublicProductsRepository,
     SaveProductRepository,
 )
@@ -30,6 +31,7 @@ __all__ += [
     "ClearOtherPrimaryImagesRepository",
     "GetOrderableProductRepository",
     "GetPublicProductRepository",
+    "ListHomepageProductsRepository",
     "ListPublicProductsRepository",
     "SaveProductRepository",
 ]

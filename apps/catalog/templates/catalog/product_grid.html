@@ -1,0 +1,29 @@
+{% load catalog_display %}
+<ul class="catalog-grid">
+  {% for product in products %}
+    <li class="catalog-card{% if not product.can_order %} catalog-card-unavailable{% endif %}">
+      <a href="{% url 'catalog:product-detail' product.pk %}">
+        <div class="catalog-photo">
+          {% if product.primary_images %}
+            {% with image=product.primary_images.0 %}
+              <img src="{{ image.image.url }}" alt="{{ image.alt_text }}" loading="lazy">
+            {% endwith %}
+          {% else %}
+            <span class="catalog-no-photo">تصویری ثبت نشده</span>
+          {% endif %}
+          {% if not product.can_order %}
+            <span class="catalog-unavailable">ناموجود</span>
+          {% endif %}
+        </div>
+        <div class="catalog-card-body">
+          {% if card_heading == "h3" %}
+            <h3>{{ product.name }}</h3>
+          {% else %}
+            <h2>{{ product.name }}</h2>
+          {% endif %}
+          <p><bdi>{{ product.sale_price_toman|toman_price }}</bdi> تومان / {{ product|persian_unit }}</p>
+        </div>
+      </a>
+    </li>
+  {% endfor %}
+</ul>

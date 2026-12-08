@@ -18,7 +18,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
-from django.views.generic import TemplateView
+from catalog.views import StorefrontHomeView
 
 from core.branding import SITE_NAME_EN
 
@@ -26,7 +26,7 @@ admin.site.site_header = SITE_NAME_EN
 admin.site.site_title = SITE_NAME_EN
 
 urlpatterns = [
-    path('', TemplateView.as_view(template_name='home.html'), name='home'),
+    path('', StorefrontHomeView, name='home'),
     path('admin/', admin.site.urls),
     path("accounts/", include("accounts.urls")),
     path("products/", include("catalog.urls")),

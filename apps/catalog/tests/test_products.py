@@ -103,6 +103,25 @@ class ProductTests(TestCase):
         self.assertEqual(response.context["products"], [available, unavailable])
         self.assertTrue(response.context["categories"][0]["selected"])
 
+    def test_homepage_previews_at_most_four_visible_orderable_products(self) -> None:
+        self.product(name="A hidden product", is_orderable=False)
+        self.product(name="B inactive product", is_active=False)
+        hidden_category = create_category("Hidden category")
+        hidden_category.is_active = False
+        catalog_actions.SaveCategoryAction(hidden_category)
+        self.product(name="C hidden category product", category=hidden_category)
+
+        url = reverse("home")
+        self.assertNotContains(self.client.get(url), 'id="homepage-products"')
+
+        products = [self.product(name=f"Product {index}") for index in range(5)]
+        response = self.client.get(url)
+
+        self.assertEqual(response.context["products"], products[:4])
+        self.assertContains(response, reverse("catalog:product-detail", args=[products[0].pk]))
+        self.assertContains(response, "تصویری ثبت نشده", count=4)
+        self.assertNotContains(response, products[4].name)
+
     def test_public_category_filter_includes_visible_descendants_only(self) -> None:
         in_category = self.product(name="Roasted beans")
         other = self.product(name="Tea leaves", category=create_category("Tea"))

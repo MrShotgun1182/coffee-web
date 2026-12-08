@@ -1,3 +1,3 @@
-from .product_view import ProductDetailView, ProductListView
+from .product_view import ProductDetailView, ProductListView, StorefrontHomeView
 
-__all__ = ["ProductDetailView", "ProductListView"]
+__all__ = ["ProductDetailView", "ProductListView", "StorefrontHomeView"]

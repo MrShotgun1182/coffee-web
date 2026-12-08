@@ -7,6 +7,7 @@
 {% block stylesheets %}
   <link rel="preload" href="{% static 'landing/estedad-extrabold.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'landing/storefront.css' %}">
+  <link rel="stylesheet" href="{% static 'landing/catalog.css' %}">
 {% endblock %}
 {% block body_class %}storefront{% endblock %}
 
@@ -14,7 +15,7 @@
   {% url 'catalog:product-list' as product_list_url %}
   {% include "storefront/header.html" %}
 
-  <main class="storefront-main">
+  <main id="storefront-content" class="storefront-main">
     <section class="storefront-hero" aria-labelledby="landing-title">
       <div class="storefront-hero-copy">
         <h1 id="landing-title">تأمین روزانهٔ کافه‌ها</h1>
@@ -38,5 +39,11 @@
         <span>ملزومات کافه</span>
       </a>
     </section>
+    {% if products %}
+      <section class="storefront-products" aria-labelledby="homepage-products">
+        <h2 id="homepage-products">محصولات</h2>
+        {% include "catalog/product_grid.html" with card_heading="h3" %}
+      </section>
+    {% endif %}
   </main>
 {% endblock %}

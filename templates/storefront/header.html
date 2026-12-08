@@ -1,4 +1,7 @@
 {% load static %}
+{% if request.resolver_match.url_name == "home" or catalog_current %}
+  <a class="storefront-skip-link" href="#storefront-content">رفتن به محتوای اصلی</a>
+{% endif %}
 <header class="storefront-header">
   <nav class="storefront-nav" aria-label="منوی اصلی">
     <a href="{% url 'home' %}" class="storefront-brand">
