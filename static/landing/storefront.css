@@ -1,4 +1,12 @@
 @font-face {
+  font-family: Estedad;
+  src: url("estedad-extrabold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+}
+
+@font-face {
   font-family: Vazirmatn;
   src: url("vazirmatn.woff2") format("woff2");
   font-style: normal;
@@ -136,16 +144,22 @@
   padding: 2.5rem clamp(1.5rem, 3.4vw, 3.5rem) 2.5rem 0.5rem;
 }
 
+.storefront-hero h1,
+.storefront-category span {
+  font-family: Estedad, Vazirmatn, system-ui, sans-serif;
+  font-weight: 800;
+}
+
 .storefront-hero h1 {
   font-size: clamp(2.35rem, 4.65vw, 4.75rem);
   line-height: 1.25;
-  font-weight: 950;
-  letter-spacing: -0.035em;
+  text-wrap: balance;
 }
 
 .storefront-hero p {
   margin-block-start: 1.15rem;
   font-size: clamp(1.05rem, 1.68vw, 1.55rem);
+  font-weight: 400;
   line-height: 1.7;
 }
 
@@ -196,7 +210,6 @@
   padding: 2rem 1.25rem 0.85rem;
   background: linear-gradient(transparent, rgb(29 14 7 / 82%) 2rem, rgb(29 14 7 / 92%));
   font-size: clamp(1.15rem, 2.15vw, 2rem);
-  font-weight: 850;
   line-height: 1.35;
 }
 
