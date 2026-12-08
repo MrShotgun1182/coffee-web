@@ -1,6 +1,6 @@
 ---
 name: django-actions
-description: "Implement or review Django use-case orchestration, typed results, multi-step transactions, and service coordination for Coffee Web."
+description: "Implement or review Django use-case orchestration, typed results, multi-step transactions, and service coordination for Coffee House."
 ---
 
 # Actions

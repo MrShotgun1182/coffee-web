@@ -84,7 +84,7 @@
 .storefront-brand img {
   width: clamp(1.875rem, 3.3vw, 2.75rem);
   height: auto;
-  filter: brightness(0) saturate(100%) invert(27%) sepia(83%) saturate(1436%) hue-rotate(354deg) brightness(90%) contrast(95%);
+  flex: none;
 }
 
 .storefront-nav-links {

@@ -1,5 +1,5 @@
 {
-  "name": "coffee-web-frontend",
+  "name": "coffee-house-frontend",
   "private": true,
   "scripts": {
     "build": "tailwindcss -i ./src/input.css -o ../static/css/output.css --minify"

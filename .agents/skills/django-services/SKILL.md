@@ -1,6 +1,6 @@
 ---
 name: django-services
-description: "Implement or review business rules, domain operations, eligibility, pricing, invariants, and workflow transitions for Coffee Web."
+description: "Implement or review business rules, domain operations, eligibility, pricing, invariants, and workflow transitions for Coffee House."
 ---
 
 # Services

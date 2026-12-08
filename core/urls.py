@@ -20,6 +20,11 @@ from django.contrib import admin
 from django.urls import include, path
 from django.views.generic import TemplateView
 
+from core.branding import SITE_NAME_EN
+
+admin.site.site_header = SITE_NAME_EN
+admin.site.site_title = SITE_NAME_EN
+
 urlpatterns = [
     path('', TemplateView.as_view(template_name='home.html'), name='home'),
     path('admin/', admin.site.urls),

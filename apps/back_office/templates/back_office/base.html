@@ -4,7 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}{% endblock %} | کافه‌وب</title>
+  <title>{% block title %}{% endblock %} | {{ site_name_fa }}</title>
+  {% include "brand_favicon.html" %}
   <link rel="stylesheet" href="{% static 'back-office/dashboard.css' %}">
   {% block head %}{% endblock %}
 </head>
@@ -13,8 +14,8 @@
   <div class="workspace">
     <aside class="sidebar">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true"></span>
-        <span>کافه‌وب</span>
+        <img class="brand-mark" src="{% static 'branding/logo.webp' %}" alt="" width="48" height="48">
+        <span>{{ site_name_fa }}</span>
       </div>
       <div class="desktop-navigation">
         {% include "back_office/navigation.html" %}

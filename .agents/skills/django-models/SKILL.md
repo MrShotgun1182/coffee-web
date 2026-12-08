@@ -1,6 +1,6 @@
 ---
 name: django-models
-description: "Design Django ORM models, entity invariants, database constraints, relationships, and migrations for Coffee Web."
+description: "Design Django ORM models, entity invariants, database constraints, relationships, and migrations for Coffee House."
 ---
 
 # Models

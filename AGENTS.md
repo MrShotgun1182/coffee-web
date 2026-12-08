@@ -1,4 +1,4 @@
-# Coffee Web
+# Coffee House
 
 ## Project setup
 

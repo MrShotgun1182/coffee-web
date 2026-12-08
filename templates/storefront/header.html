@@ -2,8 +2,8 @@
 <header class="storefront-header">
   <nav class="storefront-nav" aria-label="منوی اصلی">
     <a href="{% url 'home' %}" class="storefront-brand">
-      <img src="{% static 'landing/coffee.svg' %}" alt="" width="44" height="44">
-      <span>کافه‌وب</span>
+      <img src="{% static 'branding/logo.webp' %}" alt="" width="44" height="44">
+      <span>{{ site_name_fa }}</span>
     </a>
     <div class="storefront-nav-links">
       <a href="{% url 'catalog:product-list' %}"{% if catalog_current %} aria-current="page"{% endif %}>محصولات</a>

@@ -1,6 +1,6 @@
 ---
 name: django-views
-description: "Implement or review Django function-based views, request validation, authorization, HTTP responses, and rendering for Coffee Web."
+description: "Implement or review Django function-based views, request validation, authorization, HTTP responses, and rendering for Coffee House."
 ---
 
 # Views

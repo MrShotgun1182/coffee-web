@@ -1,6 +1,6 @@
 ---
 name: django-serializers
-description: "Implement or review optional Django REST Framework serializers for Coffee Web API input validation and output representation."
+description: "Implement or review optional Django REST Framework serializers for Coffee House API input validation and output representation."
 ---
 
 # Serializers

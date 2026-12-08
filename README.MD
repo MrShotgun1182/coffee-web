@@ -1,4 +1,4 @@
-# Coffee Web
+# Coffee House
 
 ## Local development
 
@@ -13,7 +13,7 @@ cp .env.example .env
 docker compose up --build -d
 ```
 
-Open [Coffee Web](http://127.0.0.1:8000/) locally. Set `WEB_PORT` in
+Open [Coffee House](http://127.0.0.1:8000/) locally. Set `WEB_PORT` in
 `.env` if you need a different host port. Use the example credentials only
 for local development. Compose starts Django after PostgreSQL accepts a
 connection with the configured database credentials. Before starting Django,

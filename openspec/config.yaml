@@ -1,7 +1,7 @@
 schema: spec-driven
 
 context: |
-  Project: Coffee Web
+  Project: Coffee House
   Requirements reference: documents/srs.md
   Language: en
   All artifacts must be written in en.

@@ -1,6 +1,6 @@
 ---
 name: django-repositories
-description: "Implement or review Django ORM queries, writes, read projections, pagination, eager loading, and row locking for Coffee Web."
+description: "Implement or review Django ORM queries, writes, read projections, pagination, eager loading, and row locking for Coffee House."
 ---
 
 # Repositories

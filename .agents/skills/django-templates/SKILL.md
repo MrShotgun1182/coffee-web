@@ -1,6 +1,6 @@
 ---
 name: django-templates
-description: "Implement or review Django templates, shared base layout, app-local template namespaces, and static CSS inclusion for Coffee Web."
+description: "Implement or review Django templates, shared base layout, app-local template namespaces, and static CSS inclusion for Coffee House."
 ---
 
 # Templates

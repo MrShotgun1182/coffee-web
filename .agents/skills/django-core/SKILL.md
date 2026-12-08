@@ -1,6 +1,6 @@
 ---
 name: django-core
-description: "Configure Django project settings, app registration, root URLs, template discovery, and static paths for Coffee Web."
+description: "Configure Django project settings, app registration, root URLs, template discovery, and static paths for Coffee House."
 ---
 
 # Core

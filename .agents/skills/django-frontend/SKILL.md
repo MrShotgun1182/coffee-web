@@ -1,6 +1,6 @@
 ---
 name: django-frontend
-description: "Configure or review the independent Tailwind and npm frontend build, content scanning, and Django static output for Coffee Web."
+description: "Configure or review the independent Tailwind and npm frontend build, content scanning, and Django static output for Coffee House."
 ---
 
 # Frontend

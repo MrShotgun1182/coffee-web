@@ -18,7 +18,7 @@ ADDRESS = "تهران، نشانی نمونه"
 
 def CreateCheckoutFixture():
     BankTransferSettingsModel.objects.create(
-        bank_name="Sample Bank", account_holder="Coffee Web", destination="1111222233334444",
+        bank_name="Sample Bank", account_holder="Coffee House", destination="1111222233334444",
         support_phone="02100000000",
     )
     customer = UserModel.objects.create_user("09123456789")

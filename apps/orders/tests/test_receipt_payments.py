@@ -56,7 +56,7 @@ class ReceiptPaymentTests(TestCase):
         self.client.force_login(self.staff)
         self.assertEqual(self.client.get(admin_url).status_code, 200)
         response = self.client.post(admin_url, {
-            "bank_name": "Example", "account_holder": "Coffee Web",
+            "bank_name": "Example", "account_holder": "Coffee House",
             "destination": "123", "support_phone": "02100000000",
         })
         self.assertContains(response, "Enter a 16-digit card or Iranian IBAN.")
