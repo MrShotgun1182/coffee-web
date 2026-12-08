@@ -13,7 +13,7 @@
 {% block content %}
   {% url 'catalog:product-list' as product_list_url %}
   {% include "storefront/header.html" with catalog_current=True %}
-  <main id="storefront-content" class="catalog-layout">
+  <main id="storefront-content" tabindex="-1" class="catalog-layout">
     <nav class="catalog-categories" aria-label="دسته‌بندی محصولات">
       <a class="catalog-category" href="{{ product_list_url }}"{% if not category_name %} aria-current="page"{% endif %}>
         <img src="{% static 'landing/storefront-beans.webp' %}" alt="" width="90" height="66">

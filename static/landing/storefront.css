@@ -57,7 +57,14 @@
   outline-offset: 4px;
 }
 
+html:has(.storefront-header) {
+  scroll-padding-block-start: 4.75rem;
+}
+
 .storefront-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
   background: #fcf3e8;
 }
 
@@ -201,8 +208,8 @@
 }
 
 .storefront-skip-link {
-  position: absolute;
-  z-index: 2;
+  position: fixed;
+  z-index: 3;
   inset-block-start: 0.5rem;
   inset-inline-start: var(--storefront-gutter);
   padding: 0.5rem 0.75rem;
@@ -302,5 +309,11 @@
 
   .storefront-categories {
     gap: 0.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  html:has(.storefront-header) {
+    scroll-padding-block-start: 7.5rem;
   }
 }
