@@ -16,6 +16,10 @@ services:
       - ./apps:/app/apps
       - ./core:/app/core
       - ./templates:/app/templates
+      # Keep checked-in assets in sync with the mounted templates.
+      - ./static/back-office:/app/static/back-office:ro
+      - ./static/branding:/app/static/branding:ro
+      - ./static/landing:/app/static/landing:ro
       - product_media:/app/media
       - private_receipts:/app/private_receipts
     depends_on:
