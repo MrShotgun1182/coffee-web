@@ -12,10 +12,15 @@ def GenerateOrderNumber() -> str:
 
 class OrderModel(models.Model):
     class Status(models.TextChoices):
-        AWAITING_PAYMENT = "awaiting_payment", "Awaiting payment"
+        AWAITING_PAYMENT = "awaiting_payment", "در انتظار پرداخت"
+        READY_FOR_SOURCING = "ready_for_sourcing", "آماده برای تأمین"
+        NEEDS_COORDINATION = "needs_coordination", "نیازمند هماهنگی تحویل"
 
     class PaymentStatus(models.TextChoices):
-        PENDING = "pending", "Pending"
+        PENDING = "pending", "پرداخت‌نشده"
+        UNDER_REVIEW = "under_review", "در انتظار بررسی رسید"
+        REJECTED = "rejected", "رسید رد شده"
+        PAID = "paid", "پرداخت تأیید شده"
 
     id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
     number = models.CharField(max_length=50, unique=True, default=GenerateOrderNumber, editable=False)
@@ -30,7 +35,12 @@ class OrderModel(models.Model):
     delivery_window_start = models.TimeField()
     delivery_window_end = models.TimeField()
     total_toman = models.DecimalField(max_digits=40, decimal_places=0)
+    bank_destination = models.JSONField(default=dict, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    @property
+    def current_delivery(self):
+        return getattr(self, "coordination", None) or self
 
     class Meta:
         constraints = [

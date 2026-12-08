@@ -18,8 +18,14 @@
         {% if options.coverage_notice %}
           <p class="whitespace-pre-line wrap-anywhere text-slate-700">{{ options.coverage_notice }}</p>
         {% endif %}
-        {% if options.slots %}
+        {% if payment_error %}
+          <p role="alert" class="rounded-lg bg-amber-50 p-3 text-amber-900">{{ payment_error }}</p>
+          {% if support_phone %}
+            <a class="text-landing-blue underline" href="tel:{{ support_phone }}">تماس با پشتیبانی</a>
+          {% endif %}
+        {% elif options.slots %}
           <p>تاریخ تحویل <bdi>{{ options.date|date:"Y/m/d" }}</bdi></p>
+          <p class="text-slate-700">پس از ثبت سفارش، رسید واریز را پیش از ساعت ۲۰:۰۰ امروز به وقت تهران بارگذاری کنید.</p>
           <form method="post" class="space-y-4">
             {% csrf_token %}
             {{ form.review }}

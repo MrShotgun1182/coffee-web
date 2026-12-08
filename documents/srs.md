@@ -31,7 +31,7 @@ Anyone can register and order without identifying a café. Optional café name a
 | ORD-04 | Tracking | Customer sees order status and history. |
 | PAY-01 | Gateway | Online payment with verified outcome; failed/unverified payments cannot enter sourcing. |
 | PAY-02 | Bank transfer | Display bank account information and allow receipt-image upload. |
-| PAY-03 | Manual approval | Admin verifies transfer and accepts/rejects receipt on the same evening; only approved payments enter sourcing. |
+| PAY-03 | Manual approval | Admin verifies a timely transfer receipt and accepts or rejects it. A paid order needs an eligible delivery window before it enters sourcing. |
 | INV-01 | Invoice | Unique invoice number, immutable line-item price snapshots, quantities, total, timestamps, payment state. |
 | OPS-01 | Fulfillment | Admin sees eligible orders and advances registered → sourcing → out for delivery → delivered. |
 | OPS-02 | Shortages | Resolve by telephone, log note, manually adjust/cancel and record financial consequence. |
@@ -41,7 +41,7 @@ Anyone can register and order without identifying a café. Optional café name a
 | DATA-01 | Event history | Preserve order, payment verification, status change, and delivery timestamps for later BI. |
 
 ## 4. Business rules
-1. **Time zone and cutoff:** All operational cutoff checks use `Asia/Tehran`. 20:00 itself is included; later orders cannot select next-day delivery. A policy decision remains: if a transfer receipt arrives before 20:00 but admin verifies it later that evening, does it retain next-day eligibility? Recommended: receipt submission time determines cutoff eligibility, conditional on same-evening approval.
+1. **Time zone and cutoff:** All operational cutoff checks use `Asia/Tehran`. For bank transfer, new orders and receipt uploads close at 20:00 on the day before delivery. Timely receipts remain reviewable. Approval before the original window starts releases the paid order. At or after that start, staff confirm a future window with the customer before release.
 2. **Delivery windows:** Two hours each; available start/end times are configurable. Unlimited selection capacity in MVP, with manual dispatch planning.
 3. **Pricing:** Admin may manually change catalog prices at any time; no automatic/live dynamic pricing. Revalidate cart price at checkout; once the order/invoice is finalized, snapshot unit prices and totals. Later catalog edits never change earlier invoices.
 4. **Payment:** Gateway and bank-transfer receipt are supported. Payment state is separate from fulfillment state. Receipt upload alone does not prove payment. Financial operations must be idempotent.
@@ -100,7 +100,7 @@ Types: `UUID`, `VARCHAR(n)`, `TEXT`, `DECIMAL(18,2)`, `DECIMAL(18,3)`, `INTEGER`
 ## 6. Core workflows and exceptions
 **Gateway:** Cart → validate pricing, minimum, cutoff, slot → create checkout/payment attempt → gateway payment → server-side verification → mark paid, issue invoice, make order eligible for sourcing. On failure, allow safe retry without duplicate fulfillment or charges.
 
-**Bank transfer:** Cart → show bank details and amount → receipt upload → `under_review` → same-evening admin verification → if approved, `paid` and `registered`; if rejected, request follow-up or new receipt. Never send unapproved transfers to sourcing.
+**Bank transfer:** Cart → show bank details and amount → receipt upload → `under_review` → manual staff review → on approval, record payment and issue the invoice. If the original window has started, coordinate a future one before releasing the order for sourcing. On rejection, accept a replacement before the original deadline and show support contact details after it.
 
 **Shortage/cancellation:** Admin phones customer, logs outcome, records fulfilled quantity and any manual refund; preserve original invoice and auditable adjustments. No customer-side cancellation button.
 
@@ -135,7 +135,7 @@ Native apps; automated geographic validation; courier capacity enforcement, rout
 1. Actual two-hour slot schedule, earliest/latest delivery time, holidays and no-service days.
 2. Minimum order amount and monetary unit (IRR or toman).
 3. Authentication method (password or OTP) and minimal identity fields.
-4. Invoice issuance moment for manual transfer and cutoff policy when receipt is uploaded before 20:00 but approved afterward.
+4. Gateway payment window and eligibility rules for verification after the checkout cutoff.
 5. Credit-note/partial-refund procedure and customer notifications.
 6. Bank account and payment gateway provider; service terms and privacy notice.
 7. Initial product assortment, unit conventions, quantity and money rounding rules.

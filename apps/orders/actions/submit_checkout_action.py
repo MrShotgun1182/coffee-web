@@ -15,6 +15,7 @@ from orders.services.checkout_review_service import (
     SlotDetailsService,
 )
 from orders.services.delivery_service import GetDeliveryOptionsService
+from orders.services.payment_service import GetBankSettings, PaymentPrerequisiteError
 
 
 def _cart_changed() -> ValidationError:
@@ -56,6 +57,11 @@ def SubmitCheckoutAction(customer_id: UUID, token: str, slot_id: UUID, address: 
             code="delivery_changed",
         )
 
+    bank_settings = GetBankSettings()
+    payment_error = PaymentPrerequisiteError(summary.total_toman, bank_settings)
+    if payment_error:
+        raise ValidationError(payment_error, code="payment_unavailable")
+
     order = OrderModel.objects.create(
         customer_id=customer_id,
         checkout_attempt=review["attempt"],
@@ -66,6 +72,7 @@ def SubmitCheckoutAction(customer_id: UUID, token: str, slot_id: UUID, address: 
         delivery_window_start=slot.start_time,
         delivery_window_end=slot.end_time,
         total_toman=summary.total_toman,
+        bank_destination=bank_settings.snapshot(),
     )
     items = []
     for row in summary.rows:

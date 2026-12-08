@@ -20,7 +20,8 @@ class DeliveryTests(TestCase):
     def test_cutoff_midnight_weekdays_and_closures(self):
         policy = DeliveryPolicyModel.objects.create(service_weekdays=[0, 1], coverage_notice="Coverage")
         boundary = datetime(2026, 12, 6, 16, 30, tzinfo=timezone.utc)
-        self.assertEqual(GetDeliveryOptionsService(boundary).slots, [self.slot])
+        self.assertEqual(GetDeliveryOptionsService(boundary - timedelta(microseconds=1)).slots, [self.slot])
+        self.assertEqual(GetDeliveryOptionsService(boundary).slots, [])
         self.assertEqual(GetDeliveryOptionsService(boundary + timedelta(microseconds=1)).slots, [])
         midnight = datetime(2026, 12, 7, tzinfo=TEHRAN)
         self.assertEqual(GetDeliveryOptionsService(midnight).date, date(2026, 12, 8))

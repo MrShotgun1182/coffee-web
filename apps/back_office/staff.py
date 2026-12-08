@@ -33,10 +33,11 @@ def active_staff_required(view):
     return wrapped
 
 
-def RenderStaffPage(request, template, section, context):
+def RenderStaffPage(request, template, section, context, *, status=200):
     return render(request, template, {
         "staff_name": request.user.full_name.strip() or request.user.mobile,
         "navigation": NAVIGATION,
+        "active_sections": ("dashboard", "orders", "payments", "products"),
         "current_section": section,
         **context,
-    })
+    }, status=status)

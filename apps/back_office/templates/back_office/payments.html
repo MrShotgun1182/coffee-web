@@ -1,0 +1,32 @@
+{% extends "back_office/order_workbench.html" %}
+{% load tz catalog_display %}
+{% block title %}پرداخت‌ها و رسیدها{% endblock %}
+{% block content %}
+  <h1>پرداخت‌ها و رسیدها</h1>
+  <section class="panel" aria-labelledby="payments-title">
+    <h2 id="payments-title">رسیدهای در انتظار بررسی</h2>
+    {% if page.object_list %}
+      <div class="table-scroll order-table" role="region" aria-labelledby="payments-title" tabindex="0">
+        <table aria-labelledby="payments-title">
+          <thead><tr>
+            <th scope="col">شمارهٔ سفارش</th><th scope="col">مشتری</th>
+            <th scope="col">زمان ثبت رسید به وقت تهران</th><th scope="col">مبلغ (تومان)</th>
+          </tr></thead>
+          <tbody>
+            {% for receipt in page %}
+              <tr>
+                <th scope="row"><a class="order-number" href="{% url 'back_office:order_detail' receipt.order_id %}?from=payments#receipt-{{ receipt.pk }}"><bdi>{{ receipt.order.number }}</bdi></a></th>
+                <td>{% if receipt.order.customer.full_name %}{{ receipt.order.customer.full_name }}<br>{% endif %}<bdi>{{ receipt.order.customer.mobile }}</bdi></td>
+                <td><bdi>{{ receipt.submitted_at|timezone:"Asia/Tehran"|date:"Y/m/d، H:i" }}</bdi></td>
+                <td><bdi>{{ receipt.order.total_toman|toman_price }}</bdi></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% include "back_office/order_pagination.html" %}
+    {% else %}
+      <p class="empty-state">رسیدی در انتظار بررسی نیست.</p>
+    {% endif %}
+  </section>
+{% endblock %}

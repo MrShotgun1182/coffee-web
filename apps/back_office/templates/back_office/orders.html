@@ -1,0 +1,40 @@
+{% extends "back_office/order_workbench.html" %}
+{% load catalog_display %}
+{% block title %}سفارش‌ها{% endblock %}
+{% block content %}
+  <h1>سفارش‌ها</h1>
+  <section class="panel" aria-labelledby="orders-title">
+    <h2 id="orders-title">فهرست سفارش‌ها</h2>
+    <form method="get" role="search" aria-label="جست‌وجوی سفارش‌ها" class="order-filters">
+      {% for field in filters %}
+        <div class="product-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+      {% endfor %}
+      <button type="submit" class="product-button">جست‌وجو</button>
+    </form>
+    {% if page.object_list %}
+      <div class="table-scroll order-table" role="region" aria-labelledby="orders-title" tabindex="0">
+        <table aria-labelledby="orders-title">
+          <thead><tr>
+            <th scope="col">شمارهٔ سفارش</th><th scope="col">مشتری</th><th scope="col">تاریخ تحویل</th>
+            <th scope="col">مبلغ (تومان)</th><th scope="col">پرداخت</th><th scope="col">وضعیت سفارش</th>
+          </tr></thead>
+          <tbody>
+            {% for order in page %}
+              <tr>
+                <th scope="row"><a class="order-number" href="{% url 'back_office:order_detail' order.pk %}"><bdi>{{ order.number }}</bdi></a></th>
+                <td>{% if order.customer.full_name %}{{ order.customer.full_name }}<br>{% endif %}<bdi>{{ order.customer.mobile }}</bdi></td>
+                <td><bdi>{{ order.scheduled_date|date:"Y/m/d" }}</bdi></td>
+                <td><bdi>{{ order.total_toman|toman_price }}</bdi></td>
+                <td><span class="payment-state">{{ order.get_payment_status_display }}</span></td>
+                <td>{{ order.get_status_display }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% include "back_office/order_pagination.html" %}
+    {% else %}
+      <p class="empty-state">سفارشی یافت نشد.</p>
+    {% endif %}
+  </section>
+{% endblock %}

@@ -2,9 +2,9 @@
   <ul class="navigation">
     {% for icon, label in navigation %}
       <li>
-        {% if icon == "dashboard" or icon == "products" %}
+        {% if icon in active_sections %}
           <a class="navigation-row{% if icon == current_section %} current{% endif %}"
-             href="{% if icon == 'dashboard' %}{% url 'back_office:dashboard' %}{% else %}{% url 'back_office:products' %}{% endif %}"
+             href="{% url 'back_office:'|add:icon %}"
              {% if icon == current_section %}aria-current="page"{% endif %}>
             {% include "back_office/icon.html" %}
             <span>{{ label }}</span>

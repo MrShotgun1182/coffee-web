@@ -1,5 +1,6 @@
 from django.urls import path
 
+from .order_views import CoordinateOrderView, OrderDetailView, OrdersView, PaymentsView, ReviewReceiptView
 from .product_views import ProductFormView, ProductsView
 from .views import DashboardView
 
@@ -7,6 +8,11 @@ app_name = "back_office"
 
 urlpatterns = [
     path("", DashboardView, name="dashboard"),
+    path("orders/", OrdersView, name="orders"),
+    path("orders/<uuid:order_id>/", OrderDetailView, name="order_detail"),
+    path("orders/<uuid:order_id>/coordinate/", CoordinateOrderView, name="coordinate_order"),
+    path("orders/<uuid:order_id>/receipts/<uuid:receipt_id>/review/", ReviewReceiptView, name="review_receipt"),
+    path("payments/", PaymentsView, name="payments"),
     path("products/", ProductsView, name="products"),
     path("products/new/", ProductFormView, name="product_create"),
     path("products/<uuid:product_id>/edit/", ProductFormView, name="product_edit"),

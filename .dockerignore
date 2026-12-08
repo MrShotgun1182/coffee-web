@@ -9,3 +9,5 @@ graphify-out
 static/css/output.css
 
 media
+
+private_receipts/

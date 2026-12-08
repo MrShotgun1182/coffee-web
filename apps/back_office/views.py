@@ -1,7 +1,6 @@
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
-from orders.models import OrderModel
 from orders.services.delivery_service import TEHRAN
 
 from .selectors import GetDashboardOrders
@@ -9,7 +8,6 @@ from .staff import RenderStaffPage, active_staff_required
 
 PERSIAN_DIGITS = str.maketrans("0123456789,", "۰۱۲۳۴۵۶۷۸۹٬")
 WEEKDAYS = ("دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه", "یکشنبه")
-PAYMENT_LABELS = {OrderModel.PaymentStatus.PENDING: "در انتظار پرداخت"}
 
 
 def PersianNumber(value):
@@ -51,7 +49,7 @@ def DashboardView(request):
                 "customer": order.customer.full_name.strip() or "—",
                 "time": order.created_at.astimezone(TEHRAN).strftime("%Y/%m/%d، %H:%M").translate(PERSIAN_DIGITS),
                 "total": PersianNumber(order.total_toman),
-                "payment": PAYMENT_LABELS.get(order.payment_status, "نامشخص"),
+                "payment": order.get_payment_status_display(),
             }
             for order in recent
         ],

@@ -34,7 +34,7 @@ account, cart, and checkout styles.
 
 ```sh
 docker compose exec web python manage.py check
-docker compose exec web python manage.py test accounts catalog cart orders
+docker compose exec web python manage.py test accounts catalog cart orders back_office
 docker compose down
 ```
 
@@ -59,7 +59,7 @@ if the old stack is running. Compose applies migrations on the new database:
 
 ```sh
 WEB_PORT=8001 docker compose -p coffee-web-accounts up --build -d
-WEB_PORT=8001 docker compose -p coffee-web-accounts exec web python manage.py test accounts catalog cart orders
+WEB_PORT=8001 docker compose -p coffee-web-accounts exec web python manage.py test accounts catalog cart orders back_office
 ```
 
 Use the same project name for subsequent commands. This starts an empty
@@ -132,13 +132,35 @@ causes the seed to skip initialization. Existing closure dates are preserved.
 
 In Django admin under **Orders**, update the sample policy and slots for
 the actual service area and schedule, and add closure dates for exceptions.
-Checkout offers only the next calendar date and includes the 20:00:00
-Tehran cutoff. The confirmation shows the saved unpaid order.
+Checkout offers only the next calendar date. Customers must place a new
+order and upload their receipt before 20:00 Tehran time.
+
+### Bank transfer and receipt review
+
+In **Orders → Bank transfer settings** in Django Admin, configure the bank
+name, account holder, card number or Iranian IBAN, and support phone before
+opening checkout. Customers see the saved destination and payable amount on
+their private order page and can upload a JPEG, PNG or WebP up to 5 MB.
+Checkout keeps the cart when payment configuration is missing or the total is zero.
+
+In the staff back office, open **Payments and Receipts** to review transfers.
+Compare the image to the saved amount and destination, then approve it or
+provide a customer-visible reason for rejection. Timely receipts stay in the
+queue after the upload deadline. Approval issues the customer's invoice.
+When approval arrives at or after the original window start, use the
+delivery-coordination filter under **Orders** to record the agreed future
+window and release the order to sourcing.
+
+Compose stores financial images in the separate `private_receipts` volume.
+For a direct Django install, use a persistent directory at `RECEIPT_ROOT`
+(default `private_receipts/` at the project root). Keep it outside public web
+roots and back it up with the database. Receipt image requests go through
+Django so the owner's session or active staff access can be checked.
 
 Run the full application suite after rebuilding:
 
 ```sh
-docker compose exec web python manage.py test accounts catalog cart orders
+docker compose exec web python manage.py test accounts catalog cart orders back_office
 ```
 
 ### Local back-office access

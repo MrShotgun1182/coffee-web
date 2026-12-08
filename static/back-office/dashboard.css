@@ -173,10 +173,11 @@ tbody tr:last-child > * { border: 0; }
   .brand { min-block-size: 2.7rem; gap: .35rem; margin: 0; border: 0; font-size: 1.4rem; }
   .brand-mark { inline-size: 2rem; block-size: 2rem; }
   .desktop-navigation { display: none; }
-  .mobile-navigation { display: block; min-inline-size: min(68%, 16rem); }
+  .mobile-navigation { display: block; flex: 0 1 min(62%, 16rem); min-inline-size: 0; }
   .mobile-navigation summary { width: fit-content; margin-inline-start: auto; padding: .45rem; font-weight: 750; }
   .navigation { margin-block-start: .45rem; }
   .navigation-row { min-block-size: 2.85rem; }
+  .navigation-row > span:not(.coming-soon) { min-inline-size: 0; overflow-wrap: anywhere; }
   .navigation li:has(.current) { padding-block-end: .25rem; }
   .topbar { min-block-size: 3.65rem; }
 }

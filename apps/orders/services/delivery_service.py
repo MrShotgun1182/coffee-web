@@ -16,15 +16,25 @@ class DeliveryOptions:
     slots: list[DeliverySlotModel]
 
 
-def GetDeliveryOptionsService(now: datetime) -> DeliveryOptions:
-    local_now = now.astimezone(TEHRAN)
-    tomorrow = local_now.date() + timedelta(days=1)
+def GetAvailableSlots(delivery_date: date, now: datetime) -> DeliveryOptions:
     policy = DeliveryPolicyModel.objects.filter(pk=1).first()
     notice = policy.coverage_notice.strip() if policy else ""
     if (
-        not notice or tomorrow.weekday() not in policy.service_weekdays
-        or local_now.time() > CUTOFF
-        or DeliveryClosureModel.objects.filter(date=tomorrow).exists()
+        not notice or delivery_date.weekday() not in policy.service_weekdays
+        or DeliveryClosureModel.objects.filter(date=delivery_date).exists()
     ):
-        return DeliveryOptions(tomorrow, notice, [])
-    return DeliveryOptions(tomorrow, notice, list(DeliverySlotModel.objects.filter(is_active=True)))
+        return DeliveryOptions(delivery_date, notice, [])
+    slots = [
+        slot for slot in DeliverySlotModel.objects.filter(is_active=True)
+        if datetime.combine(delivery_date, slot.start_time, tzinfo=TEHRAN) > now
+    ]
+    return DeliveryOptions(delivery_date, notice, slots)
+
+
+def GetDeliveryOptionsService(now: datetime) -> DeliveryOptions:
+    local_now = now.astimezone(TEHRAN)
+    tomorrow = local_now.date() + timedelta(days=1)
+    options = GetAvailableSlots(tomorrow, now)
+    if local_now.time() >= CUTOFF:
+        return DeliveryOptions(tomorrow, options.coverage_notice, [])
+    return options

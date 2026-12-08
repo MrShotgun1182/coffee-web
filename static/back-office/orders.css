@@ -1,0 +1,22 @@
+.order-filters, .order-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .75rem 1rem;
+  margin-block: .85rem;
+}
+.order-filters .product-button { align-self: end; justify-self: start; }
+.order-table table { min-inline-size: 41rem; }
+.order-table th, .order-table td { overflow-wrap: anywhere; }
+.order-table a, .order-stack a { color: var(--accent); }
+.order-stack, .order-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: .85rem; }
+.order-form { margin-block-start: .7rem; }
+.order-form > .product-button { justify-self: start; }
+.order-facts dt { font-weight: 700; }
+.order-facts dd { margin: .2rem 0 0; overflow-wrap: anywhere; }
+.order-receipt { border-block-start: 1px solid var(--line); padding-block-start: .75rem; margin-block-start: .75rem; }
+.order-receipt h3 { margin: 0 0 .45rem; font-size: 1rem; }
+.order-receipt p { margin: .45rem 0 0; overflow-wrap: anywhere; }
+.order-actions, .order-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+.order-pagination { margin-block-start: .9rem; }
+.order-pagination a, .order-receipt a { display: inline-flex; align-items: center; min-block-size: 2.75rem; }
+.order-message { margin-block: 0 .9rem; }

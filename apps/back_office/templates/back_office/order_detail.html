@@ -1,0 +1,100 @@
+{% extends "back_office/order_workbench.html" %}
+{% load tz catalog_display %}
+{% block title %}جزئیات سفارش{% endblock %}
+{% block content %}
+  {% timezone "Asia/Tehran" %}
+  <a class="back-to-products" href="{% url 'back_office:'|add:section %}">{% if section == "payments" %}بازگشت به صف بررسی رسید{% else %}بازگشت به سفارش‌ها{% endif %}</a>
+  <h1>جزئیات سفارش</h1>
+  {% for message in messages %}<p role="status" class="panel order-message">{{ message }}</p>{% endfor %}
+  <div class="order-stack">
+    <section class="panel" aria-labelledby="details-title">
+      <h2 id="details-title">اطلاعات سفارش</h2>
+      <dl class="order-facts">
+        <div><dt>شمارهٔ سفارش</dt><dd><bdi>{{ order.number }}</bdi></dd></div>
+        <div><dt>مشتری</dt><dd>{% if order.customer.full_name %}{{ order.customer.full_name }}<br>{% endif %}<a href="tel:{{ order.customer.mobile }}"><bdi>{{ order.customer.mobile }}</bdi></a></dd></div>
+        <div><dt>وضعیت پرداخت</dt><dd>{{ order.get_payment_status_display }}</dd></div>
+        <div><dt>وضعیت سفارش</dt><dd>{{ order.get_status_display }}</dd></div>
+        <div><dt>مبلغ کل</dt><dd><bdi>{{ order.total_toman|toman_price }}</bdi> تومان</dd></div>
+        <div><dt>فاکتور</dt><dd>{% if order.invoice %}<bdi>{{ order.invoice.number }}</bdi><br><bdi>{{ order.invoice.issued_at|date:"Y/m/d، H:i" }}</bdi>{% else %}صادر نشده{% endif %}</dd></div>
+        <div><dt>بازهٔ اولیهٔ تحویل</dt><dd>{% include "back_office/order_window.html" with delivery=order %}</dd></div>
+        {% if order.coordination %}
+          <div><dt>بازهٔ جدید تحویل</dt><dd>{% include "back_office/order_window.html" with delivery=order.coordination %}</dd></div>
+          <div><dt>هماهنگی تحویل</dt><dd>{{ order.coordination.coordinated_by.full_name|default:order.coordination.coordinated_by.mobile }}، <bdi>{{ order.coordination.coordinated_at|date:"Y/m/d، H:i" }}</bdi><br>{{ order.coordination.note|linebreaksbr }}</dd></div>
+        {% endif %}
+        <div><dt>نشانی تحویل</dt><dd>{{ order.delivery_address|linebreaksbr }}</dd></div>
+        {% if order.bank_destination %}
+          <div><dt>مقصد واریز</dt><dd>{{ order.bank_destination.bank_name }}، {{ order.bank_destination.account_holder }}<br><bdi dir="ltr">{{ order.bank_destination.destination }}</bdi></dd></div>
+        {% endif %}
+      </dl>
+    </section>
+
+    {% if coordination_form %}
+      <section class="panel" aria-labelledby="coordination-title">
+        <h2 id="coordination-title">هماهنگی بازهٔ جدید</h2>
+        <form class="order-form" method="post" action="{% url 'back_office:coordinate_order' order.pk %}">
+          {% csrf_token %}
+          {{ coordination_form.windows }}
+          {% if coordination_errors %}<div role="alert">{{ coordination_errors }}</div>{% endif %}
+          {% for field in coordination_form.visible_fields %}
+            <div class="product-field">{{ field.label_tag }}{{ field }}</div>
+          {% endfor %}
+          <button type="submit" class="product-button">ثبت بازه و ارسال به صف تأمین</button>
+        </form>
+      </section>
+    {% endif %}
+
+    <section class="panel" aria-labelledby="receipts-title">
+      <h2 id="receipts-title">سابقهٔ رسیدها</h2>
+      {% for receipt in order.receipts.all %}
+        <article class="order-receipt" id="receipt-{{ receipt.pk }}">
+          <h3>{{ receipt.get_status_display }}، <bdi>{{ receipt.submitted_at|date:"Y/m/d، H:i" }}</bdi></h3>
+          <a href="{% url 'orders:receipt_image' receipt.pk %}" target="_blank" rel="noopener">باز کردن تصویر رسید در زبانهٔ جدید</a>
+          {% if receipt.status == "under_review" %}
+            <p>تصویر رسید را با مبلغ و مقصد واریز تطبیق دهید.</p>
+            <form class="order-form" method="post" action="{% url 'back_office:review_receipt' order.pk receipt.pk %}{% if section == 'payments' %}?from=payments{% endif %}">
+              {% csrf_token %}
+              <div class="product-field">
+                {{ decision_form.reason.label_tag }}
+                {{ decision_form.reason }}
+                {{ decision_form.reason.errors }}
+                {{ decision_form.decision.errors }}
+              </div>
+              <div class="order-actions">
+                <button type="submit" class="product-button" name="decision" value="approved">تأیید پرداخت</button>
+                <button type="submit" class="product-button secondary" name="decision" value="rejected">رد رسید</button>
+              </div>
+            </form>
+          {% else %}
+            <p>بررسی‌کننده {{ receipt.reviewed_by.full_name|default:receipt.reviewed_by.mobile }}، <bdi>{{ receipt.reviewed_at|date:"Y/m/d، H:i" }}</bdi></p>
+            {% if receipt.rejection_reason %}<p>دلیل رد: {{ receipt.rejection_reason|linebreaksbr }}</p>{% endif %}
+          {% endif %}
+        </article>
+      {% empty %}
+        <p class="empty-state">رسیدی برای این سفارش ثبت نشده است.</p>
+      {% endfor %}
+    </section>
+
+    <section class="panel" aria-labelledby="items-title">
+      <h2 id="items-title">اقلام ثبت‌شده</h2>
+      <div class="table-scroll order-table" role="region" aria-labelledby="items-title" tabindex="0">
+        <table aria-labelledby="items-title">
+          <thead><tr>
+            <th scope="col">محصول و کد کالا</th><th scope="col">واحد فروش</th><th scope="col">تعداد</th>
+            <th scope="col">قیمت واحد (تومان)</th><th scope="col">مبلغ (تومان)</th>
+          </tr></thead>
+          <tbody>
+            {% for item in order.items.all %}
+              <tr>
+                <th scope="row">{{ item.product_name }}<br><bdi>{{ item.sku }}</bdi></th>
+                <td>{{ item|persian_unit }}</td><td><bdi>{{ item.quantity }}</bdi></td>
+                <td><bdi>{{ item.unit_price_toman|toman_price }}</bdi></td>
+                <td><bdi>{{ item.amount_toman|toman_price }}</bdi></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  {% endtimezone %}
+{% endblock %}

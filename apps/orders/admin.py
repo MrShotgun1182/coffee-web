@@ -30,3 +30,12 @@ class DeliverySlotAdmin(admin.ModelAdmin):
 
 
 admin.site.register(order_models.DeliveryClosureModel)
+
+
+@admin.register(order_models.BankTransferSettingsModel)
+class BankTransferSettingsAdmin(admin.ModelAdmin):
+    def has_add_permission(self, request):
+        return super().has_add_permission(request) and not order_models.BankTransferSettingsModel.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
