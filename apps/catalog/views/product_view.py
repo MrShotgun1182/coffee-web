@@ -5,6 +5,7 @@ from django.shortcuts import render
 from django.views.decorators.http import require_safe
 
 from catalog import repositories as catalog_repositories
+from cart.services.cart_amount_service import CalculateLineAmountService
 
 
 CATEGORY_PRESENTATION = {
@@ -53,4 +54,7 @@ def ProductDetailView(request: HttpRequest, product_id: UUID) -> HttpResponse:
     product = catalog_repositories.GetPublicProductRepository(product_id)
     if product is None:
         raise Http404("Product not found.")
-    return render(request, "catalog/product_detail.html", {"product": product})
+    return render(request, "catalog/product_detail.html", {
+        "product": product,
+        "initial_amount": CalculateLineAmountService(product.sale_price_toman, product.min_order_quantity),
+    })

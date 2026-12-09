@@ -75,7 +75,7 @@ class ProductTests(TestCase):
             product = self.product(is_active=active, is_orderable=orderable)
             detail = reverse("catalog:product-detail", args=[product.pk])
             response = self.client.get(detail)
-            self.assertContains(response, "72000 toman")
+            self.assertContains(response, "۷۲٬۰۰۰")
             if active and orderable:
                 self.assertNotContains(response, "در دسترس نیست")
             else:
@@ -156,7 +156,7 @@ class ProductAdminTests(TestCase):
     def test_empty_gallery_is_allowed(self) -> None:
         self.assertEqual(self.client.post(self.add_url, self.payload(0)).status_code, 302)
         product = catalog_models.ProductModel.objects.get()
-        self.assertContains(self.client.get(reverse("catalog:product-detail", args=[product.pk])), "No image")
+        self.assertContains(self.client.get(reverse("catalog:product-detail", args=[product.pk])), "تصویری ثبت نشده")
 
     def test_nonempty_gallery_requires_one_primary(self) -> None:
         for selected in (False, True):

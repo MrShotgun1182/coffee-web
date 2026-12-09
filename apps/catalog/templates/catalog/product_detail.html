@@ -1,61 +1,50 @@
 {% extends "base.html" %}
-{% load l10n %}
-
-{% block title %}{{ product.name }} | {{ site_name_en }}{% endblock %}
-
+{% load static l10n catalog_display %}
+{% block language %}fa{% endblock %}
+{% block direction %}rtl{% endblock %}
+{% block title %}{{ product.name }} | {{ site_name_fa }}{% endblock %}
+{% block body_class %}storefront{% endblock %}
+{% block stylesheets %}
+  <link rel="stylesheet" href="{% static 'landing/storefront.css' %}">
+  <link rel="stylesheet" href="{% static 'landing/product-detail.css' %}">
+  <script defer src="{% static 'landing/product-detail.js' %}"></script>
+{% endblock %}
 {% block content %}
-  <main class="mx-auto max-w-5xl space-y-8 px-6 py-12">
-    <a class="underline" href="{% url 'catalog:product-list' %}">Products</a>
-    <div class="grid gap-8 md:grid-cols-2">
-      <div class="grid gap-4">
+  {% include "storefront/header.html" with catalog_current=True %}
+  <main class="storefront-main detail" id="storefront-content" tabindex="-1">
+    <nav aria-label="مسیر صفحه"><a href="{% url 'catalog:product-list' %}">محصولات</a> ‹ {{ product.category.name }}</nav>
+    <div class="detail-grid">
+      <h1>{{ product.name }}</h1>
+      <p class="detail-price"><strong>{{ product.sale_price_toman|toman_price }} تومان</strong> | هر {{ product|persian_unit }}</p>
+      <div class="detail-gallery">
         {% for image in product.gallery %}
-          {% if image.is_primary %}
-            <img class="aspect-square w-full rounded-xl object-cover" src="{{ image.image.url }}" alt="{{ image.alt_text|default:product.name }}">
-          {% endif %}
-        {% empty %}
-          <div class="grid aspect-square place-items-center rounded-xl bg-stone-100 text-stone-600">No image</div>
-        {% endfor %}
-        {% for image in product.gallery %}
-          {% if not image.is_primary %}
-            <img class="aspect-square w-28 rounded-lg object-cover" src="{{ image.image.url }}" alt="{{ image.alt_text|default:product.name }}" loading="lazy">
-          {% endif %}
-        {% endfor %}
+          {% if image.is_primary %}<img class="primary-photo" src="{{ image.image.url }}" alt="{{ image.alt_text|default:product.name }}">{% endif %}
+        {% empty %}<div class="primary-photo placeholder">تصویری ثبت نشده</div>{% endfor %}
+        {% for image in product.gallery %}{% if not image.is_primary %}
+          <a href="{{ image.image.url }}"><img class="thumbnail" src="{{ image.image.url }}" alt="{{ image.alt_text|default:product.name }}" loading="lazy"></a>
+        {% endif %}{% endfor %}
       </div>
-      <section class="space-y-4">
-        <p>{{ product.category.name }}</p>
-        <h1 class="text-4xl font-semibold">{{ product.name }}</h1>
-        {% if product.brand %}<p>{{ product.brand }}</p>{% endif %}
-        <p class="text-xl font-semibold">{{ product.sale_price_toman }} toman / {{ product.get_unit_display }}</p>
-        {% if not product.can_order %}
-          <p class="text-amber-900" lang="fa" dir="rtl">در دسترس نیست</p>
-        {% endif %}
-        <dl class="grid grid-cols-2 gap-2">
-          <dt>Unit size</dt><dd>{{ product.unit_quantity }}</dd>
-          <dt>Minimum order</dt><dd>{{ product.min_order_quantity }}</dd>
-          <dt>Order step</dt><dd>{{ product.quantity_step }}</dd>
-        </dl>
-        {% if product.description %}<p class="whitespace-pre-line">{{ product.description }}</p>{% endif %}
-        {% for message in messages %}
-          <p role="alert" lang="fa" dir="rtl" class="rounded-lg bg-red-50 p-3 text-red-800">{{ message }}</p>
-        {% endfor %}
+      <section class="ordering" aria-label="سفارش محصول">
+        {% for message in messages %}<p role="alert">{{ message }}</p>{% endfor %}
         {% if product.can_order %}
-          {% if user.is_authenticated %}
-            <form method="post" action="{% url 'cart:add' product.pk %}" lang="fa" dir="rtl" class="flex flex-wrap items-end justify-end gap-3">
-              {% csrf_token %}
-              <div>
-                <label for="add-quantity" class="block text-sm">مقدار سفارش</label>
-                <input id="add-quantity" name="quantity" type="number" min="0.001" step="any" value="{{ product.min_order_quantity|unlocalize }}" required dir="ltr" class="mt-1 w-28 rounded-lg border border-slate-300 px-3 py-2">
+          <form method="post" action="{% url 'cart:add' product.pk %}" data-price="{{ product.sale_price_toman|unlocalize }}">
+            {% csrf_token %}
+            <div class="quantity-row">
+              <label for="quantity">مقدار سفارش</label>
+              <div class="stepper">
+                <button type="button" data-plus hidden aria-label="افزایش مقدار">+</button>
+                <input id="quantity" name="quantity" type="number" required min="{{ product.min_order_quantity|unlocalize }}" step="{{ product.quantity_step|unlocalize }}" value="{{ product.min_order_quantity|unlocalize }}">
+                <span data-display hidden></span><span>{{ product|persian_unit }}</span>
+                <button type="button" data-minus hidden disabled aria-label="کاهش مقدار">−</button>
               </div>
-              <button type="submit" class="rounded-lg bg-landing-blue px-4 py-2 font-bold text-white hover:bg-blue-800">افزودن به سبد</button>
-            </form>
-          {% else %}
-            <a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}" lang="fa" dir="rtl" class="inline-flex rounded-lg bg-landing-blue px-4 py-2 font-bold text-white hover:bg-blue-800">افزودن به سبد</a>
-          {% endif %}
-        {% endif %}
-        {% if user.is_authenticated %}
-          <p><a href="{% url 'cart:detail' %}" lang="fa" dir="rtl" class="text-landing-blue underline">مشاهدهٔ سبد خرید</a></p>
-        {% endif %}
+            </div>
+            <div class="subtotal" hidden>مبلغ این مقدار <strong aria-live="polite"><bdi data-total>{{ initial_amount|toman_price }}</bdi> تومان</strong></div>
+            <button type="submit" class="storefront-button buy"><img src="{% static 'landing/storefront-cart.svg' %}" width="22" alt="">افزودن به سبد</button>
+          </form>
+        {% else %}<p>در دسترس نیست</p>{% endif %}
       </section>
     </div>
+    {% if product.brand %}<p>{{ product.brand }}</p>{% endif %}
+    {% if product.description %}<p class="description">{{ product.description }}</p>{% endif %}
   </main>
 {% endblock %}

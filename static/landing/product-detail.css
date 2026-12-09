@@ -1,0 +1,35 @@
+.detail { padding: 1.5rem var(--storefront-gutter) 3rem; overflow-wrap: anywhere; }
+.detail nav { margin-bottom: clamp(1.5rem, 4vw, 4rem); }
+.detail-grid { display: grid; grid-template-columns: 1fr 1.08fr; grid-template-areas: "title photo" "price photo" "order photo"; gap: 1.4rem 3vw; align-content: start; grid-template-rows: auto auto 1fr; }
+.detail h1 { grid-area: title; font: 800 clamp(1.8rem,3.4vw,3.4rem)/1.4 Estedad,Vazirmatn,sans-serif; margin: 0; }
+.detail-price { grid-area: price; margin: 0; }
+.detail-price strong { font-size: clamp(1.35rem,2.4vw,2.25rem); color: var(--storefront-accent); }
+.detail-gallery { grid-area: photo; min-width: 0; }
+.primary-photo { width: 100%; aspect-ratio: 1.48; object-fit: cover; border-radius: .9rem; }
+.placeholder { display: grid; place-items: center; background: var(--storefront-cream); }
+.detail-gallery a { display: inline-block; margin: .5rem 0 0 .4rem; }
+.thumbnail { width: 5rem; height: 5rem; object-fit: cover; border-radius: .5rem; }
+.ordering { grid-area: order; border-top: 1px solid var(--storefront-border); padding-top: 1.4rem; }
+.ordering form { display: grid; gap: 1.2rem; }
+.quantity-row, .subtotal, .stepper { display: flex; align-items: center; gap: .6rem; }
+.quantity-row, .subtotal { justify-content: space-between; flex-wrap: wrap; }
+.subtotal, .stepper { border: 1px solid var(--storefront-border); border-radius: .65rem; }
+.subtotal { padding: .8rem 1rem; }
+.stepper { justify-content: space-between; overflow: hidden; }
+.stepper input { max-width: 7rem; font: inherit; }
+.stepper button, .buy { border: 0; font: inherit; cursor: pointer; }
+.stepper button { width: 3rem; min-height: 3rem; background: var(--storefront-cream); color: inherit; font-size: 1.5rem; }
+.stepper button:disabled { opacity: .4; cursor: default; }
+.buy { font-weight: 800; width: 100%; }
+.detail [hidden] { display: none; }
+.description { white-space: pre-line; max-width: 65ch; }
+@media (min-width: 701px) and (max-width: 1023px) {
+  .detail-grid { grid-template-areas: "title title" "price photo" "order photo"; }
+  .primary-photo { aspect-ratio: 1; }
+  .quantity-row { align-items: stretch; flex-direction: column; }
+}
+@media (max-width: 700px) {
+  .detail-grid { grid-template-columns: minmax(0,1fr); grid-template-areas: "title" "price" "photo" "order"; grid-template-rows: auto; gap: 1rem; }
+  .ordering { border: 0; padding: 0; }
+  .quantity-row { flex-direction: column; align-items: stretch; }
+}
