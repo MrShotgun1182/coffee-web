@@ -1,4 +1,15 @@
 const form = document.querySelector(".ordering form");
+const primaryPhoto = document.querySelector("[data-primary-photo]");
+if (primaryPhoto) {
+  const thumbnails = [...document.querySelectorAll("[data-gallery-image]")];
+  for (const thumbnail of thumbnails) {
+    thumbnail.addEventListener("click", () => {
+      primaryPhoto.src = thumbnail.dataset.galleryImage;
+      primaryPhoto.alt = thumbnail.dataset.galleryAlt;
+      for (const item of thumbnails) item.setAttribute("aria-pressed", String(item === thumbnail));
+    });
+  }
+}
 if (form) {
   const input = form.elements.quantity;
   const plus = form.querySelector("[data-plus]");

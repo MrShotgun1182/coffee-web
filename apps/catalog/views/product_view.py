@@ -54,6 +54,7 @@ def ProductDetailView(request: HttpRequest, product_id: UUID) -> HttpResponse:
     product = catalog_repositories.GetPublicProductRepository(product_id)
     if product is None:
         raise Http404("Product not found.")
+    product.gallery.sort(key=lambda image: (not image.is_primary, image.sort_order, str(image.pk)))
     return render(request, "catalog/product_detail.html", {
         "product": product,
         "initial_amount": CalculateLineAmountService(product.sale_price_toman, product.min_order_quantity),

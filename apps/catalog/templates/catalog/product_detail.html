@@ -12,39 +12,51 @@
 {% block content %}
   {% include "storefront/header.html" with catalog_current=True %}
   <main class="storefront-main detail" id="storefront-content" tabindex="-1">
-    <nav aria-label="مسیر صفحه"><a href="{% url 'catalog:product-list' %}">محصولات</a> ‹ {{ product.category.name }}</nav>
+    <nav class="detail-breadcrumb" aria-label="مسیر صفحه"><a href="{% url 'catalog:product-list' %}">محصولات</a><span aria-hidden="true">‹</span><span>{{ product.category.name }}</span><span aria-hidden="true">‹</span><span aria-current="page">{{ product.name }}</span></nav>
     <div class="detail-grid">
-      <h1>{{ product.name }}</h1>
-      <p class="detail-price"><strong>{{ product.sale_price_toman|toman_price }} تومان</strong> | هر {{ product|persian_unit }}</p>
-      <div class="detail-gallery">
-        {% for image in product.gallery %}
-          {% if image.is_primary %}<img class="primary-photo" src="{{ image.image.url }}" alt="{{ image.alt_text|default:product.name }}">{% endif %}
-        {% empty %}<div class="primary-photo placeholder">تصویری ثبت نشده</div>{% endfor %}
-        {% for image in product.gallery %}{% if not image.is_primary %}
-          <a href="{{ image.image.url }}"><img class="thumbnail" src="{{ image.image.url }}" alt="{{ image.alt_text|default:product.name }}" loading="lazy"></a>
-        {% endif %}{% endfor %}
-      </div>
-      <section class="ordering" aria-label="سفارش محصول">
-        {% for message in messages %}<p role="alert">{{ message }}</p>{% endfor %}
-        {% if product.can_order %}
-          <form method="post" action="{% url 'cart:add' product.pk %}" data-price="{{ product.sale_price_toman|unlocalize }}">
-            {% csrf_token %}
-            <div class="quantity-row">
-              <label for="quantity">مقدار سفارش</label>
-              <div class="stepper">
-                <button type="button" data-plus hidden aria-label="افزایش مقدار">+</button>
-                <input id="quantity" name="quantity" type="number" required min="{{ product.min_order_quantity|unlocalize }}" step="{{ product.quantity_step|unlocalize }}" value="{{ product.min_order_quantity|unlocalize }}">
-                <span data-display hidden></span><span>{{ product|persian_unit }}</span>
-                <button type="button" data-minus hidden disabled aria-label="کاهش مقدار">−</button>
-              </div>
+      <header class="detail-heading">
+        <h1>{{ product.name }}</h1>
+      </header>
+      <div class="detail-gallery" aria-label="تصاویر محصول">
+        {% if product.gallery %}
+          {% with primary=product.gallery.0 %}
+            <img class="primary-photo" data-primary-photo src="{{ primary.image.url }}" alt="{{ primary.alt_text|default:product.name }}">
+          {% endwith %}
+          {% if product.gallery|length > 1 %}
+            <div class="detail-thumbnails" role="group" aria-label="انتخاب تصویر محصول">
+              {% for image in product.gallery %}
+                <button type="button" class="detail-thumbnail" data-gallery-image="{{ image.image.url }}" data-gallery-alt="{{ image.alt_text|default:product.name }}" aria-label="نمایش تصویر {{ forloop.counter }} از {{ product.gallery|length }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">
+                  <img src="{{ image.image.url }}" alt="" loading="lazy">
+                </button>
+              {% endfor %}
             </div>
-            <div class="subtotal" hidden>مبلغ این مقدار <strong aria-live="polite"><bdi data-total>{{ initial_amount|toman_price }}</bdi> تومان</strong></div>
-            <button type="submit" class="storefront-button buy"><img src="{% static 'landing/storefront-cart.svg' %}" width="22" alt="">افزودن به سبد</button>
-          </form>
-        {% else %}<p>در دسترس نیست</p>{% endif %}
-      </section>
+          {% endif %}
+        {% else %}<div class="primary-photo placeholder" role="img" aria-label="تصویری ثبت نشده">تصویری ثبت نشده</div>{% endif %}
+      </div>
+      <div class="detail-purchase">
+        {% if product.brand %}<p class="detail-brand">برند: {{ product.brand }}</p>{% endif %}
+        <p class="detail-price"><span>قیمت هر {{ product|persian_unit }}</span><strong><bdi>{{ product.sale_price_toman|toman_price }}</bdi> تومان</strong></p>
+        <section class="ordering" aria-label="سفارش محصول">
+          {% for message in messages %}<p role="alert">{{ message }}</p>{% endfor %}
+          {% if product.can_order %}
+            <form method="post" action="{% url 'cart:add' product.pk %}" data-price="{{ product.sale_price_toman|unlocalize }}">
+              {% csrf_token %}
+              <div class="quantity-row">
+                <label for="quantity">مقدار سفارش</label>
+                <div class="stepper">
+                  <button type="button" data-minus hidden disabled aria-label="کاهش مقدار">−</button>
+                  <input id="quantity" name="quantity" type="number" required min="{{ product.min_order_quantity|unlocalize }}" step="{{ product.quantity_step|unlocalize }}" value="{{ product.min_order_quantity|unlocalize }}">
+                  <span data-display hidden aria-live="polite"></span><span class="stepper-unit">{{ product|persian_unit }}</span>
+                  <button type="button" data-plus hidden aria-label="افزایش مقدار">+</button>
+                </div>
+              </div>
+              <div class="subtotal" hidden><span>مبلغ کل</span><strong><bdi data-total>{{ initial_amount|toman_price }}</bdi> تومان</strong></div>
+              <button type="submit" class="storefront-button buy"><img src="{% static 'landing/storefront-cart.svg' %}" width="22" height="22" alt="">افزودن به سبد</button>
+            </form>
+          {% else %}<p class="detail-unavailable">در دسترس نیست</p>{% endif %}
+        </section>
+      </div>
     </div>
-    {% if product.brand %}<p>{{ product.brand }}</p>{% endif %}
-    {% if product.description %}<p class="description">{{ product.description }}</p>{% endif %}
+    {% if product.description %}<section class="detail-description" aria-labelledby="detail-description-title"><h2 id="detail-description-title">توضیحات محصول</h2><p>{{ product.description }}</p></section>{% endif %}
   </main>
 {% endblock %}

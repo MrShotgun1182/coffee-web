@@ -103,6 +103,27 @@ class ProductTests(TestCase):
         self.assertEqual(response.context["products"], [available, unavailable])
         self.assertTrue(response.context["categories"][0]["selected"])
 
+    def test_product_detail_gallery_starts_with_primary_and_handles_missing_photos(self) -> None:
+        product = self.product()
+        url = reverse("catalog:product-detail", args=[product.pk])
+        self.assertContains(self.client.get(url), "تصویری ثبت نشده")
+        with TemporaryDirectory() as media, self.settings(MEDIA_ROOT=media):
+            for index in range(3):
+                catalog_models.ProductImageModel.objects.create(
+                    product=product,
+                    image=image_upload(f"view-{index}.png"),
+                    alt_text=f"Photo {index}",
+                    sort_order=index,
+                    is_primary=index == 2,
+                )
+            response = self.client.get(url)
+            self.assertEqual(len(response.context["product"].gallery), 3)
+            self.assertContains(response, 'data-gallery-alt="Photo 2"')
+            self.assertContains(response, 'aria-pressed="true"', count=1)
+            self.assertContains(response, 'class="detail-thumbnail"', count=3)
+            self.assertContains(response, 'alt="Photo 2"')
+            self.assertLess(response.content.index(b'Photo 2'), response.content.index(b'Photo 0'))
+
     def test_homepage_previews_at_most_four_visible_orderable_products(self) -> None:
         self.product(name="A hidden product", is_orderable=False)
         self.product(name="B inactive product", is_active=False)
