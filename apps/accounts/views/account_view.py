@@ -2,6 +2,7 @@ from typing import cast
 
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
 from django.core.exceptions import ValidationError
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
@@ -64,4 +65,11 @@ def ProfileView(request: HttpRequest) -> HttpResponse:
     if form.is_valid():
         accounts_actions.UpdateProfileNameAction(user, form.cleaned_data["full_name"])
         return redirect("accounts:profile")
-    return render(request, "accounts/profile.html", {"form": form})
+    show_account = request.method == "POST" or request.GET.get("tab") == "account"
+    orders = None
+    if not show_account:
+        history = user.orders.order_by("-created_at", "-pk")
+        orders = Paginator(history, 20).get_page(request.GET.get("page"))
+    return render(request, "accounts/profile.html", {
+        "form": form, "show_account": show_account, "orders": orders,
+    })

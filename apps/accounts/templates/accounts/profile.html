@@ -1,19 +1,53 @@
 {% extends "base.html" %}
-
-{% block title %}Profile | {{ site_name_en }}{% endblock %}
-
+{% load static catalog_display %}
+{% block language %}fa{% endblock %}
+{% block direction %}rtl{% endblock %}
+{% block title %}حساب کاربری | {{ site_name_fa }}{% endblock %}
+{% block body_class %}storefront{% endblock %}
+{% block stylesheets %}
+  <link rel="stylesheet" href="{% static 'landing/storefront.css' %}">
+  <link rel="stylesheet" href="{% static 'landing/customer-dashboard.css' %}">
+{% endblock %}
 {% block content %}
-  <main class="mx-auto max-w-md space-y-6 px-6 py-16">
-    <h1 class="text-3xl font-semibold">Profile</h1>
-    <p>Mobile number <span dir="ltr">{{ request.user.mobile }}</span></p>
-    <form method="post" class="space-y-4 rounded-lg border border-stone-200 bg-white p-6 [&_input]:block [&_input]:w-full [&_input]:rounded [&_input]:border [&_input]:p-2 [&_.errorlist]:text-red-700">
-      {% csrf_token %}
-      {{ form.as_p }}
-      <button class="rounded bg-stone-900 px-4 py-2 text-white" type="submit">Save name</button>
-    </form>
-    <form method="post" action="{% url 'accounts:logout' %}">
-      {% csrf_token %}
-      <button class="underline" type="submit">Sign out</button>
-    </form>
+  {% include "storefront/header.html" %}
+  <main class="storefront-main dashboard" id="storefront-content">
+    <section class="identity" aria-label="حساب کاربری">
+      <strong>حساب کاربری</strong>
+      {% if user.full_name %}<b>{{ user.full_name }}</b>{% endif %}
+      <a href="?tab=account#id_full_name">ویرایش نام</a>
+      <bdi dir="ltr">{{ user.mobile }}</bdi>
+      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button>خروج از حساب</button></form>
+    </section>
+    <nav class="account-tabs" aria-label="بخش‌های حساب کاربری">
+      <a href="{% url 'accounts:profile' %}" {% if not show_account %}aria-current="page"{% endif %}>سفارش‌های من</a>
+      <a href="?tab=account" {% if show_account %}aria-current="page"{% endif %}>اطلاعات حساب</a>
+    </nav>
+    {% if show_account %}
+      <h1>اطلاعات حساب</h1>
+      <form class="name-form" method="post">
+        {% csrf_token %}
+        <label for="id_full_name">نام و نام خانوادگی</label>
+        {{ form.full_name }}{{ form.full_name.errors }}{{ form.non_field_errors }}
+        <button class="storefront-button">ذخیره نام</button>
+      </form>
+    {% else %}
+      <div class="history-heading"><h1>سفارش‌های من</h1><a class="storefront-button" href="{% url 'catalog:product-list' %}">مشاهده محصولات</a></div>
+      {% if orders.object_list %}
+        <table class="order-history" aria-label="سفارش‌های من">
+          <thead><tr><th>شماره سفارش</th><th>وضعیت</th><th>مبلغ</th><th><span class="sr-label">جزئیات سفارش</span></th></tr></thead>
+          <tbody>{% for order in orders %}
+            <tr><td><bdi dir="ltr">{{ order.number }}</bdi></td><td>{{ order.get_status_display }}</td>
+              <td><bdi>{{ order.total_toman|toman_price }}</bdi> تومان</td>
+              <td><a href="{% url 'orders:confirmation' order.pk %}" aria-label="جزئیات سفارش {{ order.number }}">جزئیات</a></td></tr>
+          {% endfor %}</tbody>
+        </table>
+        {% if orders.has_other_pages %}
+          <nav class="pages" aria-label="صفحه‌های سفارش‌ها">
+            {% if orders.has_previous %}<a href="?page={{ orders.previous_page_number }}">صفحه قبل</a>{% endif %}
+            {% if orders.has_next %}<a href="?page={{ orders.next_page_number }}">صفحه بعد</a>{% endif %}
+          </nav>
+        {% endif %}
+      {% else %}<p>هنوز سفارشی ثبت نکرده‌اید.</p>{% endif %}
+    {% endif %}
   </main>
 {% endblock %}

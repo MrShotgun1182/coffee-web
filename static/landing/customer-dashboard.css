@@ -1,0 +1,31 @@
+.dashboard { padding: 1.5rem var(--storefront-gutter) 4rem; overflow-wrap: anywhere; }
+.identity, .account-tabs, .history-heading, .pages { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
+.identity { padding-block: .5rem 1rem; }
+.identity strong { font-size: 1.35rem; }
+.identity form { margin-inline-start: auto; }
+.identity button { background: transparent; color: inherit; border: 0; cursor: pointer; font: inherit; }
+.dashboard a:not(.storefront-button), .identity button { display: inline-flex; align-items: center; min-height: 44px; }
+.account-tabs { border-bottom: 1px solid var(--storefront-border); }
+.account-tabs a { padding: .6rem .4rem; }
+.account-tabs [aria-current] { border-bottom: 3px solid var(--storefront-accent); font-weight: 800; }
+.history-heading { justify-content: space-between; margin-block: 2rem 1.5rem; }
+.dashboard h1 { font-family: Estedad,Vazirmatn,sans-serif; font-size: clamp(1.7rem,3vw,2.7rem); }
+.history-heading h1 { margin: 0; }
+.order-history { border-collapse: collapse; width: 100%; text-align: start; }
+.order-history th, .order-history td { text-align: start; padding: 1rem; }
+.order-history th { background: var(--storefront-cream); }
+.order-history td { border-bottom: 1px solid var(--storefront-border); }
+.order-history a, .identity a, .pages a { color: var(--storefront-accent); text-decoration: underline; }
+.pages { margin-top: 1rem; }
+.sr-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.name-form { display: grid; gap: .75rem; max-width: 24rem; }
+.name-form input { padding: .7rem; font: inherit; border: 1px solid var(--storefront-border); border-radius: .6rem; }
+.name-form button { border: 0; font: inherit; cursor: pointer; }
+@media (max-width: 640px) {
+  .identity, .account-tabs, .history-heading { gap: .5rem 1rem; }
+  .history-heading { margin-block: 1.25rem; }
+  .order-history { table-layout: fixed; font-size: .85rem; }
+  .order-history th, .order-history td { padding: .65rem .25rem; }
+  .order-history th:first-child { width: 33%; }
+  .order-history th:last-child { width: 16%; }
+}

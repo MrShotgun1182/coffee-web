@@ -40,6 +40,19 @@ class CheckoutTests(TestCase):
         self.assertEqual(CartLineModel.objects.count(), 1)
         self.assertFalse(OrderModel.objects.exists())
 
+    def test_dashboard_scopes_order_history_to_customer(self):
+        self.post(self.review())
+        order = OrderModel.objects.get(customer=self.customer)
+        dashboard = reverse("accounts:profile")
+        response = self.client.get(dashboard)
+        self.assertContains(response, order.number)
+        self.assertContains(response, reverse("orders:confirmation", args=[order.pk]))
+        other = UserModel.objects.create_user("09351230000")
+        self.client.force_login(other)
+        response = self.client.get(dashboard)
+        self.assertNotContains(response, order.number)
+        self.assertContains(response, "هنوز سفارشی ثبت نکرده‌اید.")
+
     def test_checkout_and_confirmation_use_snapshots(self):
         self.assertContains(self.client.get(reverse("cart:detail")), self.checkout_url)
         response = self.post(self.review())
