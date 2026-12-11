@@ -1,0 +1,142 @@
+.account-auth-header {
+  background: #fcf3e8;
+  border-block-end: 1px solid var(--storefront-border);
+}
+
+.account-auth-header .storefront-nav {
+  min-height: 4.75rem;
+  gap: 1rem;
+}
+
+.account-auth-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.account-auth-back:hover {
+  color: var(--storefront-accent);
+}
+
+.account-auth-main {
+  width: min(100% - 2rem, 34rem);
+  margin-inline: auto;
+  padding-block: clamp(2.5rem, 9vh, 7rem) 3rem;
+}
+
+.account-auth-main h1 {
+  margin: 0 0 clamp(1.75rem, 5vh, 3.25rem);
+  text-align: center;
+  font: 800 clamp(1.75rem, 4vw, 2.75rem)/1.4 Estedad, Vazirmatn, sans-serif;
+}
+
+.account-auth-main form {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.account-auth-field label {
+  display: block;
+  margin-block-end: 0.5rem;
+  font-weight: 700;
+}
+
+.account-auth-control {
+  position: relative;
+}
+
+.account-auth-control input {
+  display: block;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid #aa8268;
+  border-radius: 0.625rem;
+  background: #fcf5ec;
+  color: inherit;
+  font: inherit;
+}
+
+.account-auth-control input::placeholder {
+  color: #746154;
+  opacity: 1;
+}
+
+.account-auth-control input[aria-invalid="true"] {
+  border-color: #9e231c;
+}
+
+.account-auth-control:has(.account-auth-toggle:not([hidden])) input {
+  padding-left: 3.25rem;
+  direction: ltr;
+}
+
+.account-auth-toggle:not([hidden]) {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  border: 0;
+  border-radius: 0.625rem;
+  background: transparent;
+  cursor: pointer;
+}
+
+.account-auth-toggle[aria-pressed="true"] {
+  background: var(--storefront-cream);
+}
+
+.account-auth-main :is(button, input):focus-visible {
+  outline: 2px solid var(--storefront-accent);
+  outline-offset: 3px;
+}
+
+.account-auth-main .errorlist {
+  margin: 0.5rem 0 0;
+  padding-inline-start: 1.25rem;
+  color: #9e231c;
+}
+
+.account-auth-main .account-auth-submit {
+  min-height: 3.25rem;
+  margin-block-start: 0.25rem;
+  border: 0;
+  font-family: inherit;
+  font-size: 1.125rem;
+  cursor: pointer;
+}
+
+.account-auth-switch {
+  margin-block: 1.5rem 0;
+  text-align: center;
+}
+
+.account-auth-switch a {
+  color: var(--storefront-accent);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (min-width: 48rem) {
+  .account-auth-header .storefront-brand img {
+    width: 3rem;
+  }
+
+  .account-auth-main {
+    padding-block-start: clamp(5rem, 13vh, 9rem);
+  }
+
+  .account-auth-main form {
+    gap: 1.75rem;
+  }
+
+  .account-auth-control input,
+  .account-auth-main .account-auth-submit {
+    min-height: 3.75rem;
+  }
+}

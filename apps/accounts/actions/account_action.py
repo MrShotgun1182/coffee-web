@@ -15,7 +15,7 @@ def RegisterCustomerAction(mobile: str, password: str) -> accounts_models.UserMo
             return user
     except IntegrityError as error:
         if accounts_repositories.MobileExistsRepository(normalized):
-            raise ValidationError("This mobile number is already registered.", code="duplicate_mobile") from error
+            raise ValidationError("این شماره موبایل قبلاً ثبت شده است.", code="duplicate_mobile") from error
         raise
 
 

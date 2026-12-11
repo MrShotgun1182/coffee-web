@@ -8,5 +8,5 @@ def normalize_mobile_number(value: str) -> str:
     if re.fullmatch(r"09[0-9]{9}", number):
         number = "+98" + number[1:]
     if not re.fullmatch(r"\+989[0-9]{9}", number):
-        raise ValidationError("Enter a valid Iranian mobile number.", code="invalid_mobile")
+        raise ValidationError("شماره موبایل معتبر ایران را وارد کنید.", code="invalid_mobile")
     return number

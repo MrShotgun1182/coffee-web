@@ -8,21 +8,24 @@ from accounts.models import normalize_mobile_number
 
 
 class RegistrationForm(forms.Form):
-    mobile = forms.CharField(label="Mobile number", max_length=32, widget=forms.TextInput(
-        attrs={"autocomplete": "tel", "inputmode": "tel"},
+    mobile = forms.CharField(label="شماره موبایل", max_length=32, widget=forms.TextInput(
+        attrs={"autocomplete": "tel", "inputmode": "tel", "dir": "ltr", "placeholder": "09123456789"},
     ))
-    password = forms.CharField(strip=False, max_length=4096, widget=forms.PasswordInput(
+    password = forms.CharField(label="رمز عبور", strip=False, max_length=4096, widget=forms.PasswordInput(
         attrs={"autocomplete": "new-password"},
     ))
 
 
 class LoginForm(AuthenticationForm):
-    username = UsernameField(label="Mobile number", widget=forms.TextInput(
-        attrs={"autofocus": True, "autocomplete": "tel", "inputmode": "tel"},
+    username = UsernameField(label="شماره موبایل", widget=forms.TextInput(
+        attrs={"autocomplete": "tel", "inputmode": "tel", "dir": "ltr", "placeholder": "09123456789"},
+    ))
+    password = forms.CharField(label="رمز عبور", strip=False, widget=forms.PasswordInput(
+        attrs={"autocomplete": "current-password"},
     ))
     error_messages = {
-        "invalid_login": "The mobile number or password is incorrect.",
-        "inactive": "The mobile number or password is incorrect.",
+        "invalid_login": "شماره موبایل یا رمز عبور اشتباه است.",
+        "inactive": "شماره موبایل یا رمز عبور اشتباه است.",
     }
 
 

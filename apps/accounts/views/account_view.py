@@ -8,6 +8,7 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import override
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 from django.views.decorators.http import require_http_methods
@@ -21,15 +22,19 @@ from accounts.forms import CafeProfileForm, LoginForm, ProfileForm, Registration
 def RegisterView(request: HttpRequest) -> HttpResponse:
     if request.user.is_authenticated:
         return redirect("accounts:profile")
-    form = RegistrationForm(request.POST if request.method == "POST" else None)
-    if form.is_valid():
-        try:
-            accounts_actions.RegisterCustomerAction(form.cleaned_data["mobile"], form.cleaned_data["password"])
-        except ValidationError as error:
-            form.add_error(None, error)
-        else:
-            return redirect("accounts:login")
-    return render(request, "accounts/form.html", {"form": form, "title": "Create account", "submit": "Register"})
+    with override("fa"):
+        form = RegistrationForm(request.POST if request.method == "POST" else None, label_suffix="")
+        if form.is_valid():
+            try:
+                user = accounts_actions.RegisterCustomerAction(form.cleaned_data["mobile"], form.cleaned_data["password"])
+            except ValidationError as error:
+                form.add_error(None, error)
+            else:
+                login(request, user)
+                return redirect("accounts:profile")
+        return render(request, "accounts/form.html", {
+            "form": form, "title": "ساخت حساب", "submit": "ساخت حساب", "registering": True,
+        })
 
 
 @require_http_methods(["GET", "HEAD", "POST"])
@@ -41,13 +46,14 @@ def LoginView(request: HttpRequest) -> HttpResponse:
         return_to = ""
     if request.user.is_authenticated:
         return redirect(return_to or "accounts:profile")
-    form = LoginForm(request, data=request.POST if request.method == "POST" else None)
-    if form.is_valid():
-        login(request, form.get_user())
-        return redirect(return_to or "accounts:profile")
-    return render(request, "accounts/form.html", {
-        "form": form, "title": "Sign in", "submit": "Sign in", "return_to": return_to,
-    })
+    with override("fa"):
+        form = LoginForm(request, data=request.POST if request.method == "POST" else None, label_suffix="")
+        if form.is_valid():
+            login(request, form.get_user())
+            return redirect(return_to or "accounts:profile")
+        return render(request, "accounts/form.html", {
+            "form": form, "title": "ورود به حساب", "submit": "ورود", "return_to": return_to,
+        })
 
 
 @require_POST

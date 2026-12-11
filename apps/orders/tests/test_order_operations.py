@@ -75,11 +75,7 @@ class OrderOperationTests(TestCase):
         self.client.logout()
         self.assertRedirects(
             self.client.post(reverse("accounts:register"), {"mobile": mobile, "password": PASSWORD}),
-            reverse("accounts:login"),
-        )
-        self.assertRedirects(
-            self.client.post(reverse("accounts:login"), {"username": mobile, "password": PASSWORD}), profile,
-            fetch_redirect_response=False,
+            profile, fetch_redirect_response=False,
         )
         self.assertContains(self.client.get(profile), "فعلاً رد می‌کنم")
         self.assertRedirects(self.client.post(profile, {"action": "skip_cafe"}), profile)

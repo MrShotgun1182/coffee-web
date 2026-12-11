@@ -27,6 +27,8 @@ class AccountTests(TestCase):
         self.assertTrue(user.check_password(PASSWORD))
         self.assertFalse(user.is_staff)
         self.assertFalse(user.is_superuser)
+        self.assertEqual(self.client.session["_auth_user_id"], str(user.pk))
+        self.client.logout()
         self.assertEqual(self.register("+989123456789"), 200)
         self.assertEqual(accounts_models.UserModel.objects.count(), 1)
 
@@ -89,7 +91,7 @@ class AccountTests(TestCase):
                 response = self.client.post(
                     reverse("accounts:login"), {"username": mobile, "password": password}
                 )
-                self.assertContains(response, "The mobile number or password is incorrect.")
+                self.assertContains(response, "شماره موبایل یا رمز عبور اشتباه است.")
                 self.assertNotIn("_auth_user_id", self.client.session)
 
     def test_account_writes_require_csrf(self) -> None:

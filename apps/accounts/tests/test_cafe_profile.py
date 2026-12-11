@@ -10,7 +10,11 @@ class CafeProfileTests(TestCase):
         login = reverse("accounts:login")
         profile = reverse("accounts:profile")
         checkout = reverse("orders:checkout")
-        self.client.post(reverse("accounts:register"), {"mobile": "09123456789", "password": PASSWORD})
+        self.assertRedirects(
+            self.client.post(reverse("accounts:register"), {"mobile": "09123456789", "password": PASSWORD}),
+            profile, fetch_redirect_response=False,
+        )
+        self.client.logout()
         login_fields = {"username": "09123456789", "password": PASSWORD}
         self.assertRedirects(self.client.post(login, {**login_fields, "next": checkout}), checkout,
                              fetch_redirect_response=False)
