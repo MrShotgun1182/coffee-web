@@ -6,13 +6,15 @@ from django.core.paginator import Paginator
 from django.core.exceptions import ValidationError
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 from django.views.decorators.http import require_http_methods
 
 from accounts import actions as accounts_actions
 from accounts import models as accounts_models
-from accounts.forms import LoginForm, ProfileForm, RegistrationForm
+from accounts.forms import CafeProfileForm, LoginForm, ProfileForm, RegistrationForm
 
 
 @require_http_methods(["GET", "HEAD", "POST"])
@@ -54,22 +56,45 @@ def LogoutView(request: HttpRequest) -> HttpResponse:
     return redirect("accounts:login")
 
 
+@never_cache
 @login_required
 @require_http_methods(["GET", "HEAD", "POST"])
 def ProfileView(request: HttpRequest) -> HttpResponse:
     user = cast(accounts_models.UserModel, request.user)
-    form = ProfileForm(
-        request.POST if request.method == "POST" else None,
-        initial={"full_name": user.full_name},
-    )
-    if form.is_valid():
-        accounts_actions.UpdateProfileNameAction(user, form.cleaned_data["full_name"])
+    cafe = getattr(user, "cafe_profile", None)
+    if request.method == "POST" and request.POST.get("action") == "skip_cafe":
+        accounts_models.CafeProfileModel.objects.filter(user=user, invitation_pending=True).update(
+            invitation_pending=False,
+        )
         return redirect("accounts:profile")
-    show_account = request.method == "POST" or request.GET.get("tab") == "account"
+
+    data = request.POST if request.method == "POST" else None
+    if data is not None and not any(field in data for field in ("cafe_name", "cafe_landline", "cafe_mobile")):
+        # Keep older name-only submissions compatible with saved café details.
+        form = ProfileForm(data)
+    else:
+        form = CafeProfileForm(data, initial={
+            "full_name": user.full_name, "cafe_name": cafe.name if cafe else "",
+            "cafe_landline": cafe.landline if cafe else "", "cafe_mobile": cafe.mobile if cafe else "",
+        })
+    if form.is_valid():
+        accounts_actions.UpdateCafeProfileAction(user, form.cleaned_data)
+        if isinstance(form, CafeProfileForm):
+            return redirect(f'{reverse("accounts:profile")}?tab=account')
+        return redirect("accounts:profile")
+
+    invitation = False
+    if request.method == "GET" and cafe and cafe.invitation_pending:
+        shown = accounts_models.CafeProfileModel.objects.filter(pk=cafe.pk, invitation_pending=True).update(
+            invitation_pending=False,
+        )
+        invitation = bool(shown and not cafe.is_complete)
+    show_account = invitation or request.method == "POST" or request.GET.get("tab") == "account"
     orders = None
     if not show_account:
-        history = user.orders.order_by("-created_at", "-pk")
+        history = user.orders.with_shortage_outcome().order_by("-created_at", "-pk")
         orders = Paginator(history, 20).get_page(request.GET.get("page"))
     return render(request, "accounts/profile.html", {
         "form": form, "show_account": show_account, "orders": orders,
+        "invitation": invitation, "profile_complete": bool(cafe and cafe.is_complete),
     })

@@ -9,6 +9,7 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
 
+from orders.actions.shortage_actions import GetShortageSummary
 from orders.actions.receipt_actions import SetLegacyBankDestination, SubmitReceiptAction
 
 from cart.actions import ViewCartAction
@@ -72,7 +73,7 @@ def CheckoutView(request: HttpRequest) -> HttpResponse:
 @require_http_methods(["GET", "HEAD", "POST"])
 def OrderConfirmationView(request: HttpRequest, order_id: UUID) -> HttpResponse:
     order = get_object_or_404(
-        OrderModel.objects.filter(customer_id=request.user.pk)
+        OrderModel.objects.with_shortage_outcome().filter(customer_id=request.user.pk)
         .select_related("coordination", "invoice").prefetch_related("items"),
         pk=order_id,
     )
@@ -103,6 +104,7 @@ def OrderConfirmationView(request: HttpRequest, order_id: UUID) -> HttpResponse:
     }.get(order.payment_status)
     return render(request, "orders/confirmation.html", {
         "order": order,
+        "shortage": GetShortageSummary(order) if order.shortage_revision else None,
         "receipt_form": form,
         "receipt": order.receipts.filter(status=receipt_status).first() if receipt_status else None,
         "deadline": deadline,

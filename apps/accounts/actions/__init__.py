@@ -1,3 +1,3 @@
-from .account_action import RegisterCustomerAction, UpdateProfileNameAction
+from .account_action import RegisterCustomerAction, UpdateCafeProfileAction, UpdateProfileNameAction
 
-__all__ = ["RegisterCustomerAction", "UpdateProfileNameAction"]
+__all__ = ["RegisterCustomerAction", "UpdateCafeProfileAction", "UpdateProfileNameAction"]

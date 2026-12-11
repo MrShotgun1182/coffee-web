@@ -1,0 +1,91 @@
+{% load tz catalog_display %}
+<section class="panel" aria-labelledby="shortage-heading">
+  <h2 id="shortage-heading">کسری کالا و بازپرداخت</h2>
+  {% if shortage.resolution %}
+    <p><strong>{{ shortage.resolution.get_outcome_display }}</strong></p>
+    {% include "orders/final_goods.html" with resolution=shortage.resolution only %}
+    <dl class="order-facts">
+      <div><dt>مبلغ پرداخت‌شده</dt><dd><bdi>{{ shortage.paid|toman_price }}</bdi> تومان</dd></div>
+      <div><dt>ارزش اقلام نهایی</dt><dd><bdi>{{ shortage.resolution.final_total_toman|toman_price }}</bdi> تومان</dd></div>
+      <div><dt>بازپرداخت لازم</dt><dd><bdi>{{ shortage.due|toman_price }}</bdi> تومان</dd></div>
+      <div><dt>بازپرداخت تأییدشده</dt><dd><bdi>{{ shortage.returned|toman_price }}</bdi> تومان</dd></div>
+      <div><dt>ماندهٔ بازپرداخت</dt><dd><bdi>{{ shortage.outstanding|toman_price }}</bdi> تومان</dd></div>
+    </dl>
+  {% endif %}
+
+  {% if shortage.outstanding or return_form.errors %}
+    <form class="order-form" method="post" action="{% url 'back_office:order_operation' order.pk 'return' %}">
+      {% csrf_token %}
+      {{ return_form.non_field_errors }}
+      {% for field in return_form.hidden_fields %}{{ field }}{{ field.errors }}{% endfor %}
+      <div class="product-field">{{ return_form.amount_toman.label_tag }}{{ return_form.amount_toman }}{{ return_form.amount_toman.errors }}</div>
+      <button class="product-button">تأیید بازپرداخت انجام‌شده</button>
+    </form>
+  {% endif %}
+
+  <details class="order-receipt" {% if resolution_form.is_bound %}open{% endif %}>
+    <summary>{% if shortage.resolution %}ثبت توافق جدید{% else %}ثبت کسری و توافق تلفنی{% endif %}</summary>
+    <form class="order-form" method="post" action="{% url 'back_office:order_operation' order.pk 'resolve' %}">
+      {% csrf_token %}
+      {{ resolution_form.non_field_errors }}
+      {% for field in resolution_form.hidden_fields %}{{ field }}{{ field.errors }}{% endfor %}
+      {% for field in resolution_form.visible_fields %}
+        <div class="product-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+      {% endfor %}
+      <p>برای لغو کل سفارش، مقدار کسری و توافق مشتری برای لغو را ثبت کنید. اگر جایگزینی در توافق جدید وجود ندارد، فیلدهای جایگزین را خالی بگذارید.</p>
+      {% for line in shortage_lines %}
+        <fieldset class="shortage-line">
+          <legend>{{ line.item.product_name }} · <bdi>{{ line.item.quantity }}</bdi> {{ line.item|persian_unit }} · هر واحد <bdi>{{ line.item.unit_price_toman|toman_price }}</bdi> تومان</legend>
+          <div class="product-field">{{ line.unavailable_quantity.label_tag }}{{ line.unavailable_quantity }}{{ line.unavailable_quantity.errors }}</div>
+          <details {% if line.is_bound or line.initial.substitute_name %}open{% endif %}>
+            <summary>اطلاعات کالای جایگزین</summary>
+            <div class="order-filters">
+              {% for field in line %}
+                {% if field.name != "unavailable_quantity" %}
+                  <div class="product-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+                {% endif %}
+              {% endfor %}
+            </div>
+          </details>
+        </fieldset>
+      {% endfor %}
+      <button class="product-button">ثبت نتیجهٔ توافق</button>
+    </form>
+  </details>
+
+  {% if shortage.resolution %}
+    <h3>سابقهٔ توافق‌ها</h3>
+    <ol class="order-audit">
+      {% timezone "Asia/Tehran" %}
+        {% for resolution in resolutions %}
+          <li>
+            <strong>{{ resolution.get_outcome_display }}</strong>
+            <p>{{ resolution.actor.full_name|default:resolution.actor.mobile }}، <bdi>{{ resolution.recorded_at|date:"Y/m/d، H:i" }}</bdi></p>
+            <p>وضعیت سفارش هنگام ثبت توافق {{ resolution.get_fulfillment_status_display }}</p>
+            <p>{{ resolution.phone_agreement|linebreaksbr }}</p>
+            <ul>
+              {% for line in resolution.lines.all %}
+                {% if line.unavailable_quantity %}
+                  <li>{{ line.original_item.product_name }} · مقدار کسری <bdi>{{ line.unavailable_quantity }}</bdi>
+                    {% if line.replaced_quantity %}· مقدار جایگزین‌شده <bdi>{{ line.replaced_quantity }}</bdi>{% endif %}</li>
+                {% endif %}
+              {% endfor %}
+            </ul>
+            {% include "orders/final_goods.html" with resolution=resolution only %}
+          </li>
+        {% endfor %}
+      {% endtimezone %}
+    </ol>
+  {% endif %}
+
+  {% if shortage.returned %}
+    <h3>سابقهٔ تأیید بازپرداخت</h3>
+    <ol class="order-audit">
+      {% timezone "Asia/Tehran" %}
+        {% for transfer in manual_returns %}
+          <li><bdi>{{ transfer.amount_toman|toman_price }}</bdi> تومان · {{ transfer.actor.full_name|default:transfer.actor.mobile }}، <bdi>{{ transfer.recorded_at|date:"Y/m/d، H:i" }}</bdi></li>
+        {% endfor %}
+      {% endtimezone %}
+    </ol>
+  {% endif %}
+</section>

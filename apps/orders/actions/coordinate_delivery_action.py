@@ -2,7 +2,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 
-from orders.models import DeliveryCoordinationModel, OrderModel
+from orders.models import DeliveryCoordinationModel, OrderModel, ShortageResolutionModel
 from orders.repositories.checkout_repository import LockDeliveryInputsRepository
 from orders.services.checkout_review_service import SlotDetailsService
 from orders.services.delivery_service import GetAvailableSlots
@@ -13,6 +13,9 @@ def CoordinateDeliveryAction(order_id, actor, date, slot_id, shown_window, note)
     order = OrderModel.objects.select_for_update().get(pk=order_id)
     if order.payment_status != OrderModel.PaymentStatus.PAID or order.status != OrderModel.Status.NEEDS_COORDINATION:
         raise ValidationError("این سفارش در انتظار هماهنگی تحویل نیست.")
+
+    if order.shortage_resolutions.values_list("outcome", flat=True).first() == ShortageResolutionModel.Outcome.CANCELLED:
+        raise ValidationError("سفارش لغوشده قابل هماهنگی نیست.")
 
     note = note.strip()
     if not note or len(note) > 1000:

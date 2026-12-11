@@ -13,6 +13,7 @@
     <h1 class="text-3xl font-extrabold">جزئیات سفارش</h1>
     <dl class="space-y-3 rounded-xl border border-slate-200 bg-white p-4 wrap-anywhere sm:p-6">
       <div><dt class="font-bold">شمارهٔ سفارش</dt><dd><bdi>{{ order.number }}</bdi></dd></div>
+      <div><dt class="font-bold">وضعیت سفارش</dt><dd>{{ order.outcome_label }}</dd></div>
       <div><dt class="font-bold">وضعیت پرداخت</dt><dd>{{ order.get_payment_status_display }}</dd></div>
       <div><dt class="font-bold">تاریخ و بازهٔ تحویل</dt>
         <dd><bdi>{{ delivery.delivery_date|date:"Y/m/d" }}</bdi>، {{ delivery.delivery_window_label }}
@@ -20,7 +21,7 @@
           <bdi>{{ delivery.delivery_window_end|time:"H:i:s" }}</bdi>
         </dd>
       </div>
-      {% if order.status == "needs_coordination" %}
+      {% if order.status == "needs_coordination" and order.shortage_outcome != "cancelled" %}
         <div><dt class="font-bold">وضعیت تحویل</dt><dd>برای تعیین بازهٔ جدید، پشتیبانی با شما هماهنگ می‌کند.</dd></div>
       {% endif %}
       <div><dt class="font-bold">نشانی تحویل</dt><dd class="whitespace-pre-line">{{ order.delivery_address }}</dd></div>
@@ -28,6 +29,19 @@
 
     {% if order.payment_status != "paid" %}
       {% include "orders/receipt_panel.html" %}
+    {% endif %}
+
+    {% if shortage %}
+      <section class="space-y-4 rounded-xl border border-slate-200 bg-white p-4 wrap-anywhere sm:p-6" aria-labelledby="final-items">
+        <h2 id="final-items" class="text-xl font-bold">نتیجهٔ توافق دربارهٔ کسری سفارش</h2>
+        <p>{{ shortage.resolution.get_outcome_display }}</p>
+        {% include "orders/final_goods.html" with resolution=shortage.resolution only %}
+        <dl class="space-y-2">
+          <div><dt class="font-bold">مبلغ پرداخت‌شده</dt><dd><bdi>{{ shortage.paid|toman_price }}</bdi> تومان</dd></div>
+          <div><dt class="font-bold">ارزش اقلام نهایی</dt><dd><bdi>{{ shortage.resolution.final_total_toman|toman_price }}</bdi> تومان</dd></div>
+          <div><dt class="font-bold">بازپرداخت تأییدشده</dt><dd><bdi>{{ shortage.returned|toman_price }}</bdi> تومان</dd></div>
+        </dl>
+      </section>
     {% endif %}
 
     <section class="space-y-4 rounded-xl bg-slate-100 p-4 wrap-anywhere sm:p-6" aria-labelledby="saved-items">

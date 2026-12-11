@@ -26,7 +26,7 @@
                 <td><bdi>{{ order.scheduled_date|date:"Y/m/d" }}</bdi></td>
                 <td><bdi>{{ order.total_toman|toman_price }}</bdi></td>
                 <td><span class="payment-state">{{ order.get_payment_status_display }}</span></td>
-                <td>{{ order.get_status_display }}</td>
+                <td>{{ order.outcome_label }}</td>
               </tr>
             {% endfor %}
           </tbody>

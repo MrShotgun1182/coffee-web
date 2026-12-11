@@ -1,0 +1,36 @@
+{% load tz %}
+{% if advance or correction or transitions or fulfillment_errors %}
+  <section class="panel" aria-labelledby="fulfillment-heading">
+    <h2 id="fulfillment-heading">تأمین و تحویل</h2>
+    {% if fulfillment_errors %}<div role="alert">{{ fulfillment_errors }}</div>{% endif %}
+    {% if advance %}
+      <form class="order-form" method="post" action="{% url 'back_office:order_operation' order.pk 'advance' %}">
+        {% csrf_token %}
+        {% for field in advance_form.hidden_fields %}{{ field }}{% endfor %}
+        <button class="product-button">تغییر وضعیت به «{{ advance.label }}»</button>
+      </form>
+    {% endif %}
+    {% if correction %}
+      <form class="order-form" method="post" action="{% url 'back_office:order_operation' order.pk 'correction' %}">
+        {% csrf_token %}
+        {% for field in correction_form.hidden_fields %}{{ field }}{% endfor %}
+        <div class="product-field">{{ correction_form.reason.label_tag }}{{ correction_form.reason }}</div>
+        <button class="product-button">اصلاح وضعیت به «{{ correction.label }}»</button>
+      </form>
+    {% endif %}
+    {% if transitions %}
+      <h3>سابقهٔ تغییر وضعیت</h3>
+      <ol class="order-audit">
+        {% timezone "Asia/Tehran" %}
+          {% for entry in transitions %}
+            <li>
+              <strong>از «{{ entry.get_previous_status_display }}» به «{{ entry.get_new_status_display }}»</strong>
+              <p>{{ entry.actor.full_name|default:entry.actor.mobile }}، <bdi>{{ entry.recorded_at|date:"Y/m/d، H:i" }}</bdi></p>
+              {% if entry.reason %}<p>{{ entry.reason|linebreaksbr }}</p>{% endif %}
+            </li>
+          {% endfor %}
+        {% endtimezone %}
+      </ol>
+    {% endif %}
+  </section>
+{% endif %}

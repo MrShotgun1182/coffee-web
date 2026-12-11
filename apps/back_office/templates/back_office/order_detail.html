@@ -12,8 +12,13 @@
       <dl class="order-facts">
         <div><dt>شمارهٔ سفارش</dt><dd><bdi>{{ order.number }}</bdi></dd></div>
         <div><dt>مشتری</dt><dd>{% if order.customer.full_name %}{{ order.customer.full_name }}<br>{% endif %}<a href="tel:{{ order.customer.mobile }}"><bdi>{{ order.customer.mobile }}</bdi></a></dd></div>
+        {% with cafe=order.customer.cafe_profile %}
+          <div><dt>نام کافه</dt><dd>{{ cafe.name|default:"ثبت نشده" }}</dd></div>
+          <div><dt>تلفن ثابت کافه</dt><dd>{% if cafe.landline %}<a href="tel:{{ cafe.landline }}"><bdi>{{ cafe.landline }}</bdi></a>{% else %}ثبت نشده{% endif %}</dd></div>
+          <div><dt>موبایل کافه</dt><dd>{% if cafe.mobile %}<a href="tel:{{ cafe.mobile }}"><bdi>{{ cafe.mobile }}</bdi></a>{% else %}ثبت نشده{% endif %}</dd></div>
+        {% endwith %}
         <div><dt>وضعیت پرداخت</dt><dd>{{ order.get_payment_status_display }}</dd></div>
-        <div><dt>وضعیت سفارش</dt><dd>{{ order.get_status_display }}</dd></div>
+        <div><dt>وضعیت سفارش</dt><dd>{{ order.outcome_label }}</dd></div>
         <div><dt>مبلغ کل</dt><dd><bdi>{{ order.total_toman|toman_price }}</bdi> تومان</dd></div>
         <div><dt>فاکتور</dt><dd>{% if order.invoice %}<bdi>{{ order.invoice.number }}</bdi><br><bdi>{{ order.invoice.issued_at|date:"Y/m/d، H:i" }}</bdi>{% else %}صادر نشده{% endif %}</dd></div>
         <div><dt>بازهٔ اولیهٔ تحویل</dt><dd>{% include "back_office/order_window.html" with delivery=order %}</dd></div>
@@ -27,6 +32,8 @@
         {% endif %}
       </dl>
     </section>
+    {% include "back_office/fulfillment.html" %}
+    {% if shortage %}{% include "back_office/shortage.html" %}{% endif %}
 
     {% if coordination_form %}
       <section class="panel" aria-labelledby="coordination-title">

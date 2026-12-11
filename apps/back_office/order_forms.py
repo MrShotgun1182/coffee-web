@@ -2,7 +2,8 @@ from django import forms
 from django.core import signing
 from django.utils import timezone
 
-from orders.models import DeliverySlotModel, OrderModel, ReceiptModel
+from orders.models import DeliverySlotModel, OrderModel, ReceiptModel, ShortageResolutionModel
+from orders.models.fulfillment_model import FULFILLMENT_STATES
 from orders.services.checkout_review_service import SlotDetailsService
 from orders.services.delivery_service import TEHRAN
 
@@ -20,7 +21,8 @@ class OrderFilterForm(forms.Form):
         label="صف سفارش",
         choices=[
             ("", "همه"),
-            (OrderModel.Status.READY_FOR_SOURCING, OrderModel.Status.READY_FOR_SOURCING.label),
+            *((state, state.label) for state in FULFILLMENT_STATES),
+            (ShortageResolutionModel.Outcome.CANCELLED, "لغوشده"),
             (OrderModel.Status.NEEDS_COORDINATION, OrderModel.Status.NEEDS_COORDINATION.label),
         ],
         required=False,
@@ -79,3 +81,57 @@ class DeliveryCoordinationForm(forms.Form):
         if token["order"] != str(self.order_id):
             raise forms.ValidationError("فرم هماهنگی معتبر نیست. صفحه را دوباره باز کنید.")
         return token["slots"]
+
+
+class FulfillmentForm(forms.Form):
+    expected_status = forms.ChoiceField(choices=OrderModel.Status.choices, widget=forms.HiddenInput)
+    revision = forms.IntegerField(min_value=0, widget=forms.HiddenInput)
+    target = forms.ChoiceField(choices=OrderModel.Status.choices, widget=forms.HiddenInput)
+    reason = forms.CharField(
+        label="دلیل اصلاح وضعیت", max_length=1000, required=False, widget=forms.Textarea(attrs={"rows": 2}),
+    )
+
+
+class ShortageRevisionForm(forms.Form):
+    revision = forms.IntegerField(min_value=0, widget=forms.HiddenInput)
+    return_revision = forms.IntegerField(min_value=0, widget=forms.HiddenInput)
+
+
+class ShortageResolutionForm(ShortageRevisionForm):
+    outcome = forms.ChoiceField(label="تصمیم مشتری", choices=ShortageResolutionModel.Outcome.choices)
+    phone_agreement = forms.CharField(
+        label="نتیجهٔ تماس و توافق مشتری", max_length=1000, widget=forms.Textarea(attrs={"rows": 3}),
+    )
+
+
+class ShortageLineForm(forms.Form):
+    unavailable_quantity = forms.DecimalField(
+        label="مقدار کسری", min_value=0, max_digits=18, decimal_places=3, required=False,
+    )
+    replaced_quantity = forms.DecimalField(
+        label="مقدار جایگزین‌شده از کسری", min_value=0, max_digits=18, decimal_places=3, required=False,
+    )
+    substitute_name = forms.CharField(label="نام کالای جایگزین", max_length=255, required=False)
+    substitute_unit = forms.CharField(label="واحد جایگزین", max_length=40, required=False)
+    substitute_quantity = forms.DecimalField(
+        label="مقدار کالای جایگزین", min_value=0, max_digits=18, decimal_places=3, required=False,
+    )
+    substitute_total_toman = forms.IntegerField(
+        label="بهای کل جایگزین (تومان)", min_value=0, max_value=10**33 - 1, required=False,
+    )
+
+    def __init__(self, *args, item, prior_line=None, **kwargs):
+        super().__init__(*args, prefix=f"item-{item.pk}", **kwargs)
+        self.item = item
+        self.fields["unavailable_quantity"].max_value = item.quantity
+        self.fields["unavailable_quantity"].widget.attrs["max"] = format(item.quantity, "f")
+        if prior_line:
+            self.initial["unavailable_quantity"] = prior_line.unavailable_quantity
+            if prior_line.substitute_name:
+                for key in ("replaced_quantity", "substitute_name", "substitute_unit", "substitute_quantity",
+                            "substitute_total_toman"):
+                    self.initial[key] = getattr(prior_line, key)
+
+
+class ManualReturnForm(ShortageRevisionForm):
+    amount_toman = forms.IntegerField(label="مبلغ انتقال انجام‌شده (تومان)", min_value=1, max_value=10**40 - 1)

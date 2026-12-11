@@ -1,5 +1,10 @@
+import re
+
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UsernameField
+
+
+from accounts.models import normalize_mobile_number
 
 
 class RegistrationForm(forms.Form):
@@ -22,6 +27,44 @@ class LoginForm(AuthenticationForm):
 
 
 class ProfileForm(forms.Form):
-    full_name = forms.CharField(label="Full name", max_length=150, required=False, widget=forms.TextInput(
+    full_name = forms.CharField(label="نام و نام خانوادگی", max_length=150, required=False, widget=forms.TextInput(
         attrs={"autocomplete": "name"},
     ))
+
+
+class CafeProfileForm(ProfileForm):
+    cafe_name = forms.CharField(label="نام کافه", max_length=150, required=False, widget=forms.TextInput(
+        attrs={"autocomplete": "organization"},
+    ))
+    cafe_landline = forms.CharField(label="تلفن ثابت کافه", max_length=32, required=False, widget=forms.TextInput(
+        attrs={"type": "tel", "dir": "ltr", "autocomplete": "section-cafe tel"},
+    ))
+    cafe_mobile = forms.CharField(label="موبایل کافه", max_length=32, required=False, widget=forms.TextInput(
+        attrs={"type": "tel", "dir": "ltr", "autocomplete": "section-cafe-mobile tel"},
+    ))
+
+    @staticmethod
+    def normalize_phone(value):
+        digits = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+        number = re.sub(r"[\s()-]", "", value.translate(digits))
+        if number.startswith("0098"):
+            number = "+98" + number[4:]
+        return number
+
+    def clean_cafe_landline(self):
+        if not self.cleaned_data["cafe_landline"]:
+            return ""
+        number = self.normalize_phone(self.cleaned_data["cafe_landline"])
+        if number.startswith("0"):
+            number = "+98" + number[1:]
+        if not re.fullmatch(r"\+98[1-8][0-9]{9}", number):
+            raise forms.ValidationError("شمارهٔ ثابت ایران را همراه با کد شهر وارد کنید.")
+        return number
+
+    def clean_cafe_mobile(self):
+        if not self.cleaned_data["cafe_mobile"]:
+            return ""
+        try:
+            return normalize_mobile_number(self.normalize_phone(self.cleaned_data["cafe_mobile"]))
+        except forms.ValidationError as error:
+            raise forms.ValidationError("شمارهٔ موبایل معتبر ایران را وارد کنید.") from error

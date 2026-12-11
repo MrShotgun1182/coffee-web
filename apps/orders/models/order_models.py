@@ -2,6 +2,7 @@ from uuid import uuid4
 
 from django.conf import settings
 from django.db import models
+from django.db.models.functions import Coalesce
 
 from catalog.models import ProductModel
 
@@ -10,10 +11,31 @@ def GenerateOrderNumber() -> str:
     return uuid4().hex.upper()
 
 
+class OrderQuerySet(models.QuerySet):
+    def with_shortage_outcome(self):
+        from .shortage_models import ManualReturnModel, ShortageResolutionModel
+
+        latest = ShortageResolutionModel.objects.filter(order_id=models.OuterRef("pk")).order_by("-pk")
+        returns = ManualReturnModel.objects.filter(order_id=models.OuterRef("pk"))
+        totals = returns.order_by().values("order_id").annotate(total=models.Sum("amount_toman")).values("total")
+        return self.annotate(
+            shortage_outcome=models.Subquery(latest.values("outcome")[:1]),
+            shortage_revision=models.Subquery(latest.values("pk")[:1]),
+            return_revision=Coalesce(models.Subquery(returns.values("pk")[:1]), models.Value(0)),
+            confirmed_return_toman=Coalesce(
+                models.Subquery(totals), models.Value(0),
+                output_field=models.DecimalField(max_digits=40, decimal_places=0),
+            ),
+        )
+
+
 class OrderModel(models.Model):
     class Status(models.TextChoices):
         AWAITING_PAYMENT = "awaiting_payment", "در انتظار پرداخت"
         READY_FOR_SOURCING = "ready_for_sourcing", "آماده برای تأمین"
+        SOURCING = "sourcing", "در حال تأمین"
+        OUT_FOR_DELIVERY = "out_for_delivery", "در حال ارسال"
+        DELIVERED = "delivered", "تحویل‌شده"
         NEEDS_COORDINATION = "needs_coordination", "نیازمند هماهنگی تحویل"
 
     class PaymentStatus(models.TextChoices):
@@ -37,6 +59,14 @@ class OrderModel(models.Model):
     total_toman = models.DecimalField(max_digits=40, decimal_places=0)
     bank_destination = models.JSONField(default=dict, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = OrderQuerySet.as_manager()
+
+    @property
+    def outcome_label(self):
+        if getattr(self, "shortage_outcome", None) == "cancelled":
+            return "لغوشده"
+        return self.get_status_display()
 
     @property
     def current_delivery(self):

@@ -29,3 +29,6 @@
   .order-history th:first-child { width: 33%; }
   .order-history th:last-child { width: 16%; }
 }
+.cafe-form > div { display: grid; gap: .3rem; min-width: 0; }
+.cafe-form input { width: 100%; min-width: 0; box-sizing: border-box; }
+.cafe-form .errorlist { margin: 0; color: #a11b1b; }

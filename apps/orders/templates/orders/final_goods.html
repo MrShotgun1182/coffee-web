@@ -1,0 +1,17 @@
+{% load catalog_display %}
+{% if resolution.outcome == "cancelled" %}
+  <p>سفارش لغو شده و اقلام نهایی ندارد.</p>
+{% else %}
+  <ul>
+    {% for line in resolution.lines.all %}
+      {% if line.final_quantity %}
+        <li>{{ line.original_item.product_name }} × <bdi>{{ line.final_quantity }}</bdi> {{ line.original_item|persian_unit }}
+          · <bdi>{{ line.final_amount_toman|toman_price }}</bdi> تومان</li>
+      {% endif %}
+      {% if line.substitute_name %}
+        <li>{{ line.substitute_name }} × <bdi>{{ line.substitute_quantity }}</bdi> {{ line.substitute_unit }}
+          · <bdi>{{ line.substitute_total_toman|toman_price }}</bdi> تومان (جایگزین {{ line.original_item.product_name }})</li>
+      {% endif %}
+    {% endfor %}
+  </ul>
+{% endif %}
