@@ -66,3 +66,19 @@
 @media (max-width: 480px) {
   .guide .catalog-grid { grid-template-columns: 1fr; }
 }
+
+.guide .catalog-card { position: relative; }
+.guide-soon {
+  position: absolute;
+  inset: .7rem auto auto .7rem;
+  background: #fcf3e8;
+  padding: .1rem .5rem;
+  border-radius: .4rem;
+}
+.guide .catalog-card a::after {
+  content: "←";
+  color: var(--storefront-accent);
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+}

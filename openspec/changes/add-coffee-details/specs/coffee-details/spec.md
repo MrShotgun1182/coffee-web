@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Public drink navigation
-Every directory card SHALL link to a unique public /coffees/<slug>/ page, with a return link and a drink-specific document title.
+Every published directory card SHALL link to a unique public /coffees/<slug>/ page, with a return link and a drink-specific document title.
 
 #### Scenario: Filtered keyboard navigation
 - **WHEN** a signed-out visitor searches for موکا and activates the hot Mocha card with Enter

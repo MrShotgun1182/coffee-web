@@ -22,6 +22,8 @@ from django.views.generic import TemplateView
 
 from catalog.coffee_guide import COFFEES
 from catalog.views import StorefrontHomeView
+from catalog.views.coffee_view import CoffeeDetailView
+from catalog.coffee_profiles import PROFILES
 
 from core.branding import SITE_NAME_EN
 
@@ -32,9 +34,10 @@ urlpatterns = [
     path('', StorefrontHomeView, name='home'),
     path(
         'coffees/',
-        TemplateView.as_view(template_name='coffee_guide.html', extra_context={'coffees': COFFEES}),
+        TemplateView.as_view(template_name='coffee_guide.html', extra_context={'coffees': COFFEES, 'profiles': PROFILES}),
         name='coffee-guide',
     ),
+    path('coffees/<slug:slug>/', CoffeeDetailView, name='coffee-detail'),
     path('admin/', admin.site.urls),
     path("accounts/", include("accounts.urls")),
     path("products/", include("catalog.urls")),

@@ -33,3 +33,7 @@ Ship profiles and card links together after approval. Revert links and routes to
 ## Open Questions
 
 Should ingredients sit beside the photo or below it? Should flavor use words alone or labeled bars? Confirm each photo, composition and mobile crop with the owner.
+
+## Approved rollout
+
+The owner selected the combined design for all drinks and requested a first release of basics. Begin with espresso, americano, latte, cappuccino and mocha. Keep all 16 searchable, linking only published entries. Use labeled flavor bars, a local hero photograph, a schematic cup and a recipe. Stack the summary, photo, quantities, diagram and steps on small screens. Subsequent batches reuse the pattern. All 16 profiles remain the completion target.

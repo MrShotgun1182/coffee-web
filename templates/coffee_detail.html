@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load static %}
+{% block language %}fa{% endblock %}
+{% block direction %}rtl{% endblock %}
+{% block title %}معرفی و طرز تهیه {{ coffee.fa }} | {{ site_name_fa }}{% endblock %}
+{% block stylesheets %}
+  <link rel="stylesheet" href="{% static 'landing/storefront.css' %}">
+  <link rel="stylesheet" href="{% static 'guide/detail.css' %}">
+{% endblock %}
+{% block body_class %}storefront{% endblock %}
+{% block content %}
+  {% include "storefront/header.html" %}
+  <main class="storefront-main drink" id="storefront-content" tabindex="-1">
+    <a class="back" href="{% url 'coffee-guide' %}">→ بازگشت به راهنمای قهوه‌ها</a>
+    <article>
+      <header class="overview">
+        <div class="summary">
+          <h1>{{ coffee.fa }} <bdi lang="en">{{ coffee.en }}</bdi></h1>
+          <strong>{{ profile.temperature }} · {% if profile.milk %}با شیر{% else %}بدون شیر{% endif %}</strong>
+          <p>{{ profile.intro }}</p>
+          <dl class="taste">
+            {% for title, label, level in profile.flavors %}
+              <div>
+                <dt>{{ title }}</dt>
+                <dd><span aria-hidden="true" class="scale level-{{ level }}"></span>{{ label }}</dd>
+              </div>
+            {% endfor %}
+          </dl>
+          <small>طعم تقریبی بر اساس دستور این صفحه</small>
+        </div>
+        <img src="{% static 'guide/details/' %}{{ coffee.slug }}.webp" alt="یک فنجان {{ coffee.fa }}" fetchpriority="high">
+      </header>
+      <section class="story">
+        <h2>درباره {{ coffee.fa }}</h2>
+        <p>{{ profile.history }}</p>
+      </section>
+      <div class="recipe">
+        <section>
+          <h2>مواد لازم</h2>
+          <small>برای یک نفر</small>
+          <dl>
+            {% for ingredient, quantity in profile.ingredients %}
+              <div><dt>{{ ingredient }}</dt><dd>{{ quantity }}</dd></div>
+            {% endfor %}
+          </dl>
+        </section>
+        <figure>
+          <div class="cup cup-{{ coffee.slug }}">
+            {% for layer in profile.layers %}<span>{{ layer }}</span>{% endfor %}
+          </div>
+          <figcaption>نمای شماتیک فنجان</figcaption>
+        </figure>
+        <section>
+          <h2>طرز تهیه</h2>
+          <ol>
+            {% for step in profile.steps %}<li>{{ step }}</li>{% endfor %}
+          </ol>
+        </section>
+      </div>
+      <aside><strong>نکته باریستا</strong> {{ profile.tip }}</aside>
+    </article>
+    <section>
+      <h2>این قهوه‌ها رو هم بشناس</h2>
+      <div class="related">
+        {% for other in related %}
+          <a href="{% url 'coffee-detail' other.slug %}">
+            <img src="{% static 'guide/' %}{{ other.slug }}.webp" width="104" height="84" alt="" loading="lazy">
+            <span>{{ other.fa }}<bdi lang="en">{{ other.en }}</bdi></span>
+            <span aria-hidden="true">←</span>
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+  </main>
+{% endblock %}
