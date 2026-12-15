@@ -27,7 +27,7 @@ The Docker image builds Tailwind from the locked npm dependencies and
 includes `static/css/output.css`. After changing template classes or
 frontend sources, regenerate the stylesheet with `docker compose up --build -d`.
 
-Compose serves the checked-in assets in `static/branding/`, `static/landing/`,
+Compose serves the checked-in assets in `static/branding/`, `static/guide/`, `static/landing/`,
 and `static/back-office/` directly from the checkout. After pulling this
 Compose configuration into an existing local setup, run
 `docker compose up -d --no-deps web` to apply the mounts.
