@@ -317,3 +317,13 @@ html:has(.storefront-header) {
     scroll-padding-block-start: 7.5rem;
   }
 }
+
+.guide-banner {
+  margin-block-start: 2rem;
+  border: 1px solid var(--storefront-border);
+}
+
+.guide-banner h2 {
+  margin: 0;
+  font: 800 clamp(1.5rem, 3vw, 2.75rem)/1.35 Estedad, Vazirmatn, sans-serif;
+}

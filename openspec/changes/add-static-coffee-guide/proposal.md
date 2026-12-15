@@ -19,4 +19,4 @@ None.
 
 ## Impact
 
-Public Django templates, one read-only route, local photos, Tailwind styles and a small browser script. No product, account, ordering, database, admin or support changes.
+Public Django templates, one read-only route, local photos, storefront styles and a small browser script. No product, account, ordering, database, admin or support changes.

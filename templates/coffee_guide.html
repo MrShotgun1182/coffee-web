@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load static %}
+{% block language %}fa{% endblock %}
+{% block direction %}rtl{% endblock %}
+{% block title %}راهنمای قهوه‌ها | {{ site_name_fa }}{% endblock %}
+{% block stylesheets %}
+  <link rel="stylesheet" href="{% static 'landing/storefront.css' %}">
+  <link rel="stylesheet" href="{% static 'landing/catalog.css' %}">
+  <link rel="stylesheet" href="{% static 'guide/guide.css' %}">
+  <script defer src="{% static 'guide/search.js' %}"></script>
+{% endblock %}
+{% block body_class %}storefront{% endblock %}
+{% block content %}
+  {% include "storefront/header.html" %}
+  <main id="storefront-content" tabindex="-1" class="storefront-main guide">
+    <div class="guide-heading">
+      <h1>راهنمای قهوه‌ها</h1>
+      <span>تست سلیقه <small>به‌زودی</small></span>
+    </div>
+    <div role="search" hidden>
+      <input type="search" aria-label="جستجوی نام قهوه" placeholder="جستجوی نام قهوه" autocomplete="off">
+      <p role="status"></p>
+      <button type="button" class="storefront-button" hidden>پاک کردن جستجو</button>
+    </div>
+    <ul class="catalog-grid">
+      {% for coffee in coffees %}
+        <li class="catalog-card" data-aliases="{{ coffee.aliases }}">
+          <div class="catalog-photo">
+            <img src="{% static 'guide/' %}{{ coffee.slug }}.webp" width="308" height="308" alt="" {% if forloop.counter > 8 %}loading="lazy"{% endif %}>
+          </div>
+          <h2>{{ coffee.fa }}</h2>
+          <bdi lang="en">{{ coffee.en }}</bdi>
+        </li>
+      {% endfor %}
+    </ul>
+  </main>
+{% endblock %}

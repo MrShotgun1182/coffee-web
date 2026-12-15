@@ -1,0 +1,68 @@
+.guide [hidden] { display: none; }
+
+.guide-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-block: 1.25rem;
+}
+
+.guide h1 {
+  margin: 0;
+  font: 800 clamp(1.45rem, 3vw, 2.25rem)/1.4 Estedad, Vazirmatn, sans-serif;
+}
+
+.guide-heading span {
+  padding: .5rem .85rem;
+  border: 1px solid var(--storefront-border);
+  border-radius: .75rem;
+  font-weight: 750;
+}
+
+.guide-heading small {
+  margin-inline-start: .5rem;
+  padding-inline-start: .5rem;
+  color: #78543f;
+  border-inline-start: 1px solid var(--storefront-border);
+}
+
+.guide input {
+  width: 100%;
+  padding: .8rem 2.8rem .8rem 1rem;
+  font: inherit;
+  color: inherit;
+  background: #fcf3e8 url("search.svg") right .9rem center no-repeat;
+  border: 1px solid #aa846c;
+  border-radius: .75rem;
+}
+
+.guide input::placeholder { color: #78543f; }
+.guide :is(input, button):focus-visible {
+  outline: 3px solid var(--storefront-accent);
+  outline-offset: 3px;
+}
+
+.guide button {
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+}
+
+.guide .catalog-grid { margin-top: 1.25rem; }
+.guide .catalog-photo { aspect-ratio: 1.4; max-height: none; }
+.guide .catalog-photo img { object-position: center 42%; }
+.guide .catalog-photo img:is([src*="iced-"], [src$="/mocha.webp"], [src$="/caramel-macchiato.webp"]) {
+  object-position: center 12%;
+}
+.guide h2 { margin: .45rem .45rem 0; font-size: 1.15rem; }
+.guide bdi { display: block; text-align: right; color: #78543f; margin: 0 .45rem .35rem; }
+
+@media (max-width: 800px) {
+  .guide .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 480px) {
+  .guide .catalog-grid { grid-template-columns: 1fr; }
+}

@@ -45,5 +45,13 @@
         {% include "catalog/product_grid.html" with card_heading="h3" %}
       </section>
     {% endif %}
+    <section class="storefront-hero guide-banner" aria-labelledby="guide-title">
+      <div class="storefront-hero-copy">
+        <h2 id="guide-title">قهوه محبوبت رو پیدا کن</h2>
+        <p>با طعم و ترکیب قهوه‌ها آشنا شو</p>
+        <a href="{% url 'coffee-guide' %}" class="storefront-button">دیدن همه قهوه‌ها</a>
+      </div>
+      <img class="storefront-hero-image" src="{% static 'guide/banner.webp' %}" alt="" width="660" height="310" loading="lazy">
+    </section>
   </main>
 {% endblock %}

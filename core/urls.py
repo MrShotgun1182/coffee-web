@@ -18,6 +18,9 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
+from django.views.generic import TemplateView
+
+from catalog.coffee_guide import COFFEES
 from catalog.views import StorefrontHomeView
 
 from core.branding import SITE_NAME_EN
@@ -27,6 +30,11 @@ admin.site.site_title = SITE_NAME_EN
 
 urlpatterns = [
     path('', StorefrontHomeView, name='home'),
+    path(
+        'coffees/',
+        TemplateView.as_view(template_name='coffee_guide.html', extra_context={'coffees': COFFEES}),
+        name='coffee-guide',
+    ),
     path('admin/', admin.site.urls),
     path("accounts/", include("accounts.urls")),
     path("products/", include("catalog.urls")),
