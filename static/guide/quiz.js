@@ -68,6 +68,25 @@ function questionnaire(form) {
   show(false);
 }
 
+function comparison(drink, next) {
+  const differences = [];
+  if (next.cold !== drink.cold) differences.push(next.cold ? 'سرد' : 'گرم');
+  if (next.milk !== drink.milk) differences.push(next.milk ? 'با شیر' : 'بدون شیر');
+  else if (next.milkLevel !== drink.milkLevel) {
+    differences.push(next.milkLevel < drink.milkLevel ? 'شیر کمتر' : 'شیر بیشتر');
+  }
+  if (next.slug === 'cappuccino' && drink.slug === 'flat-white') differences.push('کف بیشتر');
+  const descriptions = [
+    ['شیرینی کمتر', 'شیرین‌تر'], ['تلخی کمتر', 'تلخ‌تر'],
+    ['بافت سبک‌تر', 'بافت غلیظ‌تر'], ['طعم ملایم‌تر', 'طعم قوی‌تر'],
+  ];
+  for (const i of [3, 0, 1, 2]) {
+    const delta = next.ratings[i] - drink.ratings[i];
+    if (delta) differences.push(descriptions[i][Number(delta > 0)]);
+  }
+  return differences.slice(0, 2).join('، ') || next.caption;
+}
+
 function result(panel) {
   if (!location.hash.startsWith('#taste=')) return;
   const codes = location.hash.slice(7);
@@ -79,28 +98,49 @@ function result(panel) {
 
   const {drink, fit} = winner;
   const facts = [
-    drink.cold ? 'سرد' : 'گرم', drink.milk ? 'با شیر' : 'بدون شیر',
-    ...['شیرینی', 'تلخی', 'غلظت', 'شدت قهوه'].map((label, i) =>
-      label + ' ' + number(drink.ratings[i]) + ' از ۱۰'),
-    {chocolate: 'طعم شکلات', caramel: 'طعم کارامل', plain: 'بدون شکلات و کارامل'}[drink.flavor],
-    'کافئین تقریبی ' + drink.caffeine.map(number).join(' تا ') + ' میلی‌گرم',
+    drink.cold ? 'نوشیدنی خنک' : 'نوشیدنی گرم', drink.milk ? 'قهوه با شیر' : 'قهوه بدون شیر',
+    ['شیرینی کم', 'شیرینی متعادل', 'طعم شیرین'][answers[2] - 1],
+    ['تلخی کم', 'تلخی متعادل', 'تلخی زیاد'][answers[3] - 1],
+    ['بافت سبک', 'بافت متعادل', 'بافت غلیظ'][answers[4] - 1],
+    ['طعم ملایم قهوه', 'طعم متعادل قهوه', 'طعم پررنگ قهوه'][answers[5] - 1],
+    {chocolate: 'طعم شکلات', caramel: 'عطر کارامل', plain: 'قهوه بدون شکلات و کارامل'}[drink.flavor],
+    answers[7] === 1 ? 'کافئین کمتر' : 'کافئین بیشتر',
   ];
-  const close = facts.filter((_, i) => answers[i] && fit[i] >= 8);
-  const different = facts.filter((_, i) => answers[i] && fit[i] < 8);
-  panel.querySelector('.reason').textContent = close.length
-    ? 'این ویژگی‌ها به سلیقه‌ات نزدیکن — ' + close.join('، ') : 'این نزدیک‌ترین انتخاب بین نوشیدنی‌های راهنماست.';
+  const close = [6, 5, 1, 0, 2, 3, 4, 7].filter(i => fit[i] >= 8);
+  const reason = panel.querySelector('.reason');
+  if (close.includes(5) && close.includes(1) && drink.milk && answers[5] === 3) {
+    reason.textContent = 'طعم قهوه رو پررنگ دوست داری و شیر هم می‌پسندی.';
+  } else if (close.length) {
+    const preferred = close.filter(i => i !== 6 || drink.flavor !== 'plain');
+    reason.textContent = (preferred.length ? preferred : close).slice(0, 2)
+      .map(i => facts[i]).join(' و ') + ' رو دوست داری.';
+  }
+  const different = [];
+  if (answers[0] && !fit[0]) different.push(drink.cold ? 'سرده' : 'گرمه');
+  if (answers[1] && !fit[1]) different.push(drink.milk ? 'شیر داره' : 'بدون شیره');
+  if (answers[7] && !fit[7]) different.push('کافئینش با ترجیحت فرق داره');
   if (different.length) {
     const note = panel.querySelector('.difference');
-    note.textContent = 'این موارد با انتخابت تفاوت دارن — ' + different.join('، ');
+    note.textContent = 'فقط در نظر داشته باش که این نوشیدنی ' + different.join(' و ') + '.';
     note.hidden = false;
   }
+
+  const article = panel.closest('article');
+  const options = article.querySelector('.result-options');
   for (const {drink: next} of others.slice(0, 2)) {
-    const link = document.createElement('a');
-    link.href = next.url;
-    link.textContent = next.name;
-    panel.querySelector('.alternatives').append(link);
+    const card = options.querySelector('template').content.cloneNode(true);
+    card.querySelector('a').href = next.url;
+    card.querySelector('img').src = next.photo;
+    card.querySelector('b').textContent = next.name;
+    card.querySelector('small').textContent = comparison(drink, next);
+    options.querySelector('.alternatives').append(card);
   }
-  panel.hidden = false;
+  article.querySelector('.intro').hidden = true;
+  article.querySelector('.result-label').hidden = false;
+  options.after(article.querySelector('.profile-taste'));
+  article.classList.add('matched');
+  document.querySelector('.regular-related').hidden = true;
+  options.hidden = panel.hidden = false;
 }
 
 const form = document.querySelector('.quiz form');

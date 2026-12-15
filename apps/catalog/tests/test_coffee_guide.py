@@ -100,11 +100,16 @@ class TasteQuizTests(SimpleTestCase):
         self.assertContains(quiz, 'id="quiz-drinks"')
         drinks = quiz.context["quiz_drinks"]
         self.assertEqual(len(drinks), 16)
+        self.assertEqual(len({d["caption"] for d in drinks}), 16)
         self.assertEqual({d["slug"] for d in drinks}, {c.slug for c in COFFEES})
         for drink in drinks:
             with self.subTest(slug=drink["slug"]):
                 response = self.client.get(drink["url"])
                 self.assertEqual(response.context["quiz_drinks"], drinks)
+                self.assertTrue(response.context["result_copy"])
+                self.assertContains(response, 'id="recipe"')
+                self.assertContains(response, "<h1>", count=1)
+                self.assertTrue(finders.find("guide/" + drink["slug"] + ".webp"))
                 self.assertContains(response, f'data-slug="{drink["slug"]}" hidden')
                 self.assertTrue(all(0 <= n <= 10 for n in drink["ratings"]))
                 if "caramel" in drink["slug"]:

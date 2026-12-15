@@ -16,31 +16,48 @@
   {% include "storefront/header.html" %}
   <main class="storefront-main drink" id="storefront-content" tabindex="-1">
     <a class="back" href="{% url 'coffee-guide' %}">→ بازگشت به راهنمای قهوه‌ها</a>
-    <section class="quiz-result" data-slug="{{ coffee.slug }}" hidden aria-labelledby="match-title">
-      <h2 id="match-title">پیشنهاد ما برای تو، {{ coffee.fa }}</h2>
-      <p class="reason"></p>
-      <p class="difference" hidden></p>
-      <div class="alternatives"><strong>دو پیشنهاد بعدی</strong></div>
-      <a href="{% url 'coffee-quiz' %}">تست دوباره</a>
-    </section>
     <article>
       <header class="overview">
         <div class="summary">
+          <strong class="result-label" hidden><span aria-hidden="true">✧</span> نتیجه تست سلیقه</strong>
           <h1>{{ coffee.fa }} <bdi lang="en">{{ coffee.en }}</bdi></h1>
-          <strong>{{ profile.temperature }} · {% if profile.milk %}با شیر{% else %}بدون شیر{% endif %} · {% if profile.chocolate %}با شکلات{% else %}بدون شکلات{% endif %}</strong>
-          <p>{{ profile.intro }}</p>
-          <dl class="taste">
-            {% for title, level in profile.flavors %}
-              <div>
-                <dt>{{ title }}</dt>
-                <dd><span aria-hidden="true" class="scale" style="--score: {{ level|stringformat:'d' }}"></span>{{ level|persian_number }} از ۱۰</dd>
-              </div>
-            {% endfor %}
-          </dl>
-          <small>امتیازهای طعمی تقریبی‌اند و با نوع دانه و روش تهیه تغییر می‌کنند.</small>
+          <div class="quiz-result" data-slug="{{ coffee.slug }}" hidden>
+            <p><span class="reason"></span> {{ result_copy }}</p>
+            <p class="difference" hidden></p>
+            <div class="result-actions">
+              <a class="storefront-button" href="#recipe">طرز تهیه <span aria-hidden="true">↓</span></a>
+              <a href="{% url 'coffee-quiz' %}"><span aria-hidden="true">↻</span> تست دوباره</a>
+            </div>
+          </div>
+          <div class="intro">
+            <strong>{{ profile.temperature }} · {% if profile.milk %}با شیر{% else %}بدون شیر{% endif %} · {% if profile.chocolate %}با شکلات{% else %}بدون شکلات{% endif %}</strong>
+            <p>{{ profile.intro }}</p>
+          </div>
+          <div class="profile-taste">
+            <dl class="taste">
+              {% for title, level in profile.flavors %}
+                <div>
+                  <dt>{{ title }}</dt>
+                  <dd><span aria-hidden="true" class="scale" style="--score: {{ level|stringformat:'d' }}"></span>{{ level|persian_number }} از ۱۰</dd>
+                </div>
+              {% endfor %}
+            </dl>
+            <small>امتیازهای طعمی تقریبی‌اند و با نوع دانه و روش تهیه تغییر می‌کنند.</small>
+          </div>
         </div>
         <img src="{% static 'guide/details/' %}{{ coffee.slug }}.webp" alt="{{ coffee.fa }}" fetchpriority="high">
       </header>
+      <section class="result-options" hidden>
+        <h2>این دو تا رو هم امتحان کن</h2>
+        <div class="alternatives"></div>
+        <template>
+          <a>
+            <img width="112" height="100" alt="">
+            <span><b></b><small></small></span>
+            <span aria-hidden="true">←</span>
+          </a>
+        </template>
+      </section>
       <dl class="serving" aria-label="برآورد برای یک نفر">
         <div><dt>زمان آماده‌سازی</dt><dd>{{ profile.prep_time }}</dd></div>
         <div><dt>کافئین تقریبی</dt><dd>{{ profile.caffeine_mg|serving_range }} میلی‌گرم</dd></div>
@@ -62,7 +79,7 @@
         <h2>درباره {{ coffee.fa }}</h2>
         <p>{{ profile.history }}</p>
       </section>
-      <div class="recipe">
+      <div class="recipe" id="recipe" tabindex="-1">
         <section>
           <h2>مواد لازم</h2>
           <small>برای یک نفر</small>
@@ -87,7 +104,7 @@
       </div>
       <aside><strong>نکته باریستا</strong> {{ profile.tip }}</aside>
     </article>
-    <section>
+    <section class="regular-related">
       <h2>این قهوه‌ها رو هم بشناس</h2>
       <div class="related">
         {% for other in related %}
