@@ -127,12 +127,16 @@ function result(panel) {
 
   const article = panel.closest('article');
   const options = article.querySelector('.result-options');
+  const captions = new Set();
   for (const {drink: next} of others.slice(0, 2)) {
     const card = options.querySelector('template').content.cloneNode(true);
     card.querySelector('a').href = next.url;
     card.querySelector('img').src = next.photo;
     card.querySelector('b').textContent = next.name;
-    card.querySelector('small').textContent = comparison(drink, next);
+    const comparisonText = comparison(drink, next);
+    const caption = captions.has(comparisonText) ? next.caption : comparisonText;
+    captions.add(caption);
+    card.querySelector('small').textContent = caption;
     options.querySelector('.alternatives').append(card);
   }
   article.querySelector('.intro').hidden = true;
