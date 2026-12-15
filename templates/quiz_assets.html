@@ -1,0 +1,4 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'guide/quiz.css' %}">
+{{ quiz_drinks|json_script:"quiz-drinks" }}
+<script type="module" src="{% static 'guide/quiz.js' %}"></script>

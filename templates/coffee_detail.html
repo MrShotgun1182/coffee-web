@@ -9,12 +9,20 @@
 {% block stylesheets %}
   <link rel="stylesheet" href="{% static 'landing/storefront.css' %}">
   <link rel="stylesheet" href="{% static 'guide/detail.css' %}">
+  {% include "quiz_assets.html" %}
 {% endblock %}
 {% block body_class %}storefront{% endblock %}
 {% block content %}
   {% include "storefront/header.html" %}
   <main class="storefront-main drink" id="storefront-content" tabindex="-1">
     <a class="back" href="{% url 'coffee-guide' %}">→ بازگشت به راهنمای قهوه‌ها</a>
+    <section class="quiz-result" data-slug="{{ coffee.slug }}" hidden aria-labelledby="match-title">
+      <h2 id="match-title">پیشنهاد ما برای تو، {{ coffee.fa }}</h2>
+      <p class="reason"></p>
+      <p class="difference" hidden></p>
+      <div class="alternatives"><strong>دو پیشنهاد بعدی</strong></div>
+      <a href="{% url 'coffee-quiz' %}">تست دوباره</a>
+    </section>
     <article>
       <header class="overview">
         <div class="summary">

@@ -15,7 +15,8 @@
   <main id="storefront-content" tabindex="-1" class="storefront-main guide">
     <div class="guide-heading">
       <h1>راهنمای قهوه‌ها</h1>
-      <span>تست سلیقه <small>به‌زودی</small></span>
+      <a class="storefront-button" id="quiz-link" hidden href="{% url 'coffee-quiz' %}">شروع تست سلیقه</a>
+      <noscript>برای انتخاب قهوه، کارت‌های زیر را مرور کن.</noscript>
     </div>
     <div role="search" hidden>
       <input type="search" aria-label="جستجوی نام قهوه" placeholder="جستجوی نام قهوه" autocomplete="off">

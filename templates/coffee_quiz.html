@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load static %}
+{% block language %}fa{% endblock %}
+{% block direction %}rtl{% endblock %}
+{% block title %}تست سلیقه قهوه | {{ site_name_fa }}{% endblock %}
+{% block stylesheets %}
+  <link rel="stylesheet" href="{% static 'landing/storefront.css' %}">
+  {% include "quiz_assets.html" %}
+{% endblock %}
+{% block body_class %}storefront{% endblock %}
+{% block content %}
+  {% include "storefront/header.html" %}
+  <main class="storefront-main quiz" id="storefront-content" tabindex="-1">
+    <a href="{% url 'coffee-guide' %}">→ بازگشت به راهنمای قهوه‌ها</a>
+    <h1>قهوه محبوبت رو پیدا کن</h1>
+    <noscript>تست به جاوااسکریپت نیاز دارد. می‌توانی همه نوشیدنی‌ها را در راهنمای قهوه‌ها ببینی.</noscript>
+    <form hidden autocomplete="off">
+      <div class="quiz-row">
+        <span id="counter"></span>
+        <button type="button" id="restart">شروع دوباره</button>
+      </div>
+      <progress aria-label="پیشرفت تست"></progress>
+      <fieldset>
+        <legend tabindex="-1"></legend>
+        <p id="hint"></p>
+        <div id="options"></div>
+      </fieldset>
+      <p role="alert"></p>
+      <div class="quiz-row">
+        <button type="button" id="previous">سؤال قبلی</button>
+        <button type="submit" class="storefront-button"></button>
+      </div>
+    </form>
+  </main>
+{% endblock %}

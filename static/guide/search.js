@@ -39,3 +39,4 @@
   search.hidden = false;
   filter();
 })();
+document.getElementById('quiz-link').hidden = false;

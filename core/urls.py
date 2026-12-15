@@ -23,7 +23,7 @@ from django.views.generic import TemplateView
 from catalog.coffee_guide import COFFEES
 from catalog.coffee_profiles import PROFILES
 from catalog.views import StorefrontHomeView
-from catalog.views.coffee_view import CoffeeDetailView
+from catalog.views.coffee_view import CoffeeDetailView, CoffeeQuizView
 
 from core.branding import SITE_NAME_EN
 
@@ -40,6 +40,7 @@ urlpatterns = [
         ),
         name='coffee-guide',
     ),
+    path('coffees/quiz/', CoffeeQuizView, name='coffee-quiz'),
     path('coffees/<slug:slug>/', CoffeeDetailView, name='coffee-detail'),
     path('admin/', admin.site.urls),
     path("accounts/", include("accounts.urls")),

@@ -8,7 +8,7 @@ from catalog.coffee_guide import COFFEES
 class CoffeeGuideTests(SimpleTestCase):
     def test_public_directory_without_database(self):
         response = self.client.get('/coffees/')
-        self.assertContains(response, 'به‌زودی')
+        self.assertContains(response, reverse("coffee-quiz"))
         self.assertContains(response, 'class="catalog-card"', count=16)
         self.assertEqual(len({coffee.slug for coffee in COFFEES}), 16)
         for coffee in COFFEES:
@@ -92,3 +92,26 @@ class CoffeeDiscoveryTests(SimpleTestCase):
                 count = sum(p.temperature == temperature and p.milk == milk for p in PROFILES.values())
                 key = "yes" if milk else "no"
                 self.assertContains(response, f'data-temperature="{temperature}" data-milk="{key}"', count=count)
+
+
+class TasteQuizTests(SimpleTestCase):
+    def test_quiz_is_public_and_shares_profiles_with_results(self):
+        quiz = self.client.get(reverse("coffee-quiz"))
+        self.assertContains(quiz, 'id="quiz-drinks"')
+        drinks = quiz.context["quiz_drinks"]
+        self.assertEqual(len(drinks), 16)
+        self.assertEqual({d["slug"] for d in drinks}, {c.slug for c in COFFEES})
+        for drink in drinks:
+            with self.subTest(slug=drink["slug"]):
+                response = self.client.get(drink["url"])
+                self.assertEqual(response.context["quiz_drinks"], drinks)
+                self.assertContains(response, f'data-slug="{drink["slug"]}" hidden')
+                self.assertTrue(all(0 <= n <= 10 for n in drink["ratings"]))
+                if "caramel" in drink["slug"]:
+                    self.assertEqual(drink["flavor"], "caramel")
+
+    def test_guide_fallback(self):
+        response = self.client.get(reverse("coffee-guide"))
+        self.assertContains(response, 'id="quiz-link" hidden')
+        self.assertContains(response, "<noscript>")
+        self.assertNotContains(response, "به‌زودی")

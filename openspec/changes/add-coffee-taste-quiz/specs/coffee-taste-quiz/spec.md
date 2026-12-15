@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Accessible taste questionnaire
-Visitors SHALL be able to start without login, answer five labeled questions, see progress, go back, change selections and restart using keyboard or touch.
+Visitors SHALL be able to start without login, answer eight labeled questions, see progress, go back, change selections and restart using keyboard or touch.
 
 #### Scenario: Revising an answer
 - **WHEN** a visitor returns from step three to change milk preference
@@ -36,3 +36,10 @@ The quiz SHALL open the winning drink page with truthful explanations, two disti
 #### Scenario: Retake
 - **WHEN** the visitor chooses retake
 - **THEN** the questionnaire opens at the first step with no previous choices
+
+### Requirement: Current profile scale
+Matching SHALL use the ten-point profile ratings and account for temperature, milk, sweetness, bitterness, body, strength, flavor and caffeine per serving.
+
+#### Scenario: Flavor distinction
+- **WHEN** a visitor prefers a sweet chocolate drink with milk over ice
+- **THEN** Iced Mocha ranks ahead of Iced Caramel Macchiato

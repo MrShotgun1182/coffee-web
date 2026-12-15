@@ -1,5 +1,5 @@
 {% load static %}
-{% if request.resolver_match.url_name == "home" or catalog_current or request.resolver_match.url_name == "coffee-guide" or request.resolver_match.url_name == "coffee-detail" %}
+{% if request.resolver_match.url_name == "home" or catalog_current or request.resolver_match.url_name == "coffee-guide" or request.resolver_match.url_name == "coffee-detail" or request.resolver_match.url_name == "coffee-quiz" %}
   <a class="storefront-skip-link" href="#storefront-content">رفتن به محتوای اصلی</a>
 {% endif %}
 <header class="storefront-header">
