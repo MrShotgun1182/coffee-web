@@ -28,7 +28,7 @@
           </dl>
           <small>طعم تقریبی بر اساس دستور این صفحه</small>
         </div>
-        <img src="{% static 'guide/details/' %}{{ coffee.slug }}.webp" alt="یک فنجان {{ coffee.fa }}" fetchpriority="high">
+        <img src="{% static 'guide/details/' %}{{ coffee.slug }}.webp" alt="{{ coffee.fa }}" fetchpriority="high">
       </header>
       <section class="story">
         <h2>درباره {{ coffee.fa }}</h2>
@@ -46,9 +46,9 @@
         </section>
         <figure>
           <div class="cup cup-{{ coffee.slug }}">
-            {% for layer in profile.layers %}<span>{{ layer }}</span>{% endfor %}
+            {% for layer in profile.layers %}<span data-layer="{{ layer }}">{{ layer }}</span>{% endfor %}
           </div>
-          <figcaption>نمای شماتیک فنجان</figcaption>
+          <figcaption>نمای شماتیک نوشیدنی</figcaption>
         </figure>
         <section>
           <h2>طرز تهیه</h2>

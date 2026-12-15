@@ -91,9 +91,7 @@
   border-radius: 0 2rem 2rem 0;
 }
 .drink .cup span { display: block; padding: .15rem; background: #fae7ce; }
-.drink .cup span:nth-last-child(2) { background: #e8c392; }
-.drink .cup span:last-child { background: #502615; color: white; border-radius: 0 0 2rem 2rem; }
-.drink .cup span:nth-child(3):not(:last-child) { background: #974d21; color: white; }
+.drink .cup span:last-child { border-radius: 0 0 2rem 2rem; }
 .drink aside { margin: 1.5rem 0 2.25rem; padding: .65rem 1rem; border-inline-start: 3px solid var(--storefront-accent); }
 .drink aside strong { margin-inline-end: .6rem; }
 .drink .related { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin-top: 1rem; }
@@ -112,8 +110,22 @@
   .drink .recipe { gap: .5rem; }
 }
 
-.drink .cup-americano span:first-child { background: #502615; color: white; }
 .drink .cup-americano span:last-child { background: #d7e8eb; color: var(--storefront-ink); padding-block: 2rem; }
 .drink .cup-espresso span:last-child { padding-block: 1.5rem; }
 .drink .cup-latte span:nth-child(2) { padding-block: 1.6rem; }
 .drink .cup-cappuccino span:first-child { padding-block: 1rem; }
+
+.drink .cup [data-layer^="اسپرسو"],
+.drink .cup [data-layer*="قهوه"],
+.drink .cup [data-layer="شکلات"],
+.drink .cup [data-layer="تفاله"] { background: #502615; color: white; }
+.drink .cup [data-layer="تفاله"] { background: #2f160b; }
+.drink .cup [data-layer="کرما"],
+.drink .cup [data-layer="کف قهوه"],
+.drink .cup [data-layer="کارامل"] { background: #e8ad66; color: var(--storefront-ink); }
+.drink .cup [data-layer="یخ"],
+.drink .cup [data-layer="آب سرد"] { background: #d7e8eb; }
+.drink .cup [data-layer*="فوم"] { background: #fffcf5; }
+.drink .cup-double-espresso span:last-child,
+.drink .cup-cold-brew span:last-child { padding-block: 2rem; }
+.drink .overview img[src$="/iced-caramel.webp"] { aspect-ratio: 1.15; }

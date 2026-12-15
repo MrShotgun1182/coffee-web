@@ -25,13 +25,13 @@
     <ul class="catalog-grid">
       {% for coffee in coffees %}
         <li class="catalog-card" data-aliases="{{ coffee.aliases }}">
-          {% if coffee.slug in profiles %}<a href="{% url 'coffee-detail' coffee.slug %}">{% endif %}
-          <div class="catalog-photo">
-            <img src="{% static 'guide/' %}{{ coffee.slug }}.webp" width="308" height="308" alt="" {% if forloop.counter > 8 %}loading="lazy"{% endif %}>
-          </div>
-          <h2>{{ coffee.fa }}</h2>
-          <bdi lang="en">{{ coffee.en }}</bdi>
-          {% if coffee.slug in profiles %}</a>{% else %}<small class="guide-soon">به‌زودی</small>{% endif %}
+          <a href="{% url 'coffee-detail' coffee.slug %}">
+            <div class="catalog-photo">
+              <img src="{% static 'guide/' %}{{ coffee.slug }}.webp" width="308" height="308" alt="" {% if forloop.counter > 8 %}loading="lazy"{% endif %}>
+            </div>
+            <h2>{{ coffee.fa }}</h2>
+            <bdi lang="en">{{ coffee.en }}</bdi>
+          </a>
         </li>
       {% endfor %}
     </ul>

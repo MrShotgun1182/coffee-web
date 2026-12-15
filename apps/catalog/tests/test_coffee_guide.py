@@ -30,20 +30,19 @@ class CoffeeDetailTests(SimpleTestCase):
         from catalog.coffee_profiles import PROFILES
 
         guide = self.client.get(reverse("coffee-guide"))
-        self.assertTrue({"mocha", "espresso", "americano", "latte", "cappuccino"} <= PROFILES.keys())
+        self.assertEqual(set(PROFILES), {coffee.slug for coffee in COFFEES})
         for coffee in COFFEES:
             url = reverse("coffee-detail", args=[coffee.slug])
             with self.subTest(slug=coffee.slug):
-                if coffee.slug not in PROFILES:
-                    self.assertNotContains(guide, f'href="{url}"')
-                    self.assertEqual(self.client.get(url).status_code, 404)
-                    continue
                 self.assertContains(guide, f'href="{url}"')
                 response = self.client.get(url)
                 self.assertContains(response, f"<title>معرفی و طرز تهیه {coffee.fa}")
                 self.assertContains(response, 'href="/coffees/"')
                 self.assertTrue(finders.find(f"guide/details/{coffee.slug}.webp"))
                 profile = PROFILES[coffee.slug]
+                cold = coffee.slug.startswith("iced-") or coffee.slug == "cold-brew"
+                self.assertEqual(profile.temperature, "سرد" if cold else "گرم")
+                self.assertContains(response, profile.temperature)
                 self.assertEqual(len(set(profile.related)), 2)
                 for other in profile.related:
                     self.assertIn(other, PROFILES)
