@@ -21,6 +21,7 @@ from django.urls import include, path
 from django.views.generic import TemplateView
 
 from catalog.coffee_guide import COFFEES
+from catalog.coffee_profiles import PROFILES
 from catalog.views import StorefrontHomeView
 from catalog.views.coffee_view import CoffeeDetailView
 
@@ -33,7 +34,10 @@ urlpatterns = [
     path('', StorefrontHomeView, name='home'),
     path(
         'coffees/',
-        TemplateView.as_view(template_name='coffee_guide.html', extra_context={'coffees': COFFEES}),
+        TemplateView.as_view(
+            template_name="coffee_guide.html",
+            extra_context={"drinks": [(coffee, PROFILES[coffee.slug]) for coffee in COFFEES]},
+        ),
         name='coffee-guide',
     ),
     path('coffees/<slug:slug>/', CoffeeDetailView, name='coffee-detail'),

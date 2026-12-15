@@ -53,3 +53,42 @@ class CoffeeDetailTests(SimpleTestCase):
 
     def test_invalid_slug(self):
         self.assertEqual(self.client.get("/coffees/unknown/").status_code, 404)
+
+
+class CoffeeDiscoveryTests(SimpleTestCase):
+    def test_metadata_and_serving_data(self):
+        from catalog.coffee_profiles import PROFILES
+
+        titles, descriptions = set(), set()
+        for slug, profile in PROFILES.items():
+            with self.subTest(slug=slug):
+                response = self.client.get(reverse("coffee-detail", args=[slug]))
+                html = response.content.decode()
+                titles.add(html.split("<title>")[1].split("</title>")[0])
+                descriptions.add(html.split('<meta name="description" content="')[1].split('"')[0])
+                self.assertEqual(len(profile.flavors), 5)
+                for name, value in profile.flavors:
+                    self.assertTrue(0 <= value <= 10)
+                    self.assertContains(response, name)
+                    self.assertContains(response, f"--score: {value}")
+                for low, high in (profile.caffeine_mg, profile.energy_kcal):
+                    self.assertTrue(0 < low < high)
+                self.assertContains(response, profile.prep_time)
+                self.assertContains(response, "میلی‌گرم")
+                self.assertContains(response, "کیلوکالری")
+                self.assertEqual(profile.chocolate, "mocha" in slug)
+                self.assertEqual(profile.milk, any("شیر" in item for item, _ in profile.ingredients))
+        self.assertEqual(len(titles), 16)
+        self.assertEqual(len(descriptions), 16)
+        self.assertIn("ساعت", PROFILES["cold-brew"].prep_time)
+        self.assertGreater(PROFILES["double-espresso"].caffeine_mg[0], PROFILES["espresso"].caffeine_mg[1])
+
+    def test_filter_attributes_match_profiles(self):
+        from catalog.coffee_profiles import PROFILES
+
+        response = self.client.get(reverse("coffee-guide"))
+        for temperature in ("سرد", "گرم"):
+            for milk in (False, True):
+                count = sum(p.temperature == temperature and p.milk == milk for p in PROFILES.values())
+                key = "yes" if milk else "no"
+                self.assertContains(response, f'data-temperature="{temperature}" data-milk="{key}"', count=count)

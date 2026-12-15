@@ -75,3 +75,34 @@
   bottom: 1rem;
   left: 1rem;
 }
+
+.guide-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 1.5rem;
+  margin-top: 1rem;
+}
+.guide-filters label {
+  display: flex;
+  gap: .75rem;
+  align-items: center;
+  font-weight: 650;
+}
+.guide-filters select {
+  font: inherit;
+  color: inherit;
+  padding: .5rem .85rem;
+  min-height: 2.75rem;
+  min-width: 8rem;
+  border: 1px solid #aa846c;
+  border-radius: .65rem;
+  background: #fcf3e8;
+}
+.guide-filters select:focus-visible {
+  outline: 3px solid var(--storefront-accent);
+  outline-offset: 3px;
+}
+.guide [role="status"]:not(:empty) { display: inline-block; margin-inline-end: 1rem; }
+@media (max-width: 520px) {
+  .guide-filters label { flex: 1 1 100%; justify-content: space-between; }
+}

@@ -1,4 +1,4 @@
-"""One reference recipe per published drink. Taste values use a 0–2 scale."""
+"""One reference recipe per published drink. Editorial ratings use a 0–10 scale."""
 
 from dataclasses import dataclass
 
@@ -17,14 +17,27 @@ class Profile:
     steps: tuple[str, ...]
     tip: str
     related: tuple[str, str]
-    milk: bool
+    intensity: int
+    milk_level: int
+    prep_time: str
+    caffeine_mg: tuple[int, int]
+    energy_kcal: tuple[int, int]
+    chocolate: bool = False
     temperature: str = "گرم"
 
     @property
+    def milk(self):
+        return self.milk_level > 0
+
+    @property
     def flavors(self):
-        labels = ("کم", "متوسط", "زیاد")
-        for name, value in (("شیرینی", self.sweetness), ("تلخی", self.bitterness), ("غلظت", self.body)):
-            yield name, labels[value], value
+        return (
+            ("شیرینی", self.sweetness),
+            ("تلخی", self.bitterness),
+            ("غلظت", self.body),
+            ("شدت قهوه", self.intensity),
+            ("میزان شیر", self.milk_level),
+        )
 
 
 DRINKS = {coffee.slug: coffee for coffee in COFFEES}
@@ -32,7 +45,8 @@ PROFILES = {
     "espresso": Profile(
         intro="جرعه‌ای کوتاه و پرعطر با بافتی غلیظ و لایه‌ای طلایی از کرما. اگر دوست داری طعم خود دانه را بشناسی، از اینجا شروع کن.",
         history="اوایل قرن بیستم، دستگاه‌های اسپرسو در ایتالیا به کافه‌ها امکان دادند هر فنجان را همان لحظه برای یک نفر آماده کنند.",
-        sweetness=0, bitterness=2, body=2,
+        sweetness=1, bitterness=8, body=8, intensity=9, milk_level=0,
+        prep_time="۳ دقیقه", caffeine_mg=(50, 80), energy_kcal=(2, 5),
         ingredients=(("قهوه با آسیاب ریز", "۹ گرم"), ("آب دستگاه", "به مقدار لازم")),
         layers=("کرما", "عصاره قهوه"),
         steps=(
@@ -41,12 +55,13 @@ PROFILES = {
             "فنجان را روی ترازو بگذار و عصاره‌گیری را شروع کن. برای شروع، ۱۸ گرم خروجی در حدود ۲۵ تا ۳۰ ثانیه را هدف بگیر.",
         ),
         tip="اگر عصاره خیلی سریع جاری شد و مزه‌ای رقیق و ترش داشت، آسیاب را یک درجه ریزتر کن و دوباره بچش.",
-        related=("americano", "cappuccino"), milk=False,
+        related=("americano", "cappuccino"),
     ),
     "americano": Profile(
         intro="عطر اسپرسو در یک فنجان بزرگ‌تر و سبک‌تر. برای وقتی که می‌خواهی قهوه را آرام بنوشی و طعم شیر وارد فنجان نشود.",
         history="نام آمریکانو در ایتالیایی به معنی «آمریکایی» است. برخلاف قهوه دمی، در این روش آب را بعد از عصاره‌گیری به قهوه اضافه می‌کنند.",
-        sweetness=0, bitterness=1, body=0,
+        sweetness=1, bitterness=5, body=2, intensity=5, milk_level=0,
+        prep_time="۴ دقیقه", caffeine_mg=(50, 80), energy_kcal=(2, 5),
         ingredients=(("اسپرسو", "۱ شات"), ("آب داغ", "۱۲۰ میلی‌لیتر")),
         layers=("اسپرسو", "آب داغ"),
         steps=(
@@ -55,12 +70,13 @@ PROFILES = {
             "آب داغ را کم‌کم اضافه کن. بین دو بار ریختن آب، طعم را امتحان کن.",
         ),
         tip="برای فنجان بزرگ‌تر، از آب جداگانه استفاده کن. عبور دادن همه آب از بستر قهوه می‌تواند مزه‌ای گس ایجاد کند.",
-        related=("espresso", "latte"), milk=False,
+        related=("espresso", "latte"),
     ),
     "latte": Profile(
         intro="شیر گرم و کف نازک، طعم اسپرسو را ملایم می‌کنند. شیرینی طبیعی شیر بیشتر از تلخی قهوه به چشم می‌آید.",
         history="کافه لاته در ایتالیایی یعنی قهوه با شیر. در کافه‌های امروزی، لایه نازک میکروفوم سطح لاته بوم نقاشی باریستاهاست.",
-        sweetness=1, bitterness=0, body=1,
+        sweetness=4, bitterness=2, body=6, intensity=3, milk_level=9,
+        prep_time="۵ دقیقه", caffeine_mg=(50, 80), energy_kcal=(100, 125),
         ingredients=(("اسپرسو", "۱ شات"), ("شیر سرد", "۱۸۰ میلی‌لیتر")),
         layers=("فوم نازک", "شیر", "اسپرسو"),
         steps=(
@@ -69,12 +85,13 @@ PROFILES = {
             "پیچر را بچرخان و شیر را پیوسته بریز. در پایان دهانه را به سطح نزدیک کن تا فوم نازکی روی لاته بنشیند.",
         ),
         tip="اگر کف مثل یک توده جدا روی شیر می‌ایستد، دفعه بعد زمان هوادهی را کمتر کن.",
-        related=("cappuccino", "mocha"), milk=True,
+        related=("cappuccino", "mocha"),
     ),
     "cappuccino": Profile(
         intro="قهوه‌ای با کف مخملی و عطر واضح اسپرسو. نسبت به لاته شیر کمتری دارد و بافت کف در هر جرعه بیشتر حس می‌شود.",
         history="نام کاپوچینو را به رنگ قهوه‌ای ردای راهبان کاپوچین نسبت می‌دهند. نسخه امروزی آن با رواج دستگاه‌های اسپرسو و نازل بخار شکل گرفت.",
-        sweetness=1, bitterness=1, body=1,
+        sweetness=3, bitterness=4, body=7, intensity=5, milk_level=6,
+        prep_time="۵ دقیقه", caffeine_mg=(50, 80), energy_kcal=(55, 75),
         ingredients=(("اسپرسو", "۱ شات"), ("شیر سرد", "۱۰۰ میلی‌لیتر")),
         layers=("فوم ضخیم", "شیر", "اسپرسو"),
         steps=(
@@ -83,12 +100,13 @@ PROFILES = {
             "پیچر را بچرخان و شیر و کف را با هم روی اسپرسو بریز تا لایه‌ای ضخیم و نرم شکل بگیرد.",
         ),
         tip="برای از بین بردن حباب‌های بزرگ، کف پیچر را آرام روی سطح کار بزن و بلافاصله شیر را بچرخان.",
-        related=("latte", "espresso"), milk=True,
+        related=("latte", "espresso"),
     ),
     "mocha": Profile(
         intro="شکلات ذوب‌شده و شیر گرم، تلخی اسپرسو را نرم می‌کنند. اگر از طعم کاکائو و بافت خامه‌ای لذت می‌بری، موکا را امتحان کن.",
         history="نام موکا از بندر مُخا در یمن می‌آید که زمانی از مراکز مهم تجارت قهوه بود. امروز در منوی کافه‌ها موکا معمولاً ترکیب اسپرسو، شیر و شکلات است.",
-        sweetness=2, bitterness=0, body=2,
+        sweetness=8, bitterness=3, body=8, intensity=4, milk_level=7,
+        prep_time="۷ دقیقه", caffeine_mg=(60, 100), energy_kcal=(180, 220), chocolate=True,
         ingredients=(("اسپرسو", "۱ شات"), ("شیر سرد", "۱۵۰ میلی‌لیتر"), ("شکلات نیمه‌تلخ", "۲۰ گرم")),
         layers=("فوم شیر", "شیر", "اسپرسو", "شکلات"),
         steps=(
@@ -97,12 +115,13 @@ PROFILES = {
             "شیر را گرم و کمی کف‌دار کن. آرام به مخلوط اضافه کن و اگر دوست داری روی آن پودر کاکائو بپاش.",
         ),
         tip="برای موکای کم‌شیرین‌تر از شکلات با درصد کاکائوی بالاتر استفاده کن. قبل از افزودن شیر، مخلوط را هم بزن تا ته فنجان شکلات باقی نماند.",
-        related=("latte", "cappuccino"), milk=True,
+        related=("latte", "cappuccino"),
     ),
     "turkish": Profile(
         intro="قهوه‌ای پرعطر با کف نازک و بافتی سنگین. پودر قهوه همراه نوشیدنی وارد فنجان می‌شود و آرام ته می‌نشیند.",
         history="قهوه‌خانه‌های استانبول از سده شانزدهم محل نوشیدن قهوه و گفت‌وگو بودند. فرهنگ و سنت قهوه ترک در سال ۲۰۱۳ در فهرست میراث ناملموس یونسکو ثبت شد.",
-        sweetness=0, bitterness=2, body=2,
+        sweetness=1, bitterness=7, body=9, intensity=8, milk_level=0,
+        prep_time="۵ دقیقه", caffeine_mg=(40, 90), energy_kcal=(2, 8),
         ingredients=(("قهوه با آسیاب پودری", "۷ گرم"), ("آب سرد", "۷۰ میلی‌لیتر")),
         layers=("کف قهوه", "قهوه ترک", "تفاله"),
         steps=(
@@ -111,12 +130,13 @@ PROFILES = {
             "قهوه را آرام در فنجان کوچک بریز. حدود یک دقیقه صبر کن تا ذرات قهوه ته‌نشین شوند.",
         ),
         tip="آسیاب قهوه ترک از اسپرسو ریزتر است. برای حفظ کف، قهوه را از ارتفاع کم بریز و جرعه آخرِ پر از تفاله را در فنجان بگذار.",
-        related=("espresso", "double-espresso"), milk=False,
+        related=("espresso", "double-espresso"),
     ),
     "iced-latte": Profile(
         intro="شیر خنک و یخ، طعم اسپرسو را ملایم می‌کنند. اگر قهوه شیری را بدون عطر سیروپ دوست داری، آیس لاته انتخاب خوبی است.",
         history="لاته در زبان ایتالیایی یعنی شیر. در نسخه سرد، شیر مستقیم از یخچال وارد لیوان می‌شود و بافت سبک‌تری از شیر بخاردیده دارد.",
-        sweetness=1, bitterness=0, body=1, temperature="سرد",
+        sweetness=4, bitterness=2, body=4, intensity=3, milk_level=8,
+        prep_time="۴ دقیقه", caffeine_mg=(50, 80), energy_kcal=(85, 105), temperature="سرد",
         ingredients=(("اسپرسو", "۱ شات"), ("شیر سرد", "۱۵۰ میلی‌لیتر"), ("یخ", "۵ قالب")),
         layers=("یخ", "اسپرسو", "شیر"),
         steps=(
@@ -125,12 +145,13 @@ PROFILES = {
             "اسپرسو را آرام روی یخ بریز تا رگه‌های قهوه در شیر دیده شوند. قبل از نوشیدن هم بزن.",
         ),
         tip="برای طعم پررنگ‌تر، مقدار شیر را کمتر کن یا از یک شات دبل استفاده کن.",
-        related=("latte", "iced-caramel"), milk=True,
+        related=("latte", "iced-caramel"),
     ),
     "cold-brew": Profile(
         intro="قهوه‌ای خنک و صاف با تلخی ملایم. زمان طولانی تماس آب سرد و قهوه به جای گرمای آب طعم را از دانه بیرون می‌کشد.",
         history="سرددم نام روش عصاره‌گیری است. در شیوه غوطه‌وری، پودر قهوه ساعت‌ها در آب می‌ماند. در روش قطره‌ای، آب سرد کم‌کم از روی قهوه عبور می‌کند.",
-        sweetness=0, bitterness=1, body=1, temperature="سرد",
+        sweetness=2, bitterness=4, body=4, intensity=6, milk_level=0,
+        prep_time="۱۴ تا ۱۸ ساعت", caffeine_mg=(100, 240), energy_kcal=(2, 10), temperature="سرد",
         ingredients=(("قهوه با آسیاب درشت", "۲۰ گرم"), ("آب سرد", "۲۵۰ میلی‌لیتر"), ("یخ", "۳ قالب")),
         layers=("یخ", "قهوه سرددم"),
         steps=(
@@ -139,12 +160,13 @@ PROFILES = {
             "نوشیدنی را از صافی کاغذی عبور بده و در لیوان روی یخ بریز.",
         ),
         tip="اگر نوشیدنی گس بود، دفعه بعد زمان دم‌آوری را کوتاه‌تر کن. صافی را فشار نده تا ذرات ریز وارد لیوان نشوند.",
-        related=("iced-americano", "iced-latte"), milk=False,
+        related=("iced-americano", "iced-latte"),
     ),
     "double-espresso": Profile(
         intro="دو شات اسپرسو در یک فنجان. همان عطر و بافت فشرده اسپرسو را داری، با حجم بیشتر و معمولاً کافئین بیشتر از یک شات تکی.",
         history="در منوهای ایتالیایی به دبل اسپرسو «دوپیو» می‌گویند، یعنی دوتایی. دبل با قهوه بیشتر در سبد بزرگ‌تر تهیه می‌شود.",
-        sweetness=0, bitterness=2, body=2,
+        sweetness=1, bitterness=8, body=8, intensity=9, milk_level=0,
+        prep_time="۳ دقیقه", caffeine_mg=(100, 160), energy_kcal=(4, 10),
         ingredients=(("قهوه با آسیاب ریز", "۱۸ گرم"), ("آب دستگاه", "به مقدار لازم")),
         layers=("کرما", "اسپرسوی دبل"),
         steps=(
@@ -153,12 +175,13 @@ PROFILES = {
             "با ۳۶ گرم عصاره در حدود ۲۵ تا ۳۰ ثانیه شروع کن و بعد بر اساس طعم، آسیاب را تنظیم کن.",
         ),
         tip="برای دو برابر کردن حجم، زمان عبور آب از یک سبد تکی را دو برابر نکن. سبد و مقدار قهوه را متناسب انتخاب کن.",
-        related=("espresso", "flat-white"), milk=False,
+        related=("espresso", "flat-white"),
     ),
     "caramel-macchiato": Profile(
         intro="اسپرسو از میان کف شیر وانیلی عبور می‌کند و کارامل روی فنجان می‌ماند. در جرعه اول عطر قهوه و کارامل با هم حس می‌شوند.",
         history="ماکیاتو یعنی لکه‌دار. در این نسخه شیرین، اسپرسو روی شیر نقش می‌اندازد. در اسپرسو ماکیاتوی کلاسیک، کمی کف شیر روی قهوه می‌نشیند.",
-        sweetness=2, bitterness=0, body=1,
+        sweetness=9, bitterness=2, body=6, intensity=3, milk_level=8,
+        prep_time="۶ دقیقه", caffeine_mg=(50, 80), energy_kcal=(135, 175),
         ingredients=(("شیر", "۱۵۰ میلی‌لیتر"), ("اسپرسو", "۱ شات"), ("سیروپ وانیل", "۱۰ میلی‌لیتر"), ("سس کارامل", "۱۰ گرم")),
         layers=("کارامل", "فوم شیر", "اسپرسو", "شیر وانیلی"),
         steps=(
@@ -167,12 +190,13 @@ PROFILES = {
             "اسپرسو را آرام از وسط کف اضافه کن و با سس کارامل روی آن خطوط باریک بکش.",
         ),
         tip="اگر کارامل ته لیوان جمع می‌شود، سس را با جریان باریک‌تری روی فوم بریز.",
-        related=("iced-caramel", "macchiato"), milk=True,
+        related=("iced-caramel", "macchiato"),
     ),
     "macchiato": Profile(
         intro="یک شات اسپرسو با لکه کوچکی از کف شیر. رایحه قهوه همچنان غالب است و کف شیر تلخی جرعه اول را نرم می‌کند.",
         history="واژه ایتالیایی ماکیاتو به معنی نشان‌دار است. نشان سفید روی فنجان، اسپرسوی همراه شیر را از اسپرسوی ساده متمایز می‌کند.",
-        sweetness=0, bitterness=2, body=2,
+        sweetness=2, bitterness=7, body=8, intensity=8, milk_level=1,
+        prep_time="۴ دقیقه", caffeine_mg=(50, 80), energy_kcal=(4, 12),
         ingredients=(("اسپرسو", "۱ شات"), ("فوم شیر", "۲ قاشق چای‌خوری")),
         layers=("فوم شیر", "اسپرسو"),
         steps=(
@@ -181,12 +205,13 @@ PROFILES = {
             "با قاشق کمی کف بردار و وسط سطح اسپرسو بگذار.",
         ),
         tip="قاشق را نزدیک سطح قهوه نگه دار تا لکه سفید روی کرما باقی بماند.",
-        related=("espresso", "cortado"), milk=True,
+        related=("espresso", "cortado"),
     ),
     "flat-white": Profile(
         intro="اسپرسوی دبل و شیر ابریشمی با لایه بسیار نازکی از فوم. طعم قهوه از لاته پررنگ‌تر است و کف سبکی روی لب می‌نشیند.",
         history="استرالیا و نیوزیلند هر دو درباره خاستگاه فلت وایت روایت‌هایی دارند. این نوشیدنی در دهه ۱۹۸۰ در کافه‌های این دو کشور رواج پیدا کرد.",
-        sweetness=1, bitterness=1, body=2,
+        sweetness=3, bitterness=5, body=7, intensity=7, milk_level=6,
+        prep_time="۵ دقیقه", caffeine_mg=(100, 160), energy_kcal=(70, 90),
         ingredients=(("اسپرسو", "۱ شات دبل"), ("شیر", "۱۲۰ میلی‌لیتر")),
         layers=("میکروفوم", "شیر", "اسپرسوی دبل"),
         steps=(
@@ -195,12 +220,13 @@ PROFILES = {
             "پیچر را بچرخان و شیر را پیوسته بریز تا فقط لایه نازکی از میکروفوم بماند.",
         ),
         tip="شیر را بلافاصله بعد از بخار دادن بریز تا فوم از بخش مایع جدا نشود.",
-        related=("latte", "cortado"), milk=True,
+        related=("latte", "cortado"),
     ),
     "cortado": Profile(
         intro="ترکیب تقریباً برابر اسپرسو و شیر گرم در لیوانی کوچک. قهوه را واضح حس می‌کنی و شیر از تیزی آن کم می‌کند.",
         history="کورتادو از فعل اسپانیایی «کورتار» به معنی بریدن می‌آید. این نام به اثر مقدار کمی شیر روی شدت طعم اسپرسو اشاره دارد.",
-        sweetness=1, bitterness=1, body=1,
+        sweetness=2, bitterness=6, body=7, intensity=8, milk_level=4,
+        prep_time="۴ دقیقه", caffeine_mg=(100, 160), energy_kcal=(25, 40),
         ingredients=(("اسپرسوی دبل", "۴۰ میلی‌لیتر"), ("شیر گرم", "۴۰ میلی‌لیتر")),
         layers=("شیر گرم", "اسپرسو"),
         steps=(
@@ -209,12 +235,13 @@ PROFILES = {
             "به اندازه حجم اسپرسو شیر اضافه کن و همان لحظه سرو کن.",
         ),
         tip="برای حفظ تعادل طعم، ابتدا حجم قهوه را ببین و بعد مقدار شیر را با آن هماهنگ کن.",
-        related=("flat-white", "macchiato"), milk=True,
+        related=("flat-white", "macchiato"),
     ),
     "iced-americano": Profile(
         intro="اسپرسوی تازه روی آب سرد و یخ. بافت سبک و پایان خنک آن برای کسی مناسب است که قهوه سیاه و بدون شیر دوست دارد.",
         history="آیس آمریکانو از همان پایه اسپرسوی آمریکانوی گرم استفاده می‌کند. تفاوتش با کلد برو در دمای عصاره‌گیری و زمان کوتاه آماده‌سازی است.",
-        sweetness=0, bitterness=1, body=0, temperature="سرد",
+        sweetness=1, bitterness=5, body=2, intensity=6, milk_level=0,
+        prep_time="۴ دقیقه", caffeine_mg=(100, 160), energy_kcal=(4, 10), temperature="سرد",
         ingredients=(("اسپرسو", "۱ شات دبل"), ("آب سرد", "۱۲۰ میلی‌لیتر"), ("یخ", "۵ قالب")),
         layers=("یخ", "اسپرسو", "آب سرد"),
         steps=(
@@ -223,12 +250,13 @@ PROFILES = {
             "قهوه را روی یخ‌ها بریز و یک دور آرام هم بزن.",
         ),
         tip="اگر نوشیدنی با آب شدن یخ رقیق می‌شود، آب اولیه را کمتر کن و از قالب‌های بزرگ‌تر یخ استفاده کن.",
-        related=("americano", "cold-brew"), milk=False,
+        related=("americano", "cold-brew"),
     ),
     "iced-mocha": Profile(
         intro="ترکیب خنک شکلات، شیر و اسپرسو با بافتی نرم و طعم کاکائو. حل کردن شکلات در قهوه داغ راز یکدست شدن این نوشیدنی است.",
         history="آیس موکا نسخه سرد موکای شکلاتی است. برای حفظ طعم کاکائو در شیر سرد، ابتدا شکلات و اسپرسو را به شکل یک سس رقیق درمی‌آورند.",
-        sweetness=2, bitterness=0, body=2, temperature="سرد",
+        sweetness=8, bitterness=3, body=6, intensity=4, milk_level=7,
+        prep_time="۶ دقیقه", caffeine_mg=(60, 100), energy_kcal=(180, 220), chocolate=True, temperature="سرد",
         ingredients=(("اسپرسو", "۱ شات"), ("شکلات نیمه‌تلخ", "۲۰ گرم"), ("شیر سرد", "۱۵۰ میلی‌لیتر"), ("یخ", "۵ قالب")),
         layers=("یخ", "شیر", "اسپرسو", "شکلات"),
         steps=(
@@ -237,12 +265,13 @@ PROFILES = {
             "باقی شیر را روی یخ بریز، مخلوط شکلات و قهوه را اضافه کن و هم بزن.",
         ),
         tip="اگر شکلات گلوله می‌شود، پیش از اضافه کردن شیر سرد مطمئن شو هیچ تکه‌ای در اسپرسو باقی نمانده است.",
-        related=("mocha", "iced-caramel"), milk=True,
+        related=("mocha", "iced-caramel"),
     ),
     "iced-caramel": Profile(
         intro="شیر وانیلی خنک، رگه‌های اسپرسو و سس کارامل روی یخ. هر جرعه پیش از هم زدن، طعم متفاوتی از قهوه و شیرینی دارد.",
         history="در نسخه سرد کارامل ماکیاتو، یخ به جای کف شیر سطحی برای ریختن اسپرسو و سس ایجاد می‌کند. ترتیب ریختن مواد ظاهر لایه‌ای آن را می‌سازد.",
-        sweetness=2, bitterness=0, body=1, temperature="سرد",
+        sweetness=9, bitterness=2, body=5, intensity=3, milk_level=8,
+        prep_time="۵ دقیقه", caffeine_mg=(50, 80), energy_kcal=(135, 175), temperature="سرد",
         ingredients=(("شیر سرد", "۱۵۰ میلی‌لیتر"), ("سیروپ وانیل", "۱۰ میلی‌لیتر"), ("یخ", "۵ قالب"), ("اسپرسو", "۱ شات"), ("سس کارامل", "۱۰ گرم")),
         layers=("کارامل", "یخ", "اسپرسو", "شیر وانیلی"),
         steps=(
@@ -251,6 +280,6 @@ PROFILES = {
             "سس کارامل را به صورت خطوط باریک روی یخ‌ها بریز و سرو کن.",
         ),
         tip="برای کم کردن شیرینی و حفظ عطر کارامل، ابتدا مقدار سیروپ وانیل را نصف کن.",
-        related=("caramel-macchiato", "iced-latte"), milk=True,
+        related=("caramel-macchiato", "iced-latte"),
     ),
 }

@@ -1,8 +1,11 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static guide_numbers %}
 {% block language %}fa{% endblock %}
 {% block direction %}rtl{% endblock %}
-{% block title %}معرفی و طرز تهیه {{ coffee.fa }} | {{ site_name_fa }}{% endblock %}
+{% block title %}معرفی و طرز تهیه {{ coffee.fa }} ({{ coffee.en }}) | {{ site_name_fa }}{% endblock %}
+{% block metadata %}
+  <meta name="description" content="{{ profile.intro }} مواد لازم و طرز تهیه {{ coffee.fa }} در خانه.">
+{% endblock %}
 {% block stylesheets %}
   <link rel="stylesheet" href="{% static 'landing/storefront.css' %}">
   <link rel="stylesheet" href="{% static 'guide/detail.css' %}">
@@ -16,20 +19,37 @@
       <header class="overview">
         <div class="summary">
           <h1>{{ coffee.fa }} <bdi lang="en">{{ coffee.en }}</bdi></h1>
-          <strong>{{ profile.temperature }} · {% if profile.milk %}با شیر{% else %}بدون شیر{% endif %}</strong>
+          <strong>{{ profile.temperature }} · {% if profile.milk %}با شیر{% else %}بدون شیر{% endif %} · {% if profile.chocolate %}با شکلات{% else %}بدون شکلات{% endif %}</strong>
           <p>{{ profile.intro }}</p>
           <dl class="taste">
-            {% for title, label, level in profile.flavors %}
+            {% for title, level in profile.flavors %}
               <div>
                 <dt>{{ title }}</dt>
-                <dd><span aria-hidden="true" class="scale level-{{ level }}"></span>{{ label }}</dd>
+                <dd><span aria-hidden="true" class="scale" style="--score: {{ level|stringformat:'d' }}"></span>{{ level|persian_number }} از ۱۰</dd>
               </div>
             {% endfor %}
           </dl>
-          <small>طعم تقریبی بر اساس دستور این صفحه</small>
+          <small>امتیازهای طعمی تقریبی‌اند و با نوع دانه و روش تهیه تغییر می‌کنند.</small>
         </div>
         <img src="{% static 'guide/details/' %}{{ coffee.slug }}.webp" alt="{{ coffee.fa }}" fetchpriority="high">
       </header>
+      <dl class="serving" aria-label="برآورد برای یک نفر">
+        <div><dt>زمان آماده‌سازی</dt><dd>{{ profile.prep_time }}</dd></div>
+        <div><dt>کافئین تقریبی</dt><dd>{{ profile.caffeine_mg|serving_range }} میلی‌گرم</dd></div>
+        <div><dt>انرژی تقریبی</dt><dd>{{ profile.energy_kcal|serving_range }} کیلوکالری</dd></div>
+      </dl>
+      <details class="estimates">
+        <summary>مبنای تخمین برای یک نفر</summary>
+        <p>اعداد برای یک وعده با مقادیر همین دستورند و ممکن است با نوع دانه، برشته‌کاری و روش عصاره‌گیری تغییر کنند.
+          {% if coffee.slug == "cold-brew" %}زمان شامل ماندن قهوه در یخچال است و کافئین برای کل نوشیدنی صاف‌شده برآورد شده است.
+          {% elif coffee.slug == "turkish" %}مبنای تخمین ۷ گرم قهوه و ۷۰ میلی‌لیتر آب، بدون شکر است.
+          {% else %}برای هر شات تکی حدود ۵۰ تا ۸۰ میلی‌گرم کافئین و برای دبل دو برابر در نظر گرفته‌ایم.
+          {% endif %}
+          {% if profile.milk %}مبنای انرژی شیر کامل با حدود ۶۰ کیلوکالری در هر ۱۰۰ میلی‌لیتر است.{% endif %}
+          {% if profile.chocolate %}کافئین و انرژی ۲۰ گرم شکلات نیمه‌تلخ هم حساب شده است.{% endif %}
+          شکر و تزئینات اضافه در محاسبه نیامده‌اند.
+        </p>
+      </details>
       <section class="story">
         <h2>درباره {{ coffee.fa }}</h2>
         <p>{{ profile.history }}</p>
@@ -45,10 +65,10 @@
           </dl>
         </section>
         <figure>
-          <div class="cup cup-{{ coffee.slug }}">
+          <div class="cup cup-{{ coffee.slug }}{% if profile.temperature == 'سرد' %} glass{% endif %}">
             {% for layer in profile.layers %}<span data-layer="{{ layer }}">{{ layer }}</span>{% endfor %}
           </div>
-          <figcaption>نمای شماتیک نوشیدنی</figcaption>
+          <figcaption>نمای ترکیبات · اندازه‌ها تقریبی‌اند</figcaption>
         </figure>
         <section>
           <h2>طرز تهیه</h2>

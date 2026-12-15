@@ -19,12 +19,29 @@
     </div>
     <div role="search" hidden>
       <input type="search" aria-label="جستجوی نام قهوه" placeholder="جستجوی نام قهوه" autocomplete="off">
+      <div class="guide-filters">
+        <label>دمای نوشیدنی
+          <select name="temperature">
+            <option value="">همه</option>
+            <option>گرم</option>
+            <option>سرد</option>
+          </select>
+        </label>
+        <label>شیر
+          <select name="milk">
+            <option value="">همه</option>
+            <option value="yes">با شیر</option>
+            <option value="no">بدون شیر</option>
+          </select>
+        </label>
+      </div>
       <p role="status"></p>
-      <button type="button" class="storefront-button" hidden>پاک کردن جستجو</button>
+      <button type="button" class="storefront-button" hidden>پاک کردن جستجو و فیلترها</button>
     </div>
     <ul class="catalog-grid">
-      {% for coffee in coffees %}
-        <li class="catalog-card" data-aliases="{{ coffee.aliases }}">
+      {% for coffee, profile in drinks %}
+        <li class="catalog-card" data-aliases="{{ coffee.aliases }}"
+            data-temperature="{{ profile.temperature }}" data-milk="{{ profile.milk|yesno:'yes,no' }}">
           <a href="{% url 'coffee-detail' coffee.slug %}">
             <div class="catalog-photo">
               <img src="{% static 'guide/' %}{{ coffee.slug }}.webp" width="308" height="308" alt="" {% if forloop.counter > 8 %}loading="lazy"{% endif %}>

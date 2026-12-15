@@ -32,14 +32,14 @@
 .drink .summary { padding: clamp(1.25rem, 3vw, 3rem); align-self: center; }
 .drink strong { color: var(--storefront-accent); }
 .drink .overview img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
-.drink dl > div { display: flex; justify-content: space-between; gap: .75rem; }
+.drink .taste > div, .drink .recipe dl > div { display: flex; justify-content: space-between; gap: .75rem; }
 .drink dd { margin: 0; }
 .drink .taste { margin: 1rem 0 .4rem; }
-.drink .taste dt { width: 4rem; }
+.drink .taste dt { width: 5.5rem; }
 .drink .taste dd {
   flex: 1;
   display: grid;
-  grid-template-columns: 1fr 3rem;
+  grid-template-columns: 1fr 4rem;
   align-items: center;
   font-size: .9rem;
   gap: .9rem;
@@ -51,10 +51,8 @@
   background: var(--storefront-accent);
   height: 100%;
   border-radius: inherit;
-  width: 25%;
+  width: calc(var(--score) * 10%);
 }
-.drink .level-1::before { width: 55%; }
-.drink .level-2::before { width: 85%; }
 .drink .story { margin: 2rem 0; }
 .drink .story p { margin: .4rem 0; }
 .drink .recipe {
@@ -129,3 +127,60 @@
 .drink .cup-double-espresso span:last-child,
 .drink .cup-cold-brew span:last-child { padding-block: 2rem; }
 .drink .overview img[src$="/iced-caramel.webp"] { aspect-ratio: 1.15; }
+
+.drink .serving {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 1.5rem 0 0;
+  padding-block: .8rem;
+  border-block: var(--line);
+  text-align: center;
+}
+.drink .serving div + div { border-inline-start: var(--line); }
+.drink .serving dt { color: #76503a; font-size: .9rem; }
+.drink .serving dd { font-weight: 800; }
+.drink .estimates summary {
+  cursor: pointer;
+  padding-block: .6rem;
+  color: var(--storefront-accent);
+  font-weight: 650;
+}
+.drink .estimates summary:focus-visible { outline: 2px solid currentColor; }
+.drink .estimates p { margin: 0; max-width: 75ch; }
+.drink .cup span {
+  position: relative;
+  box-shadow: inset 6px 0 8px #40150012, inset -5px 0 6px #ffffff25;
+  border-block-end: 1px solid #6b3b221a;
+}
+.drink .cup [data-layer="شکلات"] { background: #35180e; }
+.drink .cup [data-layer="اسپرسو"] { background: #743b20; }
+.drink .cup [data-layer*="فوم"] {
+  background: radial-gradient(circle, #dfc7a6 1px, transparent 1.5px) 0 0 / 9px 7px repeat-x, #fffdf6;
+}
+.drink .cup.glass {
+  width: 8rem;
+  border: 2px solid #88928f;
+  border-bottom-width: 6px;
+  border-radius: .25rem .25rem 1rem 1rem;
+}
+.drink .glass::after { display: none; }
+.drink .glass span:last-child { padding-block: 1.6rem; border-radius: 0 0 .65rem .65rem; }
+.drink .glass [data-layer="یخ"]::before,
+.drink .glass [data-layer="یخ"]::after {
+  content: "";
+  position: absolute;
+  top: .4rem;
+  left: .6rem;
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 1px solid white;
+  border-radius: .3rem;
+  background: #ffffff70;
+  transform: rotate(15deg);
+}
+.drink .glass [data-layer="یخ"]::after { left: auto; right: .6rem; transform: rotate(-20deg); }
+@media (max-width: 700px) {
+  .drink .serving { grid-template-columns: 1fr; gap: .45rem; }
+  .drink .serving div { display: flex; justify-content: space-between; flex-wrap: wrap; }
+  .drink .serving div + div { border: 0; }
+}
