@@ -68,6 +68,7 @@ class CategoryTests(TestCase):
             catalog_models.CategoryModel.objects.filter(pk=category.pk).update(parent_id=category.pk)
 
     def test_visibility_preserves_child_state_and_orders_visible_siblings(self) -> None:
+        catalog_models.CategoryModel.objects.update(is_active=False)
         root = create_category("Coffee", sort_order=10)
         other = create_category("Tea", sort_order=-1)
         later = create_category("Beans", root, sort_order=5)
@@ -106,6 +107,7 @@ class CategoryTests(TestCase):
 
 class CategoryAdminTests(TestCase):
     def setUp(self) -> None:
+        self.initial_count = catalog_models.CategoryModel.objects.count()
         self.admin = accounts_models.UserModel.objects.create_superuser("09123456789", "Sample-pass-24!")
         self.add_url = reverse("admin:catalog_categorymodel_add")
 
@@ -135,14 +137,14 @@ class CategoryAdminTests(TestCase):
             "name": "Third level", "parent": child.pk, "sort_order": 0, "is_active": "on",
         })
         self.assertContains(response, "Choose a root category as the parent.")
-        self.assertEqual(catalog_models.CategoryModel.objects.count(), 2)
+        self.assertEqual(catalog_models.CategoryModel.objects.count(), self.initial_count + 2)
 
     def test_customer_cannot_create_categories(self) -> None:
         customer = accounts_models.UserModel.objects.create_user("09351234567", "Sample-pass-24!")
         self.client.force_login(customer)
         response = self.client.post(self.add_url, {"name": "Coffee", "sort_order": 0})
         self.assertRedirects(response, f"{reverse('admin:login')}?next={self.add_url}")
-        self.assertFalse(catalog_models.CategoryModel.objects.exists())
+        self.assertEqual(catalog_models.CategoryModel.objects.count(), self.initial_count)
 
 
 class ConcurrentCategoryTests(TransactionTestCase):

@@ -8,6 +8,7 @@
   <link rel="preload" href="{% static 'landing/estedad-extrabold.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'landing/storefront.css' %}">
   <link rel="stylesheet" href="{% static 'landing/catalog.css' %}">
+  <link rel="stylesheet" href="{% static 'landing/categories.css' %}">
 {% endblock %}
 {% block body_class %}storefront{% endblock %}
 
@@ -25,19 +26,19 @@
       <img class="storefront-hero-image" src="{% static 'landing/storefront-hero.webp' %}" alt="دستگاه اسپرسو، آسیاب و دانهٔ قهوه روی پیشخوان کافه" width="1280" height="896" fetchpriority="high">
     </section>
 
-    <section class="storefront-categories" aria-label="دسته‌بندی محصولات">
-      <a href="{{ product_list_url }}?category={{ 'قهوه'|urlencode }}" class="storefront-category">
-        <img src="{% static 'landing/storefront-beans.webp' %}" alt="" width="768" height="470" loading="lazy">
-        <span>دانه قهوه</span>
-      </a>
-      <a href="{{ product_list_url }}?category={{ 'مواد اولیه'|urlencode }}" class="storefront-category">
-        <img src="{% static 'landing/storefront-ingredients.webp' %}" alt="" width="768" height="470" loading="lazy">
-        <span>مواد اولیه</span>
-      </a>
-      <a href="{{ product_list_url }}?category={{ 'اقلام مصرفی'|urlencode }}" class="storefront-category">
-        <img src="{% static 'landing/storefront-supplies.webp' %}" alt="" width="768" height="470" loading="lazy">
-        <span>ملزومات کافه</span>
-      </a>
+    <section class="shortcut-block">
+      <div class="dirhead">
+        <h2>دسته‌بندی محصولات</h2>
+        <a href="{% url 'catalog:categories' %}">مشاهدهٔ همه ←</a>
+      </div>
+      <div class="shortcuts">
+        {% for root in roots %}
+          <a class="shortcut" href="{{ product_list_url }}?category_id={{ root.pk }}">
+            <img src="{% static 'landing/categories/' %}{{ root.icon }}.svg" alt="" width="38" height="38">
+            {{ root.name }}
+          </a>
+        {% endfor %}
+      </div>
     </section>
     {% if products %}
       <section class="storefront-products" aria-labelledby="homepage-products">

@@ -20,9 +20,18 @@ def ClearOtherPrimaryImagesRepository(product_id: UUID, primary_id: UUID) -> Non
     ).update(is_primary=False)
 
 
-def ListPublicProductsRepository(category_name: str = "") -> list[catalog_models.ProductModel]:
+def ListPublicProductsRepository(
+    category_name: str = "", *, category_id: UUID | None = None, query: str = "",
+) -> list[catalog_models.ProductModel]:
     products = _public_products_with_images()
-    if category_name:
+    if query:
+        products = products.filter(
+            Q(name__icontains=query) | Q(category__name__icontains=query)
+            | Q(category__parent__name__icontains=query)
+        )
+    if category_id:
+        products = products.filter(Q(category_id=category_id) | Q(category__parent_id=category_id))
+    elif category_name:
         products = products.filter(
             Q(category__name__iexact=category_name) | Q(category__parent__name__iexact=category_name)
         )

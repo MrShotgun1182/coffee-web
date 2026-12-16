@@ -13,6 +13,9 @@ from catalog import models as catalog_models
 
 
 class SeedDemoTests(TestCase):
+    def setUp(self):
+        self.initial_count = catalog_models.CategoryModel.objects.count()
+
     def test_seed_creates_useful_carts_and_preserves_existing_changes(self) -> None:
         with TemporaryDirectory() as media, self.settings(DEBUG=True, MEDIA_ROOT=media):
             first_output = StringIO()
@@ -42,7 +45,7 @@ class SeedDemoTests(TestCase):
             self.assertEqual(product.sale_price_toman, 1)
             self.assertFalse(cart_models.CartLineModel.objects.filter(cart__customer=customer).exists())
             self.assertEqual(cart_models.CartSettingsModel.objects.get().minimum_order_amount, 0)
-            self.assertEqual(catalog_models.CategoryModel.objects.count(), 7)
+            self.assertEqual(catalog_models.CategoryModel.objects.count(), self.initial_count + 1)
             self.assertEqual(catalog_models.ProductModel.objects.count(), 5)
             self.assertEqual(catalog_models.ProductImageModel.objects.count(), 3)
             self.assertEqual(accounts_models.UserModel.objects.count(), 2)
@@ -62,4 +65,4 @@ class SeedDemoTests(TestCase):
         MigrationRecorder(connection).record_unapplied("cart", "0002_cartsettingsmodel")
         with self.settings(DEBUG=True), self.assertRaisesMessage(CommandError, "Apply pending migrations"):
             call_command("seed_demo", stdout=StringIO())
-        self.assertFalse(catalog_models.CategoryModel.objects.exists())
+        self.assertEqual(catalog_models.CategoryModel.objects.count(), self.initial_count)

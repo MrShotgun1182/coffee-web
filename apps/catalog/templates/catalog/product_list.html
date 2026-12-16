@@ -7,36 +7,33 @@
 {% block stylesheets %}
   <link rel="stylesheet" href="{% static 'landing/storefront.css' %}">
   <link rel="stylesheet" href="{% static 'landing/catalog.css' %}">
+  <link rel="stylesheet" href="{% static 'landing/categories.css' %}">
 {% endblock %}
 {% block body_class %}storefront{% endblock %}
 
 {% block content %}
   {% url 'catalog:product-list' as product_list_url %}
   {% include "storefront/header.html" with catalog_current=True %}
-  <main id="storefront-content" tabindex="-1" class="catalog-layout">
-    <nav class="catalog-categories" aria-label="دسته‌بندی محصولات">
-      <a class="catalog-category" href="{{ product_list_url }}"{% if not category_name %} aria-current="page"{% endif %}>
-        <img src="{% static 'landing/storefront-beans.webp' %}" alt="" width="90" height="66">
-        <span>همهٔ محصولات</span>
-      </a>
-      {% for category in categories %}
-        <a class="catalog-category" href="{{ product_list_url }}?category={{ category.name|urlencode }}"{% if category.selected %} aria-current="page"{% endif %}>
-          {% if category.image %}
-            <img src="{% static category.image %}" alt="" width="90" height="66">
-          {% endif %}
-          <span>{{ category.label }}</span>
-        </a>
-      {% endfor %}
+  <main id="storefront-content" tabindex="-1" class="storefront-main browse">
+    <nav aria-label="مسیر صفحه">
+      <a href="{% url 'home' %}">خانه</a> ‹
+      <a href="{% url 'catalog:categories' %}">همهٔ دسته‌ها</a>
     </nav>
-
     <section class="catalog-content" aria-labelledby="catalog-title">
-      <h1 id="catalog-title">محصولات{% if category_label %}<span> / <bdi>{{ category_label }}</bdi></span>{% endif %}</h1>
+      <h1 id="catalog-title">{{ parent.name|default:category_name|default:"همهٔ محصولات" }}</h1>
+      {% include "catalog/search.html" %}
+      <div class="filters" role="group" aria-label="فیلتر دسته‌بندی">
+        <a href="{{ product_list_url }}{% if parent %}?category_id={{ parent.pk }}{% endif %}"{% if selected == parent and not query %} aria-current="page"{% endif %}>همه</a>
+        {% for node in filters %}
+          <a href="{{ product_list_url }}?category_id={{ node.pk }}"{% if selected == node %} aria-current="page"{% endif %}>{{ node.name }}</a>
+        {% endfor %}
+      </div>
       {% if products %}
         {% include "catalog/product_grid.html" %}
       {% else %}
         <div class="catalog-empty">
           <p>محصولی برای نمایش وجود ندارد.</p>
-          {% if category_name %}
+          {% if category_name or query %}
             <a href="{{ product_list_url }}" class="storefront-button">مشاهدهٔ همهٔ محصولات</a>
           {% endif %}
         </div>

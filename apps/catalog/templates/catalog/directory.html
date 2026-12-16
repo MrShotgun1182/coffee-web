@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block language %}fa{% endblock %}
+{% block direction %}rtl{% endblock %}
+{% block title %}همهٔ دسته‌بندی‌ها | {{ site_name_fa }}{% endblock %}
+{% block stylesheets %}
+  <link rel="stylesheet" href="{% static 'landing/storefront.css' %}">
+  <link rel="stylesheet" href="{% static 'landing/catalog.css' %}">
+  <link rel="stylesheet" href="{% static 'landing/categories.css' %}">
+{% endblock %}
+{% block body_class %}storefront{% endblock %}
+
+{% block content %}
+  {% url 'catalog:product-list' as product_list_url %}
+  {% include "storefront/header.html" with directory_current=True %}
+  <main id="storefront-content" tabindex="-1" class="storefront-main browse">
+    <nav aria-label="مسیر صفحه">
+      <a href="{% url 'home' %}">خانه</a> ‹
+      دسته‌بندی‌ها
+    </nav>
+    <div class="dirhead">
+      <h1>همهٔ دسته‌بندی‌ها</h1>
+      <a href="{{ product_list_url }}">همهٔ محصولات ←</a>
+    </div>
+    {% include "catalog/search.html" %}
+    <div class="directory">
+      {% for root in roots %}
+        <section class="collection">
+          <a class="cover" href="{{ product_list_url }}?category_id={{ root.pk }}">
+            <img class="photo" src="{% static root.cover %}" alt="" loading="lazy">
+            <h2>{{ root.name }}</h2>
+            <img class="arrow" src="{% static 'landing/categories/arrow-left.svg' %}" alt="">
+          </a>
+          {% if root.visible_children %}
+            <div class="subs">
+              {% for child in root.visible_children %}
+                <a href="{{ product_list_url }}?category_id={{ child.pk }}">{{ child.name }}</a>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </section>
+      {% empty %}
+        <p>هنوز دسته‌بندی فعالی وجود ندارد.</p>
+      {% endfor %}
+    </div>
+  </main>
+{% endblock %}

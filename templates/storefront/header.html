@@ -1,5 +1,5 @@
 {% load static %}
-{% if request.resolver_match.url_name == "home" or catalog_current or request.resolver_match.url_name == "coffee-guide" or request.resolver_match.url_name == "coffee-detail" or request.resolver_match.url_name == "coffee-quiz" %}
+{% if request.resolver_match.url_name == "home" or catalog_current or directory_current or request.resolver_match.url_name == "coffee-guide" or request.resolver_match.url_name == "coffee-detail" or request.resolver_match.url_name == "coffee-quiz" %}
   <a class="storefront-skip-link" href="#storefront-content">رفتن به محتوای اصلی</a>
 {% endif %}
 <header class="storefront-header">
@@ -9,6 +9,7 @@
       <span>{{ site_name_fa }}</span>
     </a>
     <div class="storefront-nav-links">
+      <a href="{% url 'catalog:categories' %}"{% if directory_current %} aria-current="page"{% endif %}>دسته‌بندی‌ها</a>
       <a href="{% url 'catalog:product-list' %}"{% if catalog_current %} aria-current="page"{% endif %}>محصولات</a>
       {% if user.is_authenticated %}
         <a href="{% url 'accounts:profile' %}">حساب کاربری</a>

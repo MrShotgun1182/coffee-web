@@ -9,43 +9,76 @@ from cart.services.cart_amount_service import CalculateLineAmountService
 
 
 CATEGORY_PRESENTATION = {
-    "قهوه": ("دانه قهوه", "landing/storefront-beans.webp"),
-    "دانه قهوه": ("دانه قهوه", "landing/storefront-beans.webp"),
-    "مواد اولیه": ("مواد اولیه", "landing/storefront-ingredients.webp"),
-    "اقلام مصرفی": ("ملزومات کافه", "landing/storefront-supplies.webp"),
-    "ملزومات کافه": ("ملزومات کافه", "landing/storefront-supplies.webp"),
+    "قهوه": ("coffee", "landing/storefront-beans.webp"),
+    "لبنیات": ("milk", "landing/categories/dairy.jpg"),
+    "نوشیدنی و بار": ("martini", "landing/demo-catalog-syrup.webp"),
+    "شیرینی و بیکری": ("croissant", "landing/categories/bakery.jpg"),
+    "تازه‌بار": ("cherry", "landing/categories/fresh.jpg"),
+    "مواد پروتئینی": ("beef", "landing/categories/protein.jpg"),
+    "خشکبار و عطاری": ("nut", "landing/categories/nuts.jpg"),
+    "مواد غذایی": ("cooking-pot", "landing/categories/food.jpg"),
+    "ظروف و ملزومات": ("cup-soda", "landing/demo-catalog-cups.webp"),
+    "نظافت و بهداشت": ("spray-can", "landing/categories/cleaning.jpg"),
 }
+
+
+def _roots():
+    roots = catalog_repositories.ListCategoryTreeRepository()
+    for root in roots:
+        root.icon, root.cover = CATEGORY_PRESENTATION.get(
+            root.name, ("layout-grid", "landing/storefront-hero.webp"),
+        )
+    return roots
+
+
+@require_safe
+def CategoryDirectoryView(request: HttpRequest) -> HttpResponse:
+    return render(request, "catalog/directory.html", {"roots": _roots()})
 
 
 @require_safe
 def StorefrontHomeView(request: HttpRequest) -> HttpResponse:
     return render(request, "home.html", {
+        "roots": _roots(),
         "products": catalog_repositories.ListHomepageProductsRepository(),
     })
 
 
 @require_safe
 def ProductListView(request: HttpRequest) -> HttpResponse:
-    category_name = request.GET.get("category", "").strip()[:150]
-    categories = []
-    for category in catalog_repositories.ListVisibleCategoriesRepository():
-        label, image = CATEGORY_PRESENTATION.get(category.name, (category.name, ""))
-        categories.append({
-            "name": category.name,
-            "label": label,
-            "image": image,
-            "selected": category.name.casefold() == category_name.casefold(),
-        })
-    selected_label = next(
-        (category["label"] for category in categories if category["selected"]), category_name,
+    roots = _roots()
+    key = request.GET.get("category_id", "")
+    legacy = request.GET.get("category", "").strip()[:150]
+    query = request.GET.get("q", "").strip()[:150]
+    selected = None
+    parent = None
+    if legacy and not key:
+        aliases = {"مواد اولیه": "نوشیدنی و بار", "اقلام مصرفی": "ظروف و ملزومات"}
+        nodes = [node for root in roots for node in [root, *root.visible_children]]
+        matches = [node for node in nodes if node.name.casefold() == legacy.casefold()]
+        if not matches:
+            matches = [root for root in roots if root.name == aliases.get(legacy)]
+        if len(matches) == 1:
+            key = str(matches[0].pk)
+    if key:
+        for root in roots:
+            selected = next((node for node in [root, *root.visible_children] if str(node.pk) == key), None)
+            if selected:
+                parent = root
+                break
+        if not selected:
+            raise Http404
+    products = catalog_repositories.ListPublicProductsRepository(
+        legacy, category_id=selected.pk if selected else None, query=query,
     )
-    products = catalog_repositories.ListPublicProductsRepository(category_name)
     products.sort(key=lambda product: not product.can_order)
     return render(request, "catalog/product_list.html", {
         "products": products,
-        "category_name": category_name,
-        "category_label": selected_label,
-        "categories": categories,
+        "parent": parent,
+        "selected": selected,
+        "query": query,
+        "category_name": selected.name if selected else legacy,
+        "filters": parent.visible_children if parent else roots,
     })
 
 

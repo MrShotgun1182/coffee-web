@@ -28,6 +28,30 @@ def image_upload(name: str) -> SimpleUploadedFile:
 
 
 class ProductTests(TestCase):
+    def test_directory_defaults_and_hidden_branches(self):
+        directory = reverse("catalog:categories")
+        response = self.client.get(directory)
+        self.assertContains(response, 'class="collection"', count=11)
+        self.assertContains(response, "سیروپ")
+        self.assertContains(response, f"category_id={self.category.pk}")
+        self.assertContains(self.client.get(reverse("home")), f"category_id={self.root.pk}")
+        self.root.is_active = False
+        catalog_actions.SaveCategoryAction(self.root)
+        self.assertNotContains(self.client.get(directory), str(self.category.pk))
+        url = reverse("catalog:product-list")
+        self.assertEqual(self.client.get(url, {"category_id": self.category.pk}).status_code, 404)
+
+    def test_category_uuid_and_search_isolate_duplicate_labels(self):
+        self.product(name="First roast")
+        other = create_category("Beans", create_category("Other"))
+        self.product(category=other, name="Second roast")
+        url = reverse("catalog:product-list")
+        for node in (self.root, self.category):
+            response = self.client.get(url, {"category_id": node.pk, "q": "roast"})
+            self.assertContains(response, "First roast")
+            self.assertNotContains(response, "Second roast")
+        self.assertContains(self.client.get(url, {"q": "Other"}), "Second roast")
+
     def setUp(self) -> None:
         self.root = create_category("Coffee")
         self.category = create_category("Beans", self.root)
@@ -101,7 +125,7 @@ class ProductTests(TestCase):
         self.assertContains(response, "بستهٔ ۵۰ عددی")
         self.assertContains(response, reverse("catalog:product-detail", args=[unavailable.pk]))
         self.assertEqual(response.context["products"], [available, unavailable])
-        self.assertTrue(response.context["categories"][0]["selected"])
+        self.assertEqual(response.context["selected"], self.root)
 
     def test_product_detail_gallery_starts_with_primary_and_handles_missing_photos(self) -> None:
         product = self.product()

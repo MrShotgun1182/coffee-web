@@ -80,13 +80,13 @@ class Command(BaseCommand):
     def seed_catalog(self) -> dict[str, catalog_models.ProductModel]:
         roots = {
             "coffee": self.get_category("coffee", "قهوه", 10),
-            "ingredients": self.get_category("ingredients", "مواد اولیه", 20),
-            "supplies": self.get_category("supplies", "اقلام مصرفی", 30),
+            "ingredients": self.get_category("ingredients", "نوشیدنی و بار", 30),
+            "supplies": self.get_category("supplies", "ظروف و ملزومات", 90),
         }
         categories = {
             "beans": self.get_category("beans", "دانه قهوه", 10, roots["coffee"]),
             "syrups": self.get_category("syrups", "سیروپ", 10, roots["ingredients"]),
-            "cups": self.get_category("cups", "لیوان و درپوش", 10, roots["supplies"]),
+            "cups": self.get_category("cups", "ظروف یک‌بارمصرف", 10, roots["supplies"]),
             "archived": self.get_category("archived", "بایگانی نمونه", 40, is_active=False),
         }
         products = {}

@@ -1,0 +1,9 @@
+Icons from lucide@0.468.0 (see LICENSE.txt).
+Photography from Unsplash (https://unsplash.com/license), downloaded at 700px:
+bakery https://images.unsplash.com/photo-1555507036-ab1f4038808a
+dairy https://images.unsplash.com/photo-1550583724-b2692b85b150
+fresh https://images.unsplash.com/photo-1619566636858-adf3ef46400b
+protein https://images.unsplash.com/photo-1607623814075-e51df1bdc82f
+nuts https://images.unsplash.com/photo-1596040033229-a9821ebd058d
+food https://images.unsplash.com/photo-1551462147-ff29053bfc14
+cleaning https://images.unsplash.com/photo-1583947215259-38e31be8751f

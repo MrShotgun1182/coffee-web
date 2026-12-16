@@ -1,7 +1,7 @@
 from uuid import UUID
 
 from django.db import connection
-from django.db.models import Exists, OuterRef, Q
+from django.db.models import Exists, OuterRef, Prefetch, Q
 
 from catalog import models as catalog_models
 
@@ -41,3 +41,10 @@ def CategoryIsLeafRepository(category_id: UUID) -> bool:
     """Return False for missing categories and categories with any children."""
     children = catalog_models.CategoryModel.objects.filter(parent_id=OuterRef("pk"))
     return catalog_models.CategoryModel.objects.filter(pk=category_id).filter(~Exists(children)).exists()
+
+
+def ListCategoryTreeRepository() -> list[catalog_models.CategoryModel]:
+    visible = catalog_models.CategoryModel.objects.filter(is_active=True)
+    return list(visible.filter(parent=None).prefetch_related(
+        Prefetch("children", queryset=visible, to_attr="visible_children")
+    ))
