@@ -44,7 +44,13 @@ def CategoryIsLeafRepository(category_id: UUID) -> bool:
 
 
 def ListCategoryTreeRepository() -> list[catalog_models.CategoryModel]:
-    visible = catalog_models.CategoryModel.objects.filter(is_active=True)
+    products = catalog_models.ProductModel.objects.filter(category_id=OuterRef("pk"))
+    descendants = catalog_models.ProductModel.objects.filter(
+        category__parent_id=OuterRef("pk"), category__is_active=True,
+    )
+    visible = catalog_models.CategoryModel.objects.filter(is_active=True).filter(
+        Exists(products) | Exists(descendants)
+    )
     return list(visible.filter(parent=None).prefetch_related(
         Prefetch("children", queryset=visible, to_attr="visible_children")
     ))

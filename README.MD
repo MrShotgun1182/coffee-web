@@ -114,7 +114,7 @@ With the development stack running, load the optional catalog and cart examples:
 docker compose exec web python manage.py seed_demo
 ```
 
-This creates sample root and child categories, products with and without
+This seeds 15 sample products across ten storefront groups and a hidden test category, with and without
 images, two customer accounts, and example carts. The available cart
 belongs to `09000000001`. Use `09000000002` to see price confirmation,
 unavailable products, an invalid quantity, a hidden category, and a minimum-order shortfall.

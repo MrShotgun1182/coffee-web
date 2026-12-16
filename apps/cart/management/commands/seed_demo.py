@@ -33,6 +33,16 @@ PRODUCTS = (
     DemoProduct("CUPS", "بسته لیوان کاغذی", "cups", 210_000, "pack", "demo-catalog-cups.webp"),
     DemoProduct("LIDS", "بسته درپوش لیوان", "cups", 95_000, "pack", is_orderable=False),
     DemoProduct("ARCHIVED", "نمونه قهوه بایگانی‌شده", "archived", 270_000, "pack"),
+    DemoProduct("MILK", "شیر پرچرب باریستا", "dairy/1", 68_000, "liter", "categories/dairy.jpg"),
+    DemoProduct("CROISSANT", "کروسان کره‌ای کلاسیک", "bakery/1", 79_000, "piece", "categories/bakery.jpg"),
+    DemoProduct("FRUIT", "سبد میوه فصل", "fresh/1", 195_000, "kg", "categories/fresh.jpg"),
+    DemoProduct("MEAT", "فیله گوساله", "protein/2", 870_000, "kg", "categories/protein.jpg"),
+    DemoProduct("SPICE", "ادویه ترکیبی مخصوص پاستا", "nuts/3", 340_000, "kg", "categories/nuts.jpg"),
+    DemoProduct("PASTA", "پاستا پنه ایتالیایی", "food/3", 145_000, "kg", "categories/food.jpg"),
+    DemoProduct("CLEANER", "مایع ظرفشویی لیمویی", "cleaning/1", 85_000, "liter", "categories/cleaning.jpg"),
+    DemoProduct("ARABICA", "دانه قهوه عربیکا برزیل", "beans", 890_000, "kg", "storefront-beans.webp"),
+    DemoProduct("CARAMEL", "سیروپ کارامل", "syrups", 215_000, "liter", "ingredients.webp"),
+    DemoProduct("GROUND", "قهوه آسیاب‌شده فرانسه", "coffee/2", 620_000, "kg", "coffee.webp"),
 )
 
 
@@ -91,6 +101,12 @@ class Command(BaseCommand):
         }
         products = {}
         for sample in PRODUCTS:
+            if sample.category not in categories:
+                category = catalog_repositories.GetCategoryRepository(demo_id(f"category/{sample.category}"))
+                if category is None:
+                    self.stdout.write(self.style.WARNING(f"Skipping {sample.code}: default category missing."))
+                    continue
+                categories[sample.category] = category
             pk = demo_id(f"product/{sample.code}")
             product = catalog_models.ProductModel.objects.filter(pk=pk).first()
             if product is None:
@@ -115,7 +131,7 @@ class Command(BaseCommand):
     def add_image(self, product: catalog_models.ProductModel, asset: str) -> None:
         image = catalog_models.ProductImageModel(product=product, alt_text=product.name, is_primary=True)
         storage = image.image.storage
-        filename = f"products/demo/{product.pk}.webp"
+        filename = f"products/demo/{product.pk}.{asset.rsplit('.', 1)[-1]}"
         if not storage.exists(filename):
             with (settings.BASE_DIR / "static" / "landing" / asset).open("rb") as source:
                 filename = storage.save(filename, File(source))

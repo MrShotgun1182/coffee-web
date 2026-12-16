@@ -46,8 +46,9 @@ class SeedDemoTests(TestCase):
             self.assertFalse(cart_models.CartLineModel.objects.filter(cart__customer=customer).exists())
             self.assertEqual(cart_models.CartSettingsModel.objects.get().minimum_order_amount, 0)
             self.assertEqual(catalog_models.CategoryModel.objects.count(), self.initial_count + 1)
-            self.assertEqual(catalog_models.ProductModel.objects.count(), 5)
-            self.assertEqual(catalog_models.ProductImageModel.objects.count(), 3)
+            self.assertEqual(catalog_models.ProductModel.objects.count(), 15)
+            self.assertEqual(len(self.client.get("/products/").context["filters"]), 10)
+            self.assertEqual(catalog_models.ProductImageModel.objects.count(), 13)
             self.assertEqual(accounts_models.UserModel.objects.count(), 2)
             self.assertIn("generated password", first_output.getvalue())
             self.assertNotIn("generated password", second_output.getvalue())
@@ -57,7 +58,8 @@ class SeedDemoTests(TestCase):
             call_command("seed_demo", stdout=StringIO())
         with TemporaryDirectory() as media, self.settings(DEBUG=True, MEDIA_ROOT=media):
             call_command("seed_demo", catalog_only=True, stdout=StringIO())
-            self.assertEqual(catalog_models.ProductModel.objects.count(), 5)
+            self.assertEqual(catalog_models.ProductModel.objects.count(), 15)
+            self.assertEqual(len(self.client.get("/products/").context["filters"]), 10)
             self.assertFalse(accounts_models.UserModel.objects.exists())
             self.assertFalse(cart_models.CartSettingsModel.objects.exists())
 

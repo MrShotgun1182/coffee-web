@@ -29,10 +29,14 @@ def image_upload(name: str) -> SimpleUploadedFile:
 
 class ProductTests(TestCase):
     def test_directory_defaults_and_hidden_branches(self):
+        self.product()
+        empty = create_category("Empty", self.root)
         directory = reverse("catalog:categories")
         response = self.client.get(directory)
-        self.assertContains(response, 'class="collection"', count=11)
-        self.assertContains(response, "سیروپ")
+        self.assertContains(response, 'class="collection"', count=1)
+        self.assertNotContains(response, "سیروپ")
+        self.assertNotContains(response, str(empty.pk))
+        self.assertNotContains(self.client.get(reverse("catalog:product-list"), {"category_id": self.root.pk}), str(empty.pk))
         self.assertContains(response, f"category_id={self.category.pk}")
         self.assertContains(self.client.get(reverse("home")), f"category_id={self.root.pk}")
         self.root.is_active = False

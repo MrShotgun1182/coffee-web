@@ -21,3 +21,14 @@ The public RTL directory SHALL show a photo and direct child links per visible r
 #### Scenario: Search
 - **WHEN** a customer searches by product or category name
 - **THEN** matching public results are available without exposing hidden branches
+
+### Requirement: Populated storefront navigation
+Storefront shortcuts, the directory and product filters SHALL omit branches without a public product. The listing SHALL combine a photographic search banner, illustrated navigation and a result count.
+
+#### Scenario: Last product leaves a branch
+- **WHEN** no product remains directly or under an active child
+- **THEN** the branch disappears from public navigation and remains editable by staff
+
+#### Scenario: Development catalog
+- **WHEN** seed_demo --catalog-only runs twice after migration
+- **THEN** representative products span all ten default roots without duplicate products, images or customer creation

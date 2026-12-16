@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static catalog_display %}
 
 {% block language %}fa{% endblock %}
 {% block direction %}rtl{% endblock %}
@@ -20,13 +20,27 @@
       <a href="{% url 'catalog:categories' %}">همهٔ دسته‌ها</a>
     </nav>
     <section class="catalog-content" aria-labelledby="catalog-title">
-      <h1 id="catalog-title">{{ parent.name|default:category_name|default:"همهٔ محصولات" }}</h1>
-      {% include "catalog/search.html" %}
-      <div class="filters" role="group" aria-label="فیلتر دسته‌بندی">
-        <a href="{{ product_list_url }}{% if parent %}?category_id={{ parent.pk }}{% endif %}"{% if selected == parent and not query %} aria-current="page"{% endif %}>همه</a>
+      <div class="catalog-banner">
+        {% if parent %}<img src="{% static parent.cover %}" alt="">{% endif %}
+        <h1 id="catalog-title">{{ parent.name|default:category_name|default:"همهٔ محصولات" }}</h1>
+        {% include "catalog/search.html" %}
+      </div>
+      <div class="filters visual-filters{% if parent %} children{% endif %}" role="group" aria-label="فیلتر دسته‌بندی">
+        <a href="{{ product_list_url }}{% if parent %}?category_id={{ parent.pk }}{% endif %}"{% if selected == parent %} aria-current="page"{% endif %}>
+          {% if not parent %}<img src="{% static 'landing/categories/layout-grid.svg' %}" alt="">{% endif %}
+          همه
+        </a>
         {% for node in filters %}
-          <a href="{{ product_list_url }}?category_id={{ node.pk }}"{% if selected == node %} aria-current="page"{% endif %}>{{ node.name }}</a>
+          <a href="{{ product_list_url }}?category_id={{ node.pk }}"{% if selected == node %} aria-current="page"{% endif %}>
+            {% if not parent %}<img src="{% static node.cover %}" alt="">{% endif %}
+            {{ node.name }}
+          </a>
         {% endfor %}
+      </div>
+      <div class="result-summary">
+        <strong>{% if query %}نتایج جستجوی «{{ query }}»{% elif selected %}{{ selected.name }}{% else %}فهرست محصولات{% endif %}</strong>
+        <span>{{ products|length|toman_price }} محصول</span>
+        {% if query %}<a href="{{ product_list_url }}{% if selected %}?category_id={{ selected.pk }}{% endif %}">پاک کردن جستجو ×</a>{% endif %}
       </div>
       {% if products %}
         {% include "catalog/product_grid.html" %}
