@@ -13,7 +13,8 @@
   <main class="storefront-main quiz" id="storefront-content" tabindex="-1">
     <a href="{% url 'coffee-guide' %}">→ بازگشت به راهنمای قهوه‌ها</a>
     <h1>قهوه محبوبت رو پیدا کن</h1>
-    <noscript>تست به جاوااسکریپت نیاز دارد. می‌توانی همه نوشیدنی‌ها را در راهنمای قهوه‌ها ببینی.</noscript>
+    <noscript><style>#quiz-loading { display: none; }</style>تست به جاوااسکریپت نیاز دارد. می‌توانی همه نوشیدنی‌ها را در راهنمای قهوه‌ها ببینی.</noscript>
+    <p id="quiz-loading" role="status">در حال بارگذاری سؤال‌ها… اگر تست باز نشد، <a href="{% url 'coffee-quiz' %}">دوباره تلاش کن</a> یا <a href="{% url 'coffee-guide' %}">راهنمای قهوه‌ها</a> رو ببین.</p>
     <form hidden autocomplete="off">
       <div class="quiz-row">
         <span id="counter"></span>

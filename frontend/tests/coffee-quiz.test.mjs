@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {rank} from '../../static/guide/match.mjs';
+import {rank} from '../../static/guide/match.js';
 
 const black = {milk: false, flavor: 'plain', ratings: [1, 5, 2, 6], caffeine: [100, 160]};
 const mocha = {milk: true, flavor: 'chocolate', ratings: [8, 3, 6, 4], caffeine: [60, 100]};

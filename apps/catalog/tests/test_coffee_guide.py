@@ -98,6 +98,10 @@ class TasteQuizTests(SimpleTestCase):
     def test_quiz_is_public_and_shares_profiles_with_results(self):
         quiz = self.client.get(reverse("coffee-quiz"))
         self.assertContains(quiz, 'id="quiz-drinks"')
+        self.assertContains(quiz, "guide/coffee-quiz.js")
+        self.assertContains(quiz, "id=\"quiz-loading\"")
+        self.assertTrue(finders.find("guide/coffee-quiz.js"))
+        self.assertTrue(finders.find("guide/match.js"))
         drinks = quiz.context["quiz_drinks"]
         self.assertEqual(len(drinks), 16)
         self.assertEqual(len({d["caption"] for d in drinks}), 16)

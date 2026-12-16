@@ -1,4 +1,4 @@
-import {questions, rank} from './match.mjs';
+import {questions, rank} from './match.js';
 
 const drinks = JSON.parse(document.getElementById('quiz-drinks').textContent);
 const number = n => n.toLocaleString('fa-IR');
@@ -64,8 +64,9 @@ function questionnaire(form) {
       location.assign(winner.drink.url + '#taste=' + answers.join(''));
     }
   };
-  form.hidden = false;
   show(false);
+  form.hidden = false;
+  document.getElementById("quiz-loading").hidden = true;
 }
 
 function comparison(drink, next) {
