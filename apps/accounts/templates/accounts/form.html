@@ -8,7 +8,7 @@
 {% block stylesheets %}
   <link rel="stylesheet" href="{% static 'landing/storefront.css' %}">
   <link rel="stylesheet" href="{% static 'landing/customer-auth.css' %}">
-  <script src="{% static 'landing/customer-auth.js' %}" defer></script>
+  {% if not continue_url %}<script src="{% static 'landing/customer-auth.js' %}" defer></script>{% endif %}
 {% endblock %}
 
 {% block content %}
@@ -27,6 +27,13 @@
   </header>
   <main class="account-auth-main" id="account-content">
     <h1>{{ title }}</h1>
+    {% if continue_url %}
+      <p role="status">قبلاً وارد حساب شده‌اید. با همین حساب ادامه دهید.</p>
+      <a class="storefront-button account-auth-submit" href="{{ continue_url }}">ادامه</a>
+    {% else %}
+    {% if stale_login %}
+      <p role="alert">فرم ورود تازه شد. لطفاً شماره موبایل و رمز عبور را دوباره وارد کنید.</p>
+    {% endif %}
     <form method="post">
       {% csrf_token %}
       {% if return_to %}<input type="hidden" name="next" value="{{ return_to }}">{% endif %}
@@ -55,5 +62,6 @@
         حساب ندارید؟ <a href="{% url 'accounts:register' %}">ساخت حساب</a>
       {% endif %}
     </p>
+    {% endif %}
   </main>
 {% endblock %}

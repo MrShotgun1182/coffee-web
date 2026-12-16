@@ -132,6 +132,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 AUTH_USER_MODEL = "accounts.UserModel"
 LOGIN_URL = "accounts:login"
+CSRF_FAILURE_VIEW = "accounts.views.account_view.LoginCsrfFailure"
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"

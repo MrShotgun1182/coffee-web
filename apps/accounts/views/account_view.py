@@ -9,6 +9,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import override
+from django.views.csrf import csrf_failure
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 from django.views.decorators.http import require_http_methods
@@ -37,13 +38,39 @@ def RegisterView(request: HttpRequest) -> HttpResponse:
         })
 
 
+def _login_destination(request: HttpRequest, target: str) -> str:
+    if target.startswith("/") and url_has_allowed_host_and_scheme(
+        target, allowed_hosts=set(), require_https=request.is_secure(),
+    ):
+        return target
+    return ""
+
+
+@never_cache
+def LoginCsrfFailure(request: HttpRequest, reason: str = "") -> HttpResponse:
+    if (
+        request.method != "POST"
+        or not request.resolver_match
+        or request.resolver_match.view_name != "accounts:login"
+        or reason != "CSRF token from POST incorrect."
+    ):
+        return csrf_failure(request, reason=reason)
+
+    # Discard the rejected POST entirely. Only trust a validated local GET destination.
+    target = _login_destination(request, request.GET.get("next", ""))
+    with override("fa"):
+        return render(request, "accounts/form.html", {
+            "title": "ورود به حساب", "submit": "ورود", "return_to": target,
+            "stale_login": True,
+            "continue_url": (target or reverse("accounts:profile")) if request.user.is_authenticated else "",
+            "form": LoginForm(request, label_suffix=""),
+        }, status=403)
+
+
+@never_cache
 @require_http_methods(["GET", "HEAD", "POST"])
 def LoginView(request: HttpRequest) -> HttpResponse:
-    return_to = request.POST.get("next", request.GET.get("next", ""))
-    if not return_to.startswith("/") or not url_has_allowed_host_and_scheme(
-        return_to, allowed_hosts=set(), require_https=request.is_secure(),
-    ):
-        return_to = ""
+    return_to = _login_destination(request, request.POST.get("next", request.GET.get("next", "")))
     if request.user.is_authenticated:
         return redirect(return_to or "accounts:profile")
     with override("fa"):

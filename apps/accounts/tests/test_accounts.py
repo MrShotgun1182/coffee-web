@@ -13,6 +13,29 @@ PASSWORD = "Paper-Mill-Teapot-72!"
 
 
 class AccountTests(TestCase):
+    def test_staff_login_with_rotated_csrf(self):
+        staff = accounts_models.UserModel.objects.create_superuser("09123456789", PASSWORD)
+        client = Client(enforce_csrf_checks=True)
+        url = "/accounts/login/?next=/back-office/"
+        old = client.get(url).context["csrf_token"]
+        credentials = {"username": staff.mobile, "password": PASSWORD}
+        client.cookies.clear()
+        client.get(url)
+        rejected = client.post(url, {**credentials, "csrfmiddlewaretoken": str(old)})
+        self.assertContains(rejected, "فرم ورود تازه شد", status_code=403)
+        self.assertNotContains(rejected, PASSWORD, status_code=403)
+        self.assertNotIn("_auth_user_id", client.session)
+        fresh = str(rejected.context["csrf_token"])
+        self.assertRedirects(client.post(url, {**credentials, "csrfmiddlewaretoken": fresh}), "/back-office/")
+        # Another tab still has the form rendered before the successful login.
+        stale = client.post(url, {**credentials, "csrfmiddlewaretoken": fresh})
+        self.assertContains(stale, 'href="/back-office/"', status_code=403)
+        self.assertNotContains(stale, 'name="password"', status_code=403)
+        self.assertEqual(client.get("/back-office/").status_code, 200)
+        unsafe = client.post("/accounts/login/?next=//example.org/", {"csrfmiddlewaretoken": fresh})
+        self.assertNotContains(unsafe, "example.org", status_code=403)
+        self.assertContains(unsafe, reverse("accounts:profile"), status_code=403)
+
     def register(self, mobile: str, **fields: str) -> int:
         response = self.client.post(
             reverse("accounts:register"), {"mobile": mobile, "password": PASSWORD, **fields}
