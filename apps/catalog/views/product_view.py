@@ -69,6 +69,12 @@ def ProductListView(request: HttpRequest) -> HttpResponse:
                 break
         if not selected:
             raise Http404
+    first = None
+    if key_to_compare := request.GET.get("compare"):
+        try:
+            first = _public_product(UUID(key_to_compare))
+        except ValueError as error:
+            raise Http404 from error
     products = catalog_repositories.ListPublicProductsRepository(
         legacy, category_id=selected.pk if selected else None, query=query,
     )
@@ -81,6 +87,7 @@ def ProductListView(request: HttpRequest) -> HttpResponse:
         "cart_count": len(lines),
         "roots": roots,
         "quick_add": True,
+        "first": first,
         "products": products,
         "parent": parent,
         "selected": selected,
@@ -90,12 +97,26 @@ def ProductListView(request: HttpRequest) -> HttpResponse:
     })
 
 
-@require_safe
-def ProductDetailView(request: HttpRequest, product_id: UUID) -> HttpResponse:
+def _public_product(product_id: UUID):
     product = catalog_repositories.GetPublicProductRepository(product_id)
     if product is None:
         raise Http404("Product not found.")
     product.gallery.sort(key=lambda image: (not image.is_primary, image.sort_order, str(image.pk)))
+    return product
+
+
+@require_safe
+def ProductComparisonView(request: HttpRequest, first: UUID, second: UUID) -> HttpResponse:
+    if first == second:
+        raise Http404
+    return render(request, "catalog/compare.html", {
+        "products": [_public_product(first), _public_product(second)],
+    })
+
+
+@require_safe
+def ProductDetailView(request: HttpRequest, product_id: UUID) -> HttpResponse:
+    product = _public_product(product_id)
     return render(request, "catalog/product_detail.html", {
         "product": product,
         "initial_amount": CalculateLineAmountService(product.sale_price_toman, product.min_order_quantity),

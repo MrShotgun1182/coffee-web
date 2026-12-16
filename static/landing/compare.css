@@ -1,0 +1,85 @@
+.storefront .compare-link,
+.compare-note a,
+.comparison nav a {
+  color: var(--storefront-accent);
+  font-weight: 700;
+}
+.storefront .compare-link,
+.browse .catalog-card > a.compare-link {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  min-height: 44px;
+  flex: none;
+  border-top: 1px solid var(--storefront-border);
+}
+.compare-note {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: 1rem;
+  background: var(--storefront-cream);
+  overflow-wrap: anywhere;
+}
+.storefront .comparison {
+  max-width: 68rem;
+  margin: auto;
+  padding-inline: clamp(.5rem, 2vw, 2rem);
+}
+.comparison h1 {
+  font: 800 clamp(1.6rem, 4vw, 2.8rem) Estedad, sans-serif;
+  text-align: center;
+}
+.compare-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(.5rem, 2vw, 2rem);
+}
+.compare-pair article {
+  padding: clamp(.5rem, 2vw, 1.5rem);
+  border: 1px solid #dcb89c;
+  border-radius: 1rem;
+  background: #fff7ed;
+  text-align: center;
+  overflow-wrap: anywhere;
+  font-size: clamp(.875rem, 1.7vw, 1.125rem);
+}
+.compare-photo {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  object-fit: cover;
+  border-radius: .75rem;
+  background: var(--storefront-cream);
+}
+.compare-pair h2 {
+  margin: .65rem 0 .35rem;
+  font-size: clamp(1rem, 2.3vw, 1.6rem);
+}
+.compare-pair strong {
+  display: block;
+  color: var(--storefront-accent);
+  font-size: 1.15em;
+  margin-bottom: .75rem;
+}
+.compare-pair p {
+  margin: 0;
+  padding-block: .6rem;
+  text-align: start;
+  border-top: 1px solid var(--storefront-border);
+}
+.compare-pair .storefront-button {
+  border: 0;
+  cursor: pointer;
+  margin-top: .75rem;
+  width: 100%;
+  padding: .5rem .1rem;
+  font-size: inherit;
+}
+@media (max-width: 420px) {
+  .compare-pair .storefront-button img { display: none; }
+  .compare-photo { aspect-ratio: 4 / 5; }
+}

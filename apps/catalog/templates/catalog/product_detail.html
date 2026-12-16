@@ -5,6 +5,7 @@
 {% block title %}{{ product.name }} | {{ site_name_fa }}{% endblock %}
 {% block body_class %}storefront{% endblock %}
 {% block stylesheets %}
+  <link rel="stylesheet" href="{% static 'landing/compare.css' %}">
   <link rel="stylesheet" href="{% static 'landing/storefront.css' %}">
   <link rel="stylesheet" href="{% static 'landing/product-detail.css' %}">
   <script defer src="{% static 'landing/product-detail.js' %}"></script>
@@ -36,6 +37,7 @@
       <div class="detail-purchase">
         {% if product.brand %}<p class="detail-brand">برند: {{ product.brand }}</p>{% endif %}
         <p class="detail-price"><span>قیمت هر {{ product|persian_unit }}</span><strong><bdi>{{ product.sale_price_toman|toman_price }}</bdi> تومان</strong></p>
+        <a class="compare-link" href="{% url 'catalog:product-list' %}?compare={{ product.pk }}">مقایسه با محصول دیگر</a>
         <section class="ordering" aria-label="سفارش محصول">
           {% for message in messages %}<p role="alert">{{ message }}</p>{% endfor %}
           {% if product.can_order %}

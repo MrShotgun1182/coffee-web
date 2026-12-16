@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load static catalog_display %}
+{% block language %}fa{% endblock %}
+{% block direction %}rtl{% endblock %}
+{% block title %}مقایسه محصولات | {{ site_name_fa }}{% endblock %}
+{% block body_class %}storefront{% endblock %}
+{% block stylesheets %}
+  <link rel="stylesheet" href="{% static 'landing/storefront.css' %}">
+  <link rel="stylesheet" href="{% static 'landing/compare.css' %}">
+{% endblock %}
+{% block content %}
+  {% include "storefront/header.html" with catalog_current=True %}
+  <main class="storefront-main comparison" id="storefront-content" tabindex="-1">
+    <nav aria-label="مسیر صفحه"><a href="{% url 'catalog:product-list' %}">محصولات</a> ‹ مقایسه محصولات</nav>
+    <h1>مقایسه محصولات</h1>
+    <div class="compare-pair">
+      {% for product in products %}
+        <article>
+          <a href="{% url 'catalog:product-detail' product.pk %}">
+            {% with photo=product.gallery.0 %}
+              {% if photo %}<img class="compare-photo" src="{{ photo.image.url }}" alt="{{ photo.alt_text }}">
+              {% else %}<span class="compare-photo">بدون تصویر</span>{% endif %}
+            {% endwith %}
+            <h2>{{ product.name }}</h2>
+          </a>
+          <strong><bdi>{{ product.sale_price_toman|toman_price }}</bdi> تومان</strong>
+          {% if product.brand %}<p>برند: {{ product.brand }}</p>{% endif %}
+          <p>واحد فروش: {{ product|persian_unit }}</p>
+          <p>حداقل سفارش: {{ product.min_order_quantity|persian_quantity }} {% if product.unit_quantity == 1 %}{{ product|persian_unit }}{% else %}واحد فروش{% endif %}</p>
+          {% if product.description %}<p>{{ product.description|linebreaksbr }}</p>{% endif %}
+          {% if product.can_order %}
+            <form method="post" action="{% url 'cart:add' product.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="quick" value="1">
+              <button class="storefront-button" aria-label="افزودن به سبد خرید، {{ product.name }}">
+                <img src="{% static 'landing/storefront-cart.svg' %}" width="19" height="19" alt="">افزودن به سبد
+              </button>
+            </form>
+          {% else %}<p>ناموجود</p>{% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  </main>
+{% endblock %}

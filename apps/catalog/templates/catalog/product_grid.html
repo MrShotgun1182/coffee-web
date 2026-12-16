@@ -32,6 +32,15 @@
           <button aria-label="افزودن {{ product.name }} به سبد خرید">+</button>
         </form>
       {% endif %}
+      {% if quick_add %}
+        {% if first == product %}
+          <span class="compare-link">انتخاب شده</span>
+        {% elif first %}
+          <a class="compare-link" href="{% url 'catalog:compare' first.pk product.pk %}">مقایسه با این محصول</a>
+        {% else %}
+          <a class="compare-link" href="{% querystring compare=product.pk %}" aria-label="مقایسه {{ product.name }}">مقایسه</a>
+        {% endif %}
+      {% endif %}
     </li>
   {% endfor %}
 </ul>

@@ -5,6 +5,7 @@
 {% block direction %}rtl{% endblock %}
 {% block title %}محصولات | {{ site_name_fa }}{% endblock %}
 {% block stylesheets %}
+  <link rel="stylesheet" href="{% static 'landing/compare.css' %}">
   <link rel="stylesheet" href="{% static 'landing/storefront.css' %}">
   <link rel="stylesheet" href="{% static 'landing/catalog.css' %}">
   <link rel="stylesheet" href="{% static 'landing/categories.css' %}">
@@ -27,11 +28,11 @@
       </div>
       <div class="category-switch">
         <div class="filters visual-filters" role="group" aria-label="دسته‌های اصلی">
-          <a href="{{ product_list_url }}"{% if not parent %} aria-current="page"{% endif %}>
+          <a href="{{ product_list_url }}{% if first %}?compare={{ first.pk }}{% endif %}"{% if not parent %} aria-current="page"{% endif %}>
             <img src="{% static 'landing/categories/layout-grid.svg' %}" alt="">همه
           </a>
           {% for node in filters %}
-            <a href="{{ product_list_url }}?category_id={{ node.pk }}"{% if parent == node %} aria-current="page"{% endif %}>
+            <a href="{{ product_list_url }}?{% if first %}compare={{ first.pk }}&amp;{% endif %}category_id={{ node.pk }}"{% if parent == node %} aria-current="page"{% endif %}>
               <img src="{% static node.cover %}" alt="">{{ node.name }}
             </a>
           {% endfor %}
@@ -40,9 +41,9 @@
           <button type="button" class="picker" hidden>دسته‌ها ⌄</button>
           {% if parent.visible_children %}
             <div class="filters visual-filters children" role="group" aria-label="زیرگروه‌های {{ parent.name }}">
-              <a href="{{ product_list_url }}?category_id={{ parent.pk }}"{% if selected == parent %} aria-current="page"{% endif %}>همه</a>
+              <a href="{{ product_list_url }}?{% if first %}compare={{ first.pk }}&amp;{% endif %}category_id={{ parent.pk }}"{% if selected == parent %} aria-current="page"{% endif %}>همه</a>
               {% for child in parent.visible_children %}
-                <a href="{{ product_list_url }}?category_id={{ child.pk }}"{% if selected == child %} aria-current="page"{% endif %}>{{ child.name }}</a>
+                <a href="{{ product_list_url }}?{% if first %}compare={{ first.pk }}&amp;{% endif %}category_id={{ child.pk }}"{% if selected == child %} aria-current="page"{% endif %}>{{ child.name }}</a>
               {% endfor %}
             </div>
           {% endif %}
@@ -50,19 +51,25 @@
       </div>
       <dialog class="root-picker" aria-label="انتخاب دسته">
         <form method="dialog"><strong>انتخاب دسته</strong><button>بستن ×</button></form>
-        <a href="{{ product_list_url }}">همهٔ محصولات</a>
+        <a href="{{ product_list_url }}{% if first %}?compare={{ first.pk }}{% endif %}">همهٔ محصولات</a>
         {% for node in roots %}
-          <a href="{{ product_list_url }}?category_id={{ node.pk }}">
+          <a href="{{ product_list_url }}?{% if first %}compare={{ first.pk }}&amp;{% endif %}category_id={{ node.pk }}">
             <img src="{% static node.cover %}" alt="" width="34" height="34">{{ node.name }}
           </a>
         {% endfor %}
       </dialog>
       <div role="status" class="cart-notice"></div>
       <script defer src="{% static 'landing/category-switch.js' %}"></script>
+      {% if first %}
+        <div class="compare-note">
+          <strong>برای مقایسه با «{{ first.name }}» محصول دوم را انتخاب کنید.</strong>
+          <a href="{{ product_list_url }}{% querystring compare=None %}">لغو مقایسه</a>
+        </div>
+      {% endif %}
       <div class="result-summary">
         <strong>{% if query %}نتایج جستجوی «{{ query }}»{% elif selected %}{{ selected.name }}{% else %}فهرست محصولات{% endif %}</strong>
         <span>{{ products|length|toman_price }} محصول</span>
-        {% if query %}<a href="{{ product_list_url }}{% if selected %}?category_id={{ selected.pk }}{% endif %}">پاک کردن جستجو ×</a>{% endif %}
+        {% if query %}<a href="{{ product_list_url }}{% querystring q=None %}">پاک کردن جستجو ×</a>{% endif %}
       </div>
       {% if products %}
         {% include "catalog/product_grid.html" %}
@@ -70,7 +77,7 @@
         <div class="catalog-empty">
           <p>محصولی برای نمایش وجود ندارد.</p>
           {% if category_name or query %}
-            <a href="{{ product_list_url }}" class="storefront-button">مشاهدهٔ همهٔ محصولات</a>
+            <a href="{{ product_list_url }}{% if first %}?compare={{ first.pk }}{% endif %}" class="storefront-button">مشاهدهٔ همهٔ محصولات</a>
           {% endif %}
         </div>
       {% endif %}

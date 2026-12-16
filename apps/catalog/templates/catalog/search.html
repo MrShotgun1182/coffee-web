@@ -1,4 +1,5 @@
 <form class="lookup" role="search" action="{% url 'catalog:product-list' %}">
+  {% if first %}<input type="hidden" name="compare" value="{{ first.pk }}">{% endif %}
   {% if selected %}<input type="hidden" name="category_id" value="{{ selected.pk }}">{% endif %}
   <input type="search" name="q" maxlength="150" value="{{ query }}" aria-label="جستجوی محصولات" placeholder="نام محصول یا دسته‌بندی">
   <button type="submit">جستجو</button>
