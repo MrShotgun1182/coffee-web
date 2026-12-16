@@ -1,0 +1,20 @@
+{% extends "back_office/base.html" %}
+{% load static %}
+{% block title %}{% if editing %}ویرایش دسته{% else %}افزودن دسته{% endif %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'back-office/products.css' %}">{% endblock %}
+{% block content %}
+<a class="back-to-products" href="{% url 'back_office:categories' %}">بازگشت به دسته‌بندی‌ها</a>
+<div class="page-heading"><h1>{% if editing %}ویرایش دسته{% else %}افزودن دسته{% endif %}</h1></div>
+<form method="post" class="panel product-editor">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="product-fields">
+    {% for field in form %}{% include "back_office/product_field.html" %}{% endfor %}
+  </div>
+  <p class="gallery-help">با غیرفعال کردن دسته، تمام زیردسته‌ها و محصولات آن از فروشگاه پنهان می‌شوند.</p>
+  <div class="product-actions">
+    <button class="product-button" type="submit">ذخیرهٔ دسته</button>
+    <a href="{% url 'back_office:categories' %}">انصراف</a>
+  </div>
+</form>
+{% endblock %}

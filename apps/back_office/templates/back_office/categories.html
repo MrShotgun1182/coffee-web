@@ -1,0 +1,40 @@
+{% extends "back_office/base.html" %}
+{% load static catalog_display %}
+{% block title %}دسته‌بندی‌ها{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'back-office/products.css' %}">{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <h1>دسته‌بندی‌ها</h1>
+  <a class="product-button" href="{% url 'back_office:category_create' %}">افزودن دسته</a>
+</div>
+<div class="category-tree">
+{% for root in roots %}
+  <section class="panel">
+    <div class="category-line">
+      <h2>{{ root.name }}</h2>
+      <span>{% if root.is_active %}فعال{% else %}غیرفعال{% endif %}</span>
+      <a class="edit-product" href="{% url 'back_office:category_edit' root.pk %}">ویرایش</a>
+      {% if not root.product_count %}
+        <a class="product-button secondary" href="{% url 'back_office:category_create' %}?parent={{ root.pk }}">افزودن زیردسته</a>
+      {% endif %}
+    </div>
+    {% if root.product_count %}
+      <p>برای ایجاد زیردسته، ابتدا <a class="edit-product" href="{% url 'back_office:products' %}?category={{ root.pk }}">{{ root.product_count|toman_price }} محصول مستقیم</a> را به یک زیردسته منتقل کنید.</p>
+    {% endif %}
+    {% for child in root.children.all %}
+      <div class="category-line child-line">
+        <strong>{{ child.name }}</strong>
+        <span>{% if not child.is_active %}غیرفعال{% elif not root.is_active %}پنهان (مادر غیرفعال){% else %}فعال{% endif %}</span>
+        <a class="edit-product" href="{% url 'back_office:products' %}?category={{ child.pk }}">{{ child.product_count|toman_price }} محصول</a>
+        <a class="edit-product" href="{% url 'back_office:category_edit' child.pk %}">ویرایش</a>
+        <a class="edit-product" href="{% url 'back_office:product_create' %}?category={{ child.pk }}">افزودن محصول</a>
+      </div>
+    {% empty %}
+      {% if not root.product_count %}<p class="gallery-help">برای ثبت محصول، ابتدا یک زیردسته بسازید.</p>{% endif %}
+    {% endfor %}
+  </section>
+{% empty %}
+  <p>هنوز دسته‌ای ثبت نشده است. ابتدا یک دستهٔ اصلی بسازید.</p>
+{% endfor %}
+</div>
+{% endblock %}

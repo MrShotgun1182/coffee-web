@@ -37,7 +37,7 @@
               <tr>
                 <th scope="row"><bdi>{{ product.name }}</bdi></th>
                 <td><bdi class="product-sku">{{ product.sku }}</bdi></td>
-                <td><bdi>{{ product.category.name }}</bdi></td>
+                <td><bdi>{% if product.category.parent_id %}{{ product.category.parent.name }} / {% endif %}{{ product.category.name }}</bdi></td>
                 <td><bdi>{{ product.sale_price_toman|toman_price }}</bdi></td>
                 <td>{% if product.is_active %}فعال{% else %}غیرفعال{% endif %}</td>
                 <td>{% if product.is_orderable %}قابل سفارش{% else %}غیرقابل سفارش{% endif %}</td>

@@ -55,7 +55,7 @@ def ProductFormView(request, product_id=None):
                 DeleteUnusedImages(written_files)
                 if error.code != "category_not_leaf":
                     raise
-                form.add_error("category", "دسته‌ای بدون زیردسته انتخاب کنید.")
+                form.add_error("category", "یک زیردسته انتخاب کنید.")
             except IntegrityError:
                 DeleteUnusedImages(written_files)
                 if not ProductModel.objects.filter(sku=product.sku).exclude(pk=product.pk).exists():
@@ -66,7 +66,8 @@ def ProductFormView(request, product_id=None):
                 raise
         else:
             product = get_object_or_404(ProductModel, pk=product_id) if product_id else ProductModel()
-            form = StaffProductForm(instance=product)
+            initial = {} if product_id else {"category": request.GET.get("category")}
+            form = StaffProductForm(instance=product, initial=initial)
             gallery = StaffGalleryFormSet(instance=product)
 
         return RenderStaffPage(request, "back_office/product_form.html", "products", {

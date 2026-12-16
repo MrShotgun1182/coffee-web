@@ -27,9 +27,9 @@ class ProductFilterForm(forms.Form):
 
 class StaffProductForm(ProductForm):
     category = CategoryChoiceField(
-        label="دسته‌بندی", queryset=CategoryModel.objects.select_related("parent"),
-        empty_label="انتخاب دسته‌بندی",
-        help_text="دسته‌ای را انتخاب کنید که زیردسته ندارد.",
+        label="زیردسته", queryset=CategoryModel.objects.filter(parent__isnull=False).select_related("parent").order_by("parent", "sort_order", "name", "id"),
+        empty_label="انتخاب زیردسته",
+        help_text="مسیر دستهٔ اصلی و زیردسته را انتخاب کنید.",
     )
     unit = forms.ChoiceField(label="واحد فروش", choices=[("", "انتخاب واحد"), *UNIT_LABELS.items()])
 
@@ -62,7 +62,7 @@ class StaffProductForm(ProductForm):
             return super().clean_category()
         except ValidationError as error:
             if error.code == "category_not_leaf":
-                raise ValidationError("دسته‌ای بدون زیردسته انتخاب کنید.", code=error.code) from error
+                raise ValidationError("یک زیردسته انتخاب کنید.", code=error.code) from error
             raise
 
     def _update_errors(self, errors):
