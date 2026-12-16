@@ -114,6 +114,16 @@ With the development stack running, load the optional catalog and cart examples:
 docker compose exec web python manage.py seed_demo
 ```
 
+Apply migrations through catalog 0004 before running the command. To refresh
+an existing demo catalog without creating accounts or carts, run
+`docker compose exec web python manage.py seed_demo --catalog-only`.
+This fills missing demo specifications, including shared parent fields,
+subcategory fields and individual key/value pairs. For example, compare
+DEMO-SYRUP and DEMO-CARAMEL to see shared volume, different flavors and
+distinct product details. Values are illustrative. Reruns retain edited values
+and renamed seeded fields, but missing sample entries can be added back.
+Products moved to another category are skipped during attribute updates.
+
 This seeds 15 sample products across ten storefront groups and a hidden test category, with and without
 images, two customer accounts, and example carts. The available cart
 belongs to `09000000001`. Use `09000000002` to see price confirmation,

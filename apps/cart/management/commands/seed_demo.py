@@ -11,6 +11,7 @@ from django.db.migrations.executor import MigrationExecutor
 
 from accounts import models as accounts_models
 from cart import models as cart_models
+from cart.management.demo_attributes import seed_attributes
 from catalog import actions as catalog_actions
 from catalog import models as catalog_models
 from catalog import repositories as catalog_repositories
@@ -125,6 +126,8 @@ class Command(BaseCommand):
                 catalog_actions.SaveProductAction(product)
                 if sample.image:
                     self.add_image(product, sample.image)
+            if product.category_id == categories[sample.category].pk:
+                seed_attributes(product, sample.code)
             products[sample.code] = product
         return products
 

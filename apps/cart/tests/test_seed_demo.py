@@ -68,3 +68,43 @@ class SeedDemoTests(TestCase):
         with self.settings(DEBUG=True), self.assertRaisesMessage(CommandError, "Apply pending migrations"):
             call_command("seed_demo", stdout=StringIO())
         self.assertEqual(catalog_models.CategoryModel.objects.count(), self.initial_count)
+
+    def test_seed_specs_cover_all_samples_and_keep_staff_edits(self):
+        with TemporaryDirectory() as media, self.settings(DEBUG=True, MEDIA_ROOT=media):
+            def seed():
+                call_command("seed_demo", catalog_only=True, stdout=StringIO())
+
+            seed()
+            products = catalog_models.ProductModel.objects
+            for sample in products.all():
+                with self.subTest(sku=sample.sku):
+                    self.assertTrue(sample.attribute_values)
+                    self.assertTrue(sample.custom_attributes)
+                    self.assertEqual(len(sample.specifications), len(dict(sample.specifications)))
+                    if sample.category.parent_id:
+                        for node in (sample.category.parent, sample.category):
+                            self.assertTrue(any(f["id"] in sample.attribute_values for f in node.attribute_fields))
+
+            vanilla = products.get(sku="DEMO-SYRUP")
+            caramel = products.get(sku="DEMO-CARAMEL")
+            self.assertEqual(dict(vanilla.specifications)["طعم"], "وانیل")
+            self.assertEqual(dict(caramel.specifications)["طعم"], "کارامل")
+            self.assertNotEqual(vanilla.custom_attributes, caramel.custom_attributes)
+            root = vanilla.category.parent
+            volume = next(f for f in root.attribute_fields if f["label"] == "حجم")
+            volume["label"] = "حجم بطری"
+            root.save()
+            vanilla.attribute_values[volume["id"]] = "۷۵۰ میلی‌لیتر"
+            vanilla.custom_attributes[0]["value"] = "لاته"
+            vanilla.save()
+            expected = vanilla.specifications
+            # Simulate a pre-attributes demo product upgraded by migration 0004.
+            products.filter(pk=caramel.pk).update(attribute_values={}, custom_attributes=[])
+            seed()
+            seed()
+            vanilla.refresh_from_db()
+            caramel.refresh_from_db()
+            self.assertEqual(vanilla.specifications, expected)
+            self.assertEqual(dict(caramel.specifications)["حجم بطری"], "۱ لیتر")
+            self.assertEqual(dict(caramel.specifications)["رنگ سیروپ"], "کهربایی")
+            self.assertEqual(len(caramel.specifications), 5)
