@@ -4,12 +4,13 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
-from django.http import Http404, HttpRequest, HttpResponse
+from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST, require_safe
 
 from cart import actions as cart_actions
+from cart.repositories import ListCartLinesRepository
 from cart.forms import CartQuantityForm, ConfirmCartPriceForm
 
 
@@ -29,6 +30,19 @@ def AddCartLineView(request: HttpRequest, product_id: UUID) -> HttpResponse:
     product_url = reverse("catalog:product-detail", args=[product_id])
     if not request.user.is_authenticated:
         return redirect_to_login(product_url)
+    if request.POST.get("quick") == "1":
+        try:
+            cart_actions.AddCartLineAction(request.user.pk, product_id, None)
+        except ValidationError as error:
+            if request.headers.get("Accept") == "application/json":
+                return JsonResponse({"error": error.messages[0]}, status=400)
+            messages.error(request, error.messages[0])
+        else:
+            if request.headers.get("Accept") == "application/json":
+                lines = ListCartLinesRepository(request.user.pk)
+                quantity = next((line.quantity for line in lines if line.product_id == product_id), 0)
+                return JsonResponse({"count": len(lines), "quantity": str(quantity)})
+        return redirect("cart:detail")
     form = CartQuantityForm(request.POST)
     if not form.is_valid():
         _show_quantity_errors(request, form)

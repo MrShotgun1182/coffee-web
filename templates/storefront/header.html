@@ -15,7 +15,7 @@
         <a href="{% url 'accounts:profile' %}">حساب کاربری</a>
         <a href="{% url 'cart:detail' %}" class="storefront-button">
           <img src="{% static 'landing/storefront-cart.svg' %}" alt="" width="22" height="22">
-          سبد خرید
+          سبد خرید{% if quick_add %} <span data-cart-count>{{ cart_count }}</span>{% endif %}
         </a>
       {% else %}
         <a href="{% url 'accounts:login' %}">ورود</a>

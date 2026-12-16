@@ -28,6 +28,29 @@ def image_upload(name: str) -> SimpleUploadedFile:
 
 
 class ProductTests(TestCase):
+    def test_quick_add_and_switch_from_child_to_another_root(self):
+        from cart.repositories import ListCartLinesRepository
+
+        customer = accounts_models.UserModel.objects.create_user("09121112233", "Sample-pass-24!")
+        self.client.force_login(customer)
+        beans = self.product(min_order_quantity=Decimal("0.5"), quantity_step=Decimal("0.25"))
+        dairy = create_category("Dairy")
+        milk = self.product(name="Milk", category=create_category("Whole milk", dairy))
+        url = reverse("catalog:product-list")
+        response = self.client.get(url, {"category_id": self.category.pk})
+        self.assertContains(response, f"category_id={dairy.pk}")
+        self.assertContains(response, 'aria-current="page"', count=3)
+        for product in (beans, beans, milk):
+            response = self.client.post(reverse("cart:add", args=[product.pk]), {"quick": "1"},
+                                        headers={"Accept": "application/json"})
+            self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["count"], 2)
+        response = self.client.get(url, {"category_id": dairy.pk})
+        self.assertContains(response, str(self.root.pk))
+        self.assertNotContains(response, str(self.category.pk))
+        self.assertEqual({line.product_id: line.quantity for line in ListCartLinesRepository(customer.pk)},
+                         {beans.pk: Decimal("0.75"), milk.pk: Decimal("1")})
+
     def test_directory_defaults_and_hidden_branches(self):
         self.product()
         empty = create_category("Empty", self.root)

@@ -5,6 +5,7 @@ from django.shortcuts import render
 from django.views.decorators.http import require_safe
 
 from catalog import repositories as catalog_repositories
+from cart.repositories import ListCartLinesRepository
 from cart.services.cart_amount_service import CalculateLineAmountService
 
 
@@ -72,13 +73,20 @@ def ProductListView(request: HttpRequest) -> HttpResponse:
         legacy, category_id=selected.pk if selected else None, query=query,
     )
     products.sort(key=lambda product: not product.can_order)
+    lines = ListCartLinesRepository(request.user.pk) if request.user.is_authenticated else []
+    amounts = {line.product_id: line.quantity for line in lines}
+    for product in products:
+        product.cart_quantity = amounts.get(product.pk)
     return render(request, "catalog/product_list.html", {
+        "cart_count": len(lines),
+        "roots": roots,
+        "quick_add": True,
         "products": products,
         "parent": parent,
         "selected": selected,
         "query": query,
         "category_name": selected.name if selected else legacy,
-        "filters": parent.visible_children if parent else roots,
+        "filters": roots,
     })
 
 

@@ -19,12 +19,15 @@ def _get_orderable_product(product_id: UUID, *, for_update: bool = False) -> cat
 
 
 @transaction.atomic
-def AddCartLineAction(customer_id: UUID, product_id: UUID, quantity: Decimal) -> None:
-    if not quantity.is_finite() or quantity <= 0:
+def AddCartLineAction(customer_id: UUID, product_id: UUID, quantity: Decimal | None) -> None:
+    """A missing quantity requests one catalog increment under the cart lock."""
+    if quantity is not None and (not quantity.is_finite() or quantity <= 0):
         raise ValidationError("مقدار باید بیشتر از صفر باشد.", code="invalid_cart_quantity")
     cart = cart_repositories.LockCartRepository(customer_id, create=True)
     product = _get_orderable_product(product_id)
     line = cart_repositories.GetLineForProductRepository(cart.pk, product.pk)
+    if quantity is None:
+        quantity = product.min_order_quantity if line is None else product.quantity_step
     if line is None:
         line = cart_models.CartLineModel(
             cart=cart, product=product, quantity=quantity, confirmed_unit_price_toman=product.sale_price_toman,

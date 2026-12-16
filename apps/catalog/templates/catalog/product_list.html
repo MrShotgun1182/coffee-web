@@ -25,18 +25,40 @@
         <h1 id="catalog-title">{{ parent.name|default:category_name|default:"همهٔ محصولات" }}</h1>
         {% include "catalog/search.html" %}
       </div>
-      <div class="filters visual-filters{% if parent %} children{% endif %}" role="group" aria-label="فیلتر دسته‌بندی">
-        <a href="{{ product_list_url }}{% if parent %}?category_id={{ parent.pk }}{% endif %}"{% if selected == parent %} aria-current="page"{% endif %}>
-          {% if not parent %}<img src="{% static 'landing/categories/layout-grid.svg' %}" alt="">{% endif %}
-          همه
-        </a>
-        {% for node in filters %}
-          <a href="{{ product_list_url }}?category_id={{ node.pk }}"{% if selected == node %} aria-current="page"{% endif %}>
-            {% if not parent %}<img src="{% static node.cover %}" alt="">{% endif %}
-            {{ node.name }}
+      <div class="category-switch">
+        <div class="filters visual-filters" role="group" aria-label="دسته‌های اصلی">
+          <a href="{{ product_list_url }}"{% if not parent %} aria-current="page"{% endif %}>
+            <img src="{% static 'landing/categories/layout-grid.svg' %}" alt="">همه
+          </a>
+          {% for node in filters %}
+            <a href="{{ product_list_url }}?category_id={{ node.pk }}"{% if parent == node %} aria-current="page"{% endif %}>
+              <img src="{% static node.cover %}" alt="">{{ node.name }}
+            </a>
+          {% endfor %}
+        </div>
+        <div class="switch-row">
+          <button type="button" class="picker" hidden>دسته‌ها ⌄</button>
+          {% if parent.visible_children %}
+            <div class="filters visual-filters children" role="group" aria-label="زیرگروه‌های {{ parent.name }}">
+              <a href="{{ product_list_url }}?category_id={{ parent.pk }}"{% if selected == parent %} aria-current="page"{% endif %}>همه</a>
+              {% for child in parent.visible_children %}
+                <a href="{{ product_list_url }}?category_id={{ child.pk }}"{% if selected == child %} aria-current="page"{% endif %}>{{ child.name }}</a>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+      <dialog class="root-picker" aria-label="انتخاب دسته">
+        <form method="dialog"><strong>انتخاب دسته</strong><button>بستن ×</button></form>
+        <a href="{{ product_list_url }}">همهٔ محصولات</a>
+        {% for node in roots %}
+          <a href="{{ product_list_url }}?category_id={{ node.pk }}">
+            <img src="{% static node.cover %}" alt="" width="34" height="34">{{ node.name }}
           </a>
         {% endfor %}
-      </div>
+      </dialog>
+      <div role="status" class="cart-notice"></div>
+      <script defer src="{% static 'landing/category-switch.js' %}"></script>
       <div class="result-summary">
         <strong>{% if query %}نتایج جستجوی «{{ query }}»{% elif selected %}{{ selected.name }}{% else %}فهرست محصولات{% endif %}</strong>
         <span>{{ products|length|toman_price }} محصول</span>

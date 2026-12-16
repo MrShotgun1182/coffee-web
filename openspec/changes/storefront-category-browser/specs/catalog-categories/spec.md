@@ -32,3 +32,14 @@ Storefront shortcuts, the directory and product filters SHALL omit branches with
 #### Scenario: Development catalog
 - **WHEN** seed_demo --catalog-only runs twice after migration
 - **THEN** representative products span all ten default roots without duplicate products, images or customer creation
+
+### Requirement: Continuous shopping across categories
+The product list SHALL keep all populated root links available alongside the current root's children, highlight both active levels, and provide a mobile picker and sticky navigation.
+
+#### Scenario: Switch after adding a product
+- **WHEN** an authenticated customer adds coffee from a list and chooses dairy
+- **THEN** the cart retains coffee, dairy replaces the previous filters and search, and the customer can add milk directly
+
+#### Scenario: Weighted products
+- **WHEN** a customer uses quick add on an orderable product
+- **THEN** the first addition uses its minimum and subsequent additions use its quantity step under normal cart validation
