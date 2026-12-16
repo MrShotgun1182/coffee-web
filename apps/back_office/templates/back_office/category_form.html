@@ -12,6 +12,7 @@
     {% for field in form %}{% include "back_office/product_field.html" %}{% endfor %}
   </div>
   <p class="gallery-help">با غیرفعال کردن دسته، تمام زیردسته‌ها و محصولات آن از فروشگاه پنهان می‌شوند.</p>
+  {% include "back_office/attributes.html" with definitions=True %}
   <div class="product-actions">
     <button class="product-button" type="submit">ذخیرهٔ دسته</button>
     <a href="{% url 'back_office:categories' %}">انصراف</a>

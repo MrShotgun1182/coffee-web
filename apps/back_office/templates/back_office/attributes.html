@@ -1,0 +1,40 @@
+{% load static %}
+<script defer src="{% static 'back-office/attributes.js' %}"></script>
+<section class="panel attribute-editor" data-attributes>
+  {% if definitions %}
+    <h2>ویژگی‌های این دسته</h2>
+    <p class="gallery-help">مثلاً حجم (میلی‌لیتر) یا طعم. این ویژگی‌ها به زیردسته‌ها هم می‌رسند. حذف ویژگی، آن را در همهٔ محصولات این دسته پنهان می‌کند.</p>
+  {% else %}
+    {{ form.category_parents|json_script:"category-parents" }}
+    <h2>ویژگی‌های دسته‌بندی</h2>
+    <p class="gallery-help">با انتخاب زیردسته، ویژگی‌های آن و دستهٔ مادر نمایش داده می‌شوند. مقدارهای خالی در فروشگاه نمایش داده نمی‌شوند.</p>
+    {% for group in form.attribute_groups %}
+      <fieldset data-owner="{{ group.owner }}"{% if not group.active %} hidden disabled{% endif %}>
+        <legend>{{ group.title }}</legend>
+        <div class="product-fields">
+          {% for item in group.fields %}
+            <div class="product-field">
+              <label for="{{ item.name }}">{{ item.label }}</label>
+              <input id="{{ item.name }}" name="{{ item.name }}" value="{{ item.value }}" maxlength="500">
+            </div>
+          {% endfor %}
+        </div>
+      </fieldset>
+    {% endfor %}
+    <h2>ویژگی‌های اختصاصی محصول</h2>
+    <p class="gallery-help">این موارد فقط برای همین محصول ثبت می‌شوند.</p>
+  {% endif %}
+  <div data-rows>
+    {% for row in form.attribute_rows %}
+      <div class="attribute-row">
+        {% if definitions %}<input type="hidden" name="attribute_id" value="{{ row.id }}">{% endif %}
+        <div class="product-field"><label>نام ویژگی<input name="attribute_label" maxlength="80" value="{{ row.label }}" placeholder="مثلاً نوع بسته‌بندی"></label></div>
+        {% if not definitions %}
+          <div class="product-field"><label>مقدار<input name="attribute_value" maxlength="500" value="{{ row.value }}" placeholder="مثلاً شیشه‌ای"></label></div>
+        {% endif %}
+        <button type="button" class="product-button secondary" data-remove hidden>حذف</button>
+      </div>
+    {% endfor %}
+  </div>
+  <button type="button" class="product-button secondary" data-add hidden>افزودن ویژگی</button>
+</section>

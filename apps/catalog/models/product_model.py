@@ -20,6 +20,8 @@ class ProductModel(models.Model):
     name = models.CharField(max_length=255)
     category = models.ForeignKey(CategoryModel, on_delete=models.PROTECT, related_name="products")
     description = models.TextField(blank=True)
+    attribute_values = models.JSONField(default=dict, blank=True, editable=False)
+    custom_attributes = models.JSONField(default=list, blank=True, editable=False)
     brand = models.CharField(max_length=150, blank=True)
     unit = models.CharField(max_length=10, choices=Unit.choices)
     unit_quantity = models.DecimalField(max_digits=18, decimal_places=3, default=1)
@@ -43,6 +45,14 @@ class ProductModel(models.Model):
                 name="catalog_product_quantities_positive",
             ),
         ]
+
+    @property
+    def specifications(self):
+        fields = self.category.effective_fields
+        return [
+            (field["label"], self.attribute_values[field["id"]])
+            for field in fields if self.attribute_values.get(field["id"])
+        ] + [(pair["label"], pair["value"]) for pair in self.custom_attributes]
 
     def __str__(self) -> str:
         return self.name

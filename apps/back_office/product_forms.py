@@ -9,6 +9,8 @@ from catalog.forms import ProductForm, ProductImageFormSet
 from catalog.models import CategoryModel, ProductImageModel, ProductModel
 from catalog.templatetags.catalog_display import UNIT_LABELS
 
+from .attributes import clean_product_attributes, prepare_product_attributes
+
 
 class CategoryChoiceField(forms.ModelChoiceField):
     def label_from_instance(self, category):
@@ -49,6 +51,7 @@ class StaffProductForm(ProductForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        prepare_product_attributes(self)
         if self.instance._state.adding:
             self.initial["is_orderable"] = False
         for field in ("unit_quantity", "min_order_quantity", "quantity_step"):
@@ -56,6 +59,12 @@ class StaffProductForm(ProductForm):
             self.fields[field].widget.attrs["min"] = "0.001"
         self.fields["sale_price_toman"].validators.append(MinValueValidator(0))
         self.fields["sale_price_toman"].widget.attrs["min"] = "0"
+
+    def clean(self):
+        data = super().clean()
+        if category := data.get("category"):
+            clean_product_attributes(self, category)
+        return data
 
     def clean_category(self):
         try:

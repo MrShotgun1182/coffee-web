@@ -59,6 +59,14 @@
         </section>
       </div>
     </div>
+    {% with specs=product.specifications %}
+      {% if specs %}
+        <section class="detail-description product-specs">
+          <h2>مشخصات محصول</h2>
+          {% for label, value in specs %}<p><strong>{{ label }}:</strong> <bdi>{{ value }}</bdi></p>{% endfor %}
+        </section>
+      {% endif %}
+    {% endwith %}
     {% if product.description %}<section class="detail-description" aria-labelledby="detail-description-title"><h2 id="detail-description-title">توضیحات محصول</h2><p>{{ product.description }}</p></section>{% endif %}
   </main>
 {% endblock %}

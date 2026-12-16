@@ -9,6 +9,7 @@ class CategoryModel(models.Model):
     parent = models.ForeignKey(
         "self", on_delete=models.PROTECT, related_name="children", null=True, blank=True,
     )
+    attribute_fields = models.JSONField(default=list, blank=True, editable=False)
     sort_order = models.IntegerField(default=0)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -24,6 +25,11 @@ class CategoryModel(models.Model):
                 name="catalog_category_parent_is_not_self",
             ),
         ]
+
+    @property
+    def effective_fields(self):
+        inherited = self.parent.attribute_fields if self.parent_id else []
+        return inherited + self.attribute_fields
 
     def __str__(self) -> str:
         return self.name

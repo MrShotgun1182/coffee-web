@@ -52,3 +52,5 @@
   .buy { grid-column: auto; width: 100%; }
   .detail-description { margin-top: 1.5rem; }
 }
+
+.product-specs p { overflow-wrap: anywhere; padding-block: .5rem; border-bottom: 1px solid var(--storefront-border); }

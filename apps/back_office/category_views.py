@@ -11,6 +11,7 @@ from catalog.actions import SaveCategoryAction
 from catalog.models import CategoryModel
 from catalog.repositories import LockCategoryHierarchyRepository
 
+from .attributes import attribute_rows, clean_rows
 from .staff import RenderStaffPage, active_staff_required
 
 
@@ -29,6 +30,7 @@ class StaffCategoryForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.attribute_rows = attribute_rows(self, self.instance.attribute_fields, definitions=True)
         self.fields["parent"].queryset = self.fields["parent"].queryset.exclude(pk=self.instance.pk)
 
     def clean(self):
@@ -36,6 +38,11 @@ class StaffCategoryForm(forms.ModelForm):
         if "parent" not in data:
             return data
         parent = data["parent"]
+        reserved = [field["label"] for field in parent.attribute_fields] if parent else []
+        if not parent and not self.instance._state.adding:
+            for fields in self.instance.children.values_list("attribute_fields", flat=True):
+                reserved.extend(field["label"] for field in fields)
+        self.instance.attribute_fields = clean_rows(self, reserved, definitions=True)
         if not parent and self.instance.parent_id and self.instance.products.exists():
             self.add_error("parent", "پیش از تبدیل به دستهٔ اصلی، محصولات را به زیردسته‌ای دیگر منتقل کنید.")
         if data.get("name") and CategoryModel.objects.filter(

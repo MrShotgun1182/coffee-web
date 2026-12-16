@@ -219,3 +219,63 @@ class ProductManagementTests(TestCase):
         self.assertEqual(self.product.sku, "BREW-1")
         self.assertFalse(self.product.images.exists())
         self.assertFalse(list(self.media.rglob("*.png")))
+
+    def test_inherited_and_custom_attributes(self):
+        for node, label in [(self.parent, "حجم"), (self.category, "طعم")]:
+            response = self.client.post(reverse("back_office:category_edit", args=[node.pk]), {
+                "name": node.name, "parent": node.parent_id or "", "sort_order": 0, "is_active": "on",
+                "attribute_label": [label], "attribute_id": [""],
+            })
+            self.assertRedirects(response, reverse("back_office:categories"))
+        product = ProductModel.objects.get(pk=self.product.pk)
+        volume, flavor = product.category.effective_fields
+        data = self.details(attribute_label=["بسته‌بندی"], attribute_value=["شیشه‌ای"])
+        data["spec_" + volume["id"]] = "۷۰۰ میلی‌لیتر"
+        data["spec_" + flavor["id"]] = "وانیل"
+        self.assertRedirects(self.client.post(self.edit_url, data), self.list_url)
+        product.refresh_from_db()
+        self.assertEqual(product.specifications, [
+            ("حجم", "۷۰۰ میلی‌لیتر"), ("طعم", "وانیل"), ("بسته‌بندی", "شیشه‌ای"),
+        ])
+        other = ProductModel.objects.create(
+            name="دوم", sku="B", category=self.category, unit="piece", sale_price_toman=10,
+        )
+        for url in (reverse("catalog:product-detail", args=[product.pk]),
+                    reverse("catalog:compare", args=[product.pk, other.pk])):
+            page = self.client.get(url)
+            for _, value in product.specifications:
+                self.assertContains(page, value, count=1)
+        self.client.post(reverse("back_office:category_edit", args=[self.parent.pk]), {
+            "name": self.parent.name, "sort_order": 0, "is_active": "on",
+            "attribute_label": ["حجم بطری"], "attribute_id": [volume["id"]],
+        })
+        product.refresh_from_db()
+        self.assertEqual(product.specifications[0], ("حجم بطری", "۷۰۰ میلی‌لیتر"))
+        product.category = self.hidden
+        self.assertEqual(product.specifications, [("بسته‌بندی", "شیشه‌ای")])
+
+    def test_incomplete_or_duplicate_attributes_are_rejected(self):
+        for values in (["یک", ""], ["یک", "دو"]):
+            response = self.client.post(self.edit_url, self.details(
+                attribute_label=["رنگ", "رنگ"], attribute_value=values,
+            ))
+            self.assertTrue(response.context["form"].non_field_errors())
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.custom_attributes, [])
+
+    def test_move_then_clear_last_custom_pair(self):
+        self.parent.attribute_fields = [{"id": "volume", "label": "حجم"}]
+        self.parent.save()
+        self.category.attribute_fields = [{"id": "flavor", "label": "طعم"}]
+        self.category.save()
+        sibling = CategoryModel.objects.create(name="آب", parent=self.parent)
+        self.product.attribute_values = {"volume": "۵۰۰", "flavor": "وانیل"}
+        self.product.save()
+        data = self.details(category=str(sibling.pk), attribute_label=["رنگ"], attribute_value=["آبی"])
+        self.assertRedirects(self.client.post(self.edit_url, data), self.list_url)
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.specifications, [("حجم", "۵۰۰"), ("رنگ", "آبی")])
+        data.update(attribute_label=[""], attribute_value=[""], spec_volume="")
+        self.assertRedirects(self.client.post(self.edit_url, data), self.list_url)
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.specifications, [])

@@ -58,7 +58,7 @@ def GetPublicProductRepository(product_id: UUID) -> catalog_models.ProductModel 
     """Return a product and its ordered gallery, or None for a missing or hidden product."""
     return (
         catalog_models.ProductModel.objects.filter(PUBLIC_CATEGORY, pk=product_id)
-        .select_related("category").prefetch_related(Prefetch("images", to_attr="gallery")).first()
+        .select_related("category__parent").prefetch_related(Prefetch("images", to_attr="gallery")).first()
     )
 
 
