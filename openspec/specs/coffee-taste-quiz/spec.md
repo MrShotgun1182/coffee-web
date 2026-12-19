@@ -49,3 +49,10 @@ Matching SHALL use the ten-point profile ratings and account for temperature, mi
 #### Scenario: Flavor distinction
 - **WHEN** a visitor prefers a sweet chocolate drink with milk over ice
 - **THEN** Iced Mocha ranks ahead of Iced Caramel Macchiato
+
+### Requirement: Quiz startup
+The quiz SHALL load from JavaScript assets with .js extensions and show recovery links until ready.
+
+#### Scenario: Asset unavailable
+- **WHEN** a module fails to load
+- **THEN** the visitor can retry or return to the guide

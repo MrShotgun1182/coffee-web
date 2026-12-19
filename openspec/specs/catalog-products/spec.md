@@ -113,3 +113,32 @@ Product detail pages SHALL present Persian RTL gallery, price and order controls
 #### Scenario: Buyer uses a phone
 - **WHEN** the viewport is narrow
 - **THEN** title and price precede the photo, quantity, subtotal and cart action
+
+### Requirement: Product attributes
+Staff SHALL define inherited fields and custom product pairs.
+
+#### Scenario: Product in a subcategory
+- **WHEN** a leaf is selected
+- **THEN** its fields and parent fields appear alongside independent custom entries
+
+#### Scenario: Public display
+- **WHEN** viewing details or comparing items
+- **THEN** only populated applicable attributes and product-specific pairs appear
+
+### Requirement: Demo specifications
+Development seeds SHALL supply category and individual attributes on all demo products.
+
+#### Scenario: Upgrade and repeat
+- **WHEN** a developer runs seed_demo again
+- **THEN** missing sample attributes are populated without duplicating entries or overwriting edited values
+
+### Requirement: Compare products
+Customers SHALL be able to select two distinct public products and view independent cards side by side at all widths.
+
+#### Scenario: Sparse data
+- **WHEN** only one product has a description
+- **THEN** only that card shows it and each orderable item has its own cart action
+
+#### Scenario: Invalid pair
+- **WHEN** an item is hidden or duplicated
+- **THEN** the comparison returns 404
