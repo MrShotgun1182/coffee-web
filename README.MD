@@ -187,3 +187,20 @@ a display name in `DEV_STAFF_NAME`, and a local password in
 after migrations. Existing accounts keep their credentials and permissions.
 
 Open `/back-office/` and sign in with the configured mobile number and password.
+
+## Coffee origins
+
+Apply catalog migrations through 0006. The public explorer at
+`/coffee-origins/?country=ET` starts with Ethiopia, Kenya, Brazil and Colombia.
+The profiles describe typical flavors and elevation ranges, which vary by lot.
+No existing product is assigned automatically.
+
+In Django admin, open `/admin/catalog/originmodel/` with coffee origin change
+permission. Edit the profile, select the matching products and save. Select
+a blend on each applicable profile. Only active, orderable products in visible
+categories appear. Without matches, the educational profile remains visible.
+Clear the publication checkbox to remove a country from navigation.
+
+An uploaded photo overrides the bundled country image. Use images with
+appropriate rights. See `static/origins/credits.txt` for the bundled map and
+photo sources. Keep the credits available when deploying static files.

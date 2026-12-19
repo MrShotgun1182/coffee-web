@@ -1,0 +1,21 @@
+World map and country outlines: Natural Earth 1:110m Admin 0 Countries, public domain.
+https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/
+
+Photographs via Wikimedia Commons. Resized, converted to WebP and displayed cropped.
+Each image remains under the license indicated below.
+
+ET — Coffee berry sorting process, near Hawassa — Niels Van Iperen
+https://commons.wikimedia.org/wiki/File:Coffee_berry_sorting_process,_near_Hawassa.jpg
+CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+
+BR — Fazenda Da Lagoa — Knase
+https://commons.wikimedia.org/wiki/File:Fazenda_Da_Lagoa.jpg
+CC BY 3.0 DE https://creativecommons.org/licenses/by/3.0/de/
+
+CO — Cafe Quimbaya 2005-08-27 — ShaunM, adjustments by Roboting
+https://commons.wikimedia.org/wiki/File:Cafe_Quimbaya_2005-08-27.jpg
+CC BY 2.5 https://creativecommons.org/licenses/by/2.5/
+
+KE — Coffee Plantation, Kenya, 1936 — Matson Photo Service / Library of Congress
+https://commons.wikimedia.org/wiki/File:Coffee_Plantation,_Kenya_from_Matson_Collection,_1936_(LOC).jpg
+Public domain

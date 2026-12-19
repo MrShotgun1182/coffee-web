@@ -54,5 +54,14 @@
       </div>
       <img class="storefront-hero-image" src="{% static 'guide/banner.webp' %}" alt="" width="660" height="310" loading="lazy">
     </section>
+    <section class="guide-banner origin-banner" aria-labelledby="origin-title">
+      <div>
+        <strong>خاستگاه‌های قهوه</strong>
+        <h2 id="origin-title">سفر به سرزمین قهوه</h2>
+        <p>از عطر گل‌های اتیوپی تا طعم شکلاتی قهوه‌های برزیل، روی نقشه ببین هر دانه از کجا می‌آید و چه طعمی دارد.</p>
+        <a class="storefront-button" href="{% url 'coffee-origins' %}">کشف روی نقشه ‌ ←</a>
+      </div>
+      <img src="{% static 'origins/world.svg' %}" width="1000" height="640" loading="lazy" alt="">
+    </section>
   </main>
 {% endblock %}

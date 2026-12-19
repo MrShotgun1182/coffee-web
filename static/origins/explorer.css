@@ -1,0 +1,85 @@
+.explorer { text-align: center; }
+.explorer h1 { font: 800 clamp(1.7rem, 3.5vw, 3.3rem)/1.5 Estedad, sans-serif; margin: .45em 0 0; }
+.explorer > p { margin: .5em 0 1em; }
+.explorer nav { display: flex; justify-content: center; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.explorer nav a { padding: .6rem clamp(.62rem, 2vw, 1.5rem); font-weight: bold; border-radius: .8rem; }
+.explorer nav a:hover { text-decoration: underline; }
+.explorer [aria-current] { color: white; background: var(--storefront-accent); }
+.journey { display: grid; grid-template-columns: minmax(0, 1fr) minmax(19rem, 36%); gap: 1.4rem; align-items: center; direction: ltr; }
+.atlas { position: relative; overflow: hidden; border-radius: 1.25rem; background: #f0d7b6; }
+.world { position: relative; }
+.world img { width: 100%; height: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .world { transition: transform .45s ease; }
+}
+.pin {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 2rem;
+  height: 2rem;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.pin[data-country=ET] { --x: 60.7%; --y: 50.6%; }
+.pin[data-country=KE] { --x: 60%; --y: 56%; }
+.pin[data-country=CO] { --x: 30%; --y: 53.5%; }
+.pin[data-country=BR] { --x: 35.5%; --y: 63.5%; }
+.pin::before {
+  content: "";
+  width: .68rem;
+  height: 1rem;
+  border-radius: 50%;
+  border: 2px solid #fff4d7;
+  background: linear-gradient(90deg, #64290e 43%, #ffcf95 44% 55%, #64290e 56%);
+  transform: rotate(35deg);
+  box-shadow: 0 1px 5px #60260666;
+}
+.pin[aria-current]::before { box-shadow: 0 0 0 4px #af400e, 0 0 0 7px #ffcf72; }
+.pin[aria-current] { background: transparent; }
+.pin span {
+  position: absolute;
+  left: 100%;
+  bottom: 60%;
+  padding: .2em .75em;
+  background: #fff3e1;
+  border: 1px solid #a65c29;
+  border-radius: .6rem;
+  font-size: clamp(.8rem, 1.2vw, 1rem);
+  font-weight: bold;
+  white-space: nowrap;
+}
+.pin[data-country=CO] span { left: auto; right: 100%; }
+.pin[data-country=BR] span, .pin[data-country=KE] span { bottom: auto; top: 60%; }
+.pin:is([aria-current], :hover, :focus-visible) span { background: #56230e; color: white; }
+.zoom { position: absolute; bottom: .45rem; right: .45rem; }
+.zoom button { font: bold 1.3rem sans-serif; width: 2.5rem; height: 2.5rem; border-radius: .7rem; background: #fff8ed; color: #61260c; border: 1px solid #bd8856; cursor: pointer; }
+.zoom button:hover { background: #ffdfad; }
+.explorer article { direction: rtl; text-align: right; padding: 1rem; border: 1px solid #dfc5a5; background: #fff9f1; border-radius: 1.3rem; overflow-wrap: anywhere; }
+.photo { background: url(../landing/demo-catalog-beans.webp) center/cover; border-radius: .8rem; overflow: hidden; aspect-ratio: 2.55; }
+.photo img { width: 100%; height: 100%; object-fit: cover; }
+.explorer h2, .explorer dl div { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.explorer h2 { font: 800 1.65rem Estedad, sans-serif; margin: .7rem 0 0; }
+.explorer h2 span { font: .85rem sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #874426; }
+.explorer dl { margin: 0; }
+.explorer dl div { font-size: .95rem; padding: .7rem 0; border-bottom: 1px solid var(--storefront-border); }
+.explorer dt { font-weight: bold; flex-shrink: 0; }
+.explorer dd { margin: 0; }
+.origin-product { display: flex; align-items: center; gap: 1rem; padding: .9rem 0; font-weight: bold; }
+.origin-product:hover { text-decoration: underline; }
+.origin-product img { object-fit: contain; }
+.explorer .storefront-button { width: 100%; cursor: pointer; }
+.credits { display: inline-block; font-size: .83rem; margin-top: 1rem; text-decoration: underline; }
+@media (max-width: 860px) {
+  .journey { grid-template-columns: 100%; max-width: 38rem; margin: auto; gap: .9rem; }
+  .explorer article { padding: .8rem; }
+  .pin { width: 1.3rem; height: 1.3rem; }
+  .pin::before { width: .5rem; height: .75rem; }
+  .pin[data-country=ET] { margin-top: -4px; }
+  .pin[data-country=KE] { margin-top: 4px; }
+}
+.regions { position: absolute; inset: 0; width: 100%; pointer-events: none; }
+.regions path { pointer-events: fill; fill: transparent; }
+.regions a:is(:hover, [aria-current]) path { fill: #a63e0e; stroke: #793212; }

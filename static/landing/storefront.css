@@ -327,3 +327,25 @@ html:has(.storefront-header) {
   margin: 0;
   font: 800 clamp(1.5rem, 3vw, 2.75rem)/1.35 Estedad, Vazirmatn, sans-serif;
 }
+
+.origin-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--storefront-cream);
+  border-radius: .9rem;
+  padding: 2rem 4%;
+  gap: 1.5rem;
+}
+.origin-banner strong { color: var(--storefront-accent); }
+.origin-banner h2 { margin-top: .5rem; }
+.origin-banner p { max-width: 27rem; line-height: 2; }
+.origin-banner img {
+  width: 52%;
+  height: auto;
+  mask-image: radial-gradient(ellipse, black 54%, transparent 73%);
+}
+@media (max-width: 800px) {
+  .origin-banner { flex-direction: column; text-align: center; }
+  .origin-banner img { width: min(100%, 32rem); }
+}

@@ -22,6 +22,7 @@ from django.views.generic import TemplateView
 
 from catalog.coffee_guide import COFFEES
 from catalog.coffee_profiles import PROFILES
+from catalog.views.origins import coffee_origins
 from catalog.views import StorefrontHomeView
 from catalog.views.coffee_view import CoffeeDetailView, CoffeeQuizView
 
@@ -31,6 +32,7 @@ admin.site.site_header = SITE_NAME_EN
 admin.site.site_title = SITE_NAME_EN
 
 urlpatterns = [
+    path("coffee-origins/", coffee_origins, name="coffee-origins"),
     path('', StorefrontHomeView, name='home'),
     path(
         'coffees/',

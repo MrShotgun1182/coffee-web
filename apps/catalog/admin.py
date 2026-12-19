@@ -107,3 +107,13 @@ class ProductAdmin(admin.ModelAdmin):
         if formset.primary_image_id is not None:
             catalog_repositories.ClearOtherPrimaryImagesRepository(form.instance.pk, formset.primary_image_id)
         super().save_formset(request, form, formset, change)
+
+
+@admin.register(catalog_models.OriginModel)
+class OriginAdmin(admin.ModelAdmin):
+    list_display = ("name", "code", "is_published")
+    list_filter = ("is_published",)
+    filter_horizontal = ("products",)
+
+    def get_readonly_fields(self, request, obj=None):
+        return ("code",) if obj else ()

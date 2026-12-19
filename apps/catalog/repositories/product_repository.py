@@ -77,3 +77,9 @@ def GetOrderableProductRepository(
     if for_update:
         products = products.select_for_update(of=("self",))
     return products.first()
+
+
+def ListOriginProductsRepository(origin: catalog_models.OriginModel):
+    return _public_products_with_images().filter(
+        origins=origin, is_active=True, is_orderable=True,
+    ).distinct()

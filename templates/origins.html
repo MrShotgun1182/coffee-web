@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load static guide_numbers %}
+{% block language %}fa{% endblock %}
+{% block direction %}rtl{% endblock %}
+{% block title %}سفر به سرزمین قهوه | {{ site_name_fa }}{% endblock %}
+{% block stylesheets %}
+  <link rel="stylesheet" href="{% static 'landing/storefront.css' %}">
+  <link rel="stylesheet" href="{% static 'origins/explorer.css' %}">
+  <script defer src="{% static 'origins/explorer.js' %}"></script>
+{% endblock %}
+{% block body_class %}storefront{% endblock %}
+{% block content %}
+  {% include "storefront/header.html" %}
+  <main class="storefront-main explorer" id="storefront-content" tabindex="-1">
+    <h1>سفر به سرزمین قهوه</h1>
+    {% if selected %}
+      <p>برای آشنایی با قهوهٔ هر کشور، روی نقشه انتخابش کن.</p>
+      <nav aria-label="خاستگاه قهوه">
+        {% for origin in origins %}
+          <a data-country="{{ origin.code }}" href="?country={{ origin.code }}"{% if origin == selected %} aria-current="true"{% endif %}>{{ origin.name }}</a>
+        {% endfor %}
+      </nav>
+      <div class="journey">
+        <div class="atlas">
+          <div class="world">
+            <img src="{% static 'origins/world.svg' %}" width="1000" height="640" alt="نقشهٔ جهان">
+            <svg class="regions" viewBox="0 0 1000 640" aria-hidden="true">
+              {% for origin in origins %}
+                <a href="?country={{ origin.code }}" data-country="{{ origin.code }}" tabindex="-1"{% if origin == selected %} aria-current="true"{% endif %}>
+                  {% if origin.code == "ET" %}<path d="M629,328 621,340 618,340 615,343 614,343 613,344 611,344 610,343 608,344 607,346 605,346 604,345 603,345 600,342 598,342 597,341 597,338 595,338 594,333 592,332 592,331 591,329 589,328 590,326 591,326 592,325 592,321 592,317 594,316 594,314 595,311 597,309 598,305 598,302 602,302 602,299 604,301 606,300 606,301 608,301 610,303 611,304 612,306 613,308 614,309 613,311 612,313 613,314 613,315 614,315 615,315 615,316 615,317 616,319 617,321 618,323 627,328 629,328Z"/>{% endif %}
+                  {% if origin.code == "BR" %}<path d="M356,497 355,494 356,493 355,490 353,488 350,485 349,485 346,482 344,482 348,477 351,473 353,471 355,469 355,466 354,463 353,464 353,462 353,460 353,457 352,457 351,457 350,457 350,455 350,452 349,451 348,449 346,450 344,449 344,444 343,442 344,441 344,439 344,437 345,434 344,431 343,430 342,428 343,426 338,426 337,421 337,419 337,418 337,416 335,415 333,415 332,413 330,413 329,411 326,410 323,407 324,404 323,403 324,400 320,400 319,402 316,403 316,405 314,405 312,404 311,405 310,405 310,398 307,401 305,401 304,399 302,398 303,397 301,394 300,390 301,390 301,388 303,387 302,385 303,383 303,381 306,379 308,378 309,377 311,377 313,366 313,365 312,362 311,361 311,358 312,357 313,358 313,356 312,356 311,353 317,353 318,352 318,353 319,355 321,357 323,357 324,356 326,355 327,354 327,352 329,351 329,350 326,350 326,347 326,345 325,344 326,343 328,344 330,345 330,344 332,343 335,342 336,340 336,339 337,339 338,340 338,341 339,342 339,344 338,345 338,349 339,351 339,353 341,355 342,355 342,354 343,354 344,353 345,352 347,352 349,353 349,352 349,351 349,350 350,350 351,350 353,351 354,351 355,350 355,351 356,352 357,351 358,350 359,347 361,343 362,345 364,352 365,353 365,356 363,359 364,360 369,361 369,365 371,362 374,364 379,366 380,369 380,371 383,370 388,372 392,372 396,375 399,380 402,381 404,381 405,382 406,387 406,390 405,396 404,399 400,405 398,409 396,413 395,416 395,423 394,430 394,432 393,434 393,439 390,445 389,449 387,451 387,453 384,453 379,455 378,456 375,458 371,461 369,465 369,468 369,470 369,474 368,476 366,478 363,485 361,489 359,491 358,494 356,497Z"/>{% endif %}
+                  {% if origin.code == "CO" %}<path d="M319,355 318,353 318,352 317,353 311,353 312,356 313,356 313,358 312,357 311,358 311,361 312,362 313,365 313,366 311,377 310,375 309,375 311,371 309,369 307,369 306,369 305,370 303,369 301,365 300,364 299,362 297,360 296,361 295,360 294,358 293,359 291,358 290,357 287,354 287,353 288,353 288,351 288,349 290,349 291,347 292,344 291,343 291,341 291,337 291,336 291,333 290,331 290,329 291,329 291,328 291,325 293,325 295,322 296,322 296,320 296,317 298,315 299,315 300,314 302,315 304,312 305,312 306,310 307,310 308,311 307,312 306,313 305,315 304,316 303,318 303,321 302,323 303,323 304,325 304,326 305,328 304,329 304,330 305,330 306,332 309,331 311,332 313,335 314,335 316,335 317,335 318,335 318,337 317,339 317,342 317,344 318,346 318,347 317,349 318,349 319,351 319,355Z"/>{% endif %}
+                  {% if origin.code == "KE" %}<path d="M606,379 602,375 602,373 592,364 592,360 592,358 594,355 595,352 593,348 593,346 592,343 593,340 595,338 597,338 597,341 598,342 600,342 603,345 604,345 605,346 607,346 608,344 610,343 611,344 613,344 611,349 611,363 612,367 610,368 610,370 609,370 608,373 607,375 607,378 606,379Z"/>{% endif %}
+                </a>
+              {% endfor %}
+            </svg>
+            {% for origin in origins %}
+              <a data-country="{{ origin.code }}" href="?country={{ origin.code }}" class="pin"{% if origin == selected %} aria-current="true"{% endif %}>
+                <span>{{ origin.name }}</span>
+              </a>
+            {% endfor %}
+          </div>
+          <div class="zoom" hidden dir="ltr">
+            <button type="button" aria-label="کوچک‌نمایی">−</button>
+            <button type="button" aria-label="نمای کامل نقشه">↺</button>
+            <button type="button" aria-label="بزرگ‌نمایی">+</button>
+          </div>
+        </div>
+        <article aria-live="polite" aria-atomic="true" data-code="{{ selected.code }}">
+          <div class="photo">
+            <img src="{{ photo }}" alt="">
+          </div>
+          <h2>{{ selected.name }} <span lang="en" dir="ltr">{{ selected.english_name }}</span></h2>
+          <dl>
+            <div><dt>طعم‌های رایج</dt><dd>{{ selected.notes }}</dd></div>
+            <div><dt>ارتفاع کشت</dt><dd>{{ selected.elevation_min|persian_number }} تا {{ selected.elevation_max|persian_number }} متر</dd></div>
+            <div><dt>فرآوری</dt><dd>{{ selected.processing }}</dd></div>
+          </dl>
+          {% if products %}
+            {% include "storefront/origin_product.html" with item=products.0 %}
+            {% if products|length > 1 %}
+              <details>
+                <summary class="storefront-button">همهٔ قهوه‌های {{ selected.name }} ({{ products|length|persian_number }})</summary>
+                {% for item in products|slice:"1:" %}
+                  {% include "storefront/origin_product.html" %}
+                {% endfor %}
+              </details>
+            {% else %}
+              <a class="storefront-button" href="{% url 'catalog:product-detail' products.0.pk %}">مشاهدهٔ قهوهٔ {{ selected.name }} ←</a>
+            {% endif %}
+          {% else %}
+            <p>فعلاً قهوه‌ای از {{ selected.name }} برای سفارش موجود نیست.</p>
+          {% endif %}
+        </article>
+      </div>
+      <a class="credits" href="{% static 'origins/credits.txt' %}">منابع نقشه و تصاویر</a>
+    {% else %}
+      <p>در حال حاضر اطلاعات خاستگاه‌های قهوه در دسترس نیست.</p>
+    {% endif %}
+  </main>
+{% endblock %}
