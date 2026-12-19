@@ -204,3 +204,10 @@ Clear the publication checkbox to remove a country from navigation.
 An uploaded photo overrides the bundled country image. Use images with
 appropriate rights. See `static/origins/credits.txt` for the bundled map and
 photo sources. Keep the credits available when deploying static files.
+
+## Full presentation catalog
+
+For a complete development storefront with 648 orderable products, run
+`docker compose exec web python manage.py seed_showcase` after startup
+migrations. See [fake_data](fake_data/README.md) for setup, coverage and
+rerun behavior. This optional command works independently of `seed_demo`.
