@@ -40,3 +40,18 @@ presentation use a separate database with only seed_showcase.
   this dataset as a live price list or as verified product information.
 
 Verify the import with `python manage.py test catalog.tests.test_showcase`.
+
+## Local presentation photos
+
+The two seed commands prefer bundled 800 × 560 WebP photos for SKUs in
+`photos/index.json` and retain the original artwork for other items.
+These are representative photos, not verified pack shots. See photos/CREDITS.md.
+Existing installations can refresh just the original seed image records after rebuilding:
+
+```sh
+docker compose exec web python manage.py refresh_demo_photos
+```
+
+This DEBUG-only command checks the seed UUID, SKU and original primary image
+path. It leaves prior files in place and skips custom uploads and refreshed paths.
+No download, deletion, migration or reseeding is needed.

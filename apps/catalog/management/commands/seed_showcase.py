@@ -9,6 +9,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from cart.management.demo_attributes import ensure_fields
+from catalog.management.demo_photos import photo_for
 from catalog.models import CategoryModel, OriginModel, ProductImageModel, ProductModel
 from catalog.repositories import LockCategoryHierarchyRepository
 
@@ -76,8 +77,12 @@ class Command(BaseCommand):
             image = ProductImageModel(product=product, alt_text=row["alt_text"], is_primary=True)
             storage = image.image.storage
             filename = f"products/showcase/{product.pk}.webp"
+            photo = photo_for(product.sku)
+            if photo:
+                filename = f"products/showcase/photos/{product.pk}.webp"
+                image.alt_text = product.name
             if not storage.exists(filename):
-                with (DATA / row["image"]).open("rb") as source:
+                with (photo or DATA / row["image"]).open("rb") as source:
                     filename = storage.save(filename, File(source))
             image.image = filename
             images.append(image)

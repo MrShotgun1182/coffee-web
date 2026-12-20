@@ -12,6 +12,7 @@ from django.db.migrations.executor import MigrationExecutor
 from accounts import models as accounts_models
 from cart import models as cart_models
 from cart.management.demo_attributes import seed_attributes
+from catalog.management.demo_photos import photo_for
 from catalog import actions as catalog_actions
 from catalog import models as catalog_models
 from catalog import repositories as catalog_repositories
@@ -135,8 +136,11 @@ class Command(BaseCommand):
         image = catalog_models.ProductImageModel(product=product, alt_text=product.name, is_primary=True)
         storage = image.image.storage
         filename = f"products/demo/{product.pk}.{asset.rsplit('.', 1)[-1]}"
+        photo = photo_for(product.sku)
+        if photo:
+            filename = f"products/demo/photos/{product.pk}.webp"
         if not storage.exists(filename):
-            with (settings.BASE_DIR / "static" / "landing" / asset).open("rb") as source:
+            with (photo or settings.BASE_DIR / "static" / "landing" / asset).open("rb") as source:
                 filename = storage.save(filename, File(source))
         image.image = filename
         image.save()

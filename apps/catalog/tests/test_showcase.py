@@ -15,6 +15,26 @@ class ShowcaseTests(TestCase):
         with self.settings(DEBUG=False), self.assertRaises(CommandError):
             call_command("seed_showcase")
 
+    def test_photo_refresh_requires_development_settings(self):
+        with self.settings(DEBUG=False), self.assertRaises(CommandError):
+            call_command("refresh_demo_photos")
+
+    def test_refresh_only_original_seed_paths(self):
+        with TemporaryDirectory() as media, self.settings(DEBUG=True, MEDIA_ROOT=media):
+            call_command("seed_demo", catalog_only=True, stdout=StringIO())
+            beans = ProductModel.objects.get(sku="DEMO-BEANS")
+            photo = beans.images.get(is_primary=True)
+            expected = f"products/demo/photos/{beans.pk}.webp"
+            self.assertEqual(photo.image.name, expected)
+            beans.images.update(image=f"products/demo/{beans.pk}.webp")
+            milk = ProductModel.objects.get(sku="DEMO-MILK")
+            milk.images.update(image="products/custom.webp")
+            for _ in range(2):
+                call_command("refresh_demo_photos", stdout=StringIO())
+                photo.refresh_from_db()
+                self.assertEqual(photo.image.name, expected)
+                self.assertEqual(milk.images.get(is_primary=True).image.name, "products/custom.webp")
+
     def test_complete_catalog_alongside_existing_demo(self):
         with TemporaryDirectory() as media, self.settings(DEBUG=True, MEDIA_ROOT=media):
             call_command("seed_demo", catalog_only=True, stdout=StringIO())
@@ -43,6 +63,7 @@ class ShowcaseTests(TestCase):
                     self.assertEqual(photo.size, (800, 560))
                     photo.verify()
             self.assertEqual(len(files), 648)
+            self.assertGreaterEqual(sum("/photos/" in name for name in files), 72)
             for origin in OriginModel.objects.all():
                 self.assertTrue(origin.products.exists())
             self.assertTrue(previous.issubset(ProductModel.objects.values_list("pk", "name")))
