@@ -55,13 +55,21 @@
       <img class="storefront-hero-image" src="{% static 'guide/banner.webp' %}" alt="" width="660" height="310" loading="lazy">
     </section>
     <section class="guide-banner origin-banner" aria-labelledby="origin-title">
-      <div>
+      <div class="origin-heading">
         <strong>خاستگاه‌های قهوه</strong>
-        <h2 id="origin-title">سفر به سرزمین قهوه</h2>
-        <p>از عطر گل‌های اتیوپی تا طعم شکلاتی قهوه‌های برزیل، روی نقشه ببین هر دانه از کجا می‌آید و چه طعمی دارد.</p>
-        <a class="storefront-button" href="{% url 'coffee-origins' %}">کشف روی نقشه ‌ ←</a>
+        <h2 id="origin-title">قهوه‌ت از کجا میاد؟</h2>
       </div>
-      <img src="{% static 'origins/world.svg' %}" width="1000" height="640" loading="lazy" alt="">
+      <div class="origin-map" role="img" aria-label="خاستگاه‌های قهوه روی نقشه جهان، کلمبیا، برزیل، اتیوپی و کنیا">
+        <img src="{% static 'origins/world.svg' %}" width="1000" height="640" loading="lazy" alt="">
+        <span class="origin-pin co"><span>کلمبیا</span></span>
+        <span class="origin-pin br"><span>برزیل</span></span>
+        <span class="origin-pin et"><span>اتیوپی</span></span>
+        <span class="origin-pin ke"><span>کنیا</span></span>
+      </div>
+      <div class="origin-copy">
+        <p>روی نقشه یه کشور رو انتخاب کن و ببین قهوه‌ش چه طعمی داره.</p>
+        <a class="storefront-button" href="{% url 'coffee-origins' %}">کشف روی نقشه <span aria-hidden="true">←</span></a>
+      </div>
     </section>
   </main>
 {% endblock %}

@@ -71,6 +71,8 @@ class OriginTests(TestCase):
                 ProductModel.objects.update(is_active=active)
                 home = self.client.get(reverse("home"))
                 self.assertContains(home, 'href="/coffee-origins/"')
+                self.assertContains(home, "قهوه‌ت از کجا میاد؟")
+                self.assertContains(home, 'class="origin-pin ', count=4)
                 self.assertNotContains(home, "explorer.js")
                 self.assertLess(home.content.index(b'guide-title'), home.content.index(b'origin-title'))
                 self.assertContains(self.page(), "Ethiopia")
