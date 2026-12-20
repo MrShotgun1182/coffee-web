@@ -3,6 +3,7 @@ const world = explorer.querySelector(".world");
 
 if (world) {
   const panel = explorer.querySelector("article");
+  const coffees = explorer.querySelector(".origin-coffees");
   const controls = explorer.querySelector(".zoom");
   const links = [...explorer.querySelectorAll("[data-country]")];
   let scale = 1;
@@ -32,7 +33,8 @@ if (world) {
       if (signal.aborted) return;
       const next = doc.querySelector(".explorer article");
       const codes = root => [...root.querySelectorAll(".explorer nav a")].map(a => a.dataset.country).join();
-      if (!next || codes(doc) !== codes(document)) {
+      const nextCoffees = doc.querySelector(".origin-coffees");
+      if (!next || !nextCoffees || codes(doc) !== codes(document)) {
         location.assign(url);
         return;
       }
@@ -43,7 +45,8 @@ if (world) {
       }
       panel.dataset.code = next.dataset.code;
       panel.replaceChildren(...next.childNodes);
-      zoom(1.25);
+      coffees.replaceChildren(...nextCoffees.childNodes);
+      zoom(world.clientWidth < 480 ? 1 : 1.25);
     } catch (error) {
       if (!signal.aborted) location.assign(url);
     }

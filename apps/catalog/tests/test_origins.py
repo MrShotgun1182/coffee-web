@@ -44,6 +44,8 @@ class OriginTests(TestCase):
         self.et.products.add(other)
         response = self.page()
         self.assertContains(response, "<details>")
+        self.assertContains(response, 'class="origin-product"', count=2)
+        self.assertLess(response.content.index(b"</article>"), response.content.index(b"<details>"))
         for product in (self.blend, other):
             self.assertContains(response, reverse("catalog:product-detail", args=[product.pk]))
         for obj, flag in ((self.blend, "is_active"), (self.blend, "is_orderable"),

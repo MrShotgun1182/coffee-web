@@ -56,22 +56,28 @@
             <div><dt>ارتفاع کشت</dt><dd>{{ selected.elevation_min|persian_number }} تا {{ selected.elevation_max|persian_number }} متر</dd></div>
             <div><dt>فرآوری</dt><dd>{{ selected.processing }}</dd></div>
           </dl>
+        </article>
+        <section class="origin-coffees" aria-labelledby="origin-coffees-title">
+          <h2 id="origin-coffees-title">قهوه‌های {{ selected.name }}{% if products %} ({{ products|length|persian_number }}){% endif %}</h2>
           {% if products %}
             {% include "storefront/origin_product.html" with item=products.0 %}
             {% if products|length > 1 %}
               <details>
-                <summary class="storefront-button">همهٔ قهوه‌های {{ selected.name }} ({{ products|length|persian_number }})</summary>
-                {% for item in products|slice:"1:" %}
-                  {% include "storefront/origin_product.html" %}
-                {% endfor %}
+                <summary class="storefront-button">
+                  <span>نمایش همهٔ قهوه‌های {{ selected.name }}</span>
+                  <span>بستن فهرست</span>
+                </summary>
+                <div class="origin-grid">
+                  {% for item in products|slice:"1:" %}
+                    {% include "storefront/origin_product.html" %}
+                  {% endfor %}
+                </div>
               </details>
-            {% else %}
-              <a class="storefront-button" href="{% url 'catalog:product-detail' products.0.pk %}">مشاهدهٔ قهوهٔ {{ selected.name }} ←</a>
             {% endif %}
           {% else %}
             <p>فعلاً قهوه‌ای از {{ selected.name }} برای سفارش موجود نیست.</p>
           {% endif %}
-        </article>
+        </section>
       </div>
       <a class="credits" href="{% static 'origins/credits.txt' %}">منابع نقشه و تصاویر</a>
     {% else %}

@@ -1,6 +1,6 @@
 <a class="origin-product" href="{% url 'catalog:product-detail' item.pk %}">
   {% if item.primary_images %}
-    <img width="58" height="64" src="{{ item.primary_images.0.image.url }}" alt="">
+    <img loading="lazy" width="58" height="64" src="{{ item.primary_images.0.image.url }}" alt="">
   {% endif %}
-  {{ item.name }}
+  <span>{{ item.name }}</span>
 </a>
