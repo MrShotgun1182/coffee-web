@@ -80,6 +80,8 @@ def SubmitCheckoutAction(customer_id: UUID, token: str, slot_id: UUID, address: 
         items.append(OrderItemModel(
             order=order,
             product=product,
+            purchased_category=str(product.category_id),
+            purchased_product=str(product.pk),
             product_name=product.name,
             sku=product.sku,
             unit=product.unit,

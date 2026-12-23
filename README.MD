@@ -226,3 +226,10 @@ Staff with enrollment view and `loyalty.review_enrollment` can review one reques
 a time at `/admin/loyalty/enrollment/`. Check the café details and reuse the same
 verified identifier for the same business, or enter a rejection reason.
 Customer dashboard controls are pending. Ordering remains independent of enrollment.
+
+Paid deliveries and subsequent corrections refresh the league after commit.
+After a missed callback or data import, run
+`docker compose exec web python manage.py replay_league` to reconcile all orders.
+The command can be repeated. It uses recorded delivery transitions and approved
+membership dates. Older lines without a category snapshot and free-text substitutes
+do not establish category achievements. Substitute value counts toward spend.

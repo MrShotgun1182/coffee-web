@@ -82,6 +82,8 @@ class OrderModel(models.Model):
 class OrderItemModel(models.Model):
     order = models.ForeignKey(OrderModel, on_delete=models.CASCADE, related_name="items")
     product = models.ForeignKey(ProductModel, on_delete=models.SET_NULL, null=True)
+    purchased_category = models.CharField(max_length=64, blank=True)
+    purchased_product = models.CharField(max_length=64, blank=True)
     product_name = models.CharField(max_length=255)
     sku = models.CharField(max_length=80)
     unit = models.CharField(max_length=10, choices=ProductModel.Unit.choices)

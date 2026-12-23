@@ -122,3 +122,22 @@ class Audit(models.Model):
     action = models.CharField(max_length=40)
     reason = models.TextField(blank=True)
     occurred_at = models.DateTimeField(default=timezone.now)
+
+
+class Contribution(models.Model):
+    order = models.OneToOneField("orders.OrderModel", on_delete=models.PROTECT)
+    enrollment = models.ForeignKey(Enrollment, on_delete=models.PROTECT, related_name="contributions")
+    delivered_at = models.DateTimeField()
+    net_toman = models.DecimalField(max_digits=40, decimal_places=0)
+    products = models.JSONField(default=list)
+    categories = models.JSONField(default=list)
+
+
+class MissionCompletion(models.Model):
+    enrollment = models.ForeignKey(Enrollment, on_delete=models.CASCADE, related_name="completions")
+    mission_index = models.PositiveIntegerField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["enrollment", "mission_index"], name="league_mission_once"),
+        ]

@@ -8,8 +8,8 @@
 
 ## 2. Scoring and settlement
 
-- [ ] 2.1 Reconcile paid deliveries, shortages and returns with idempotent contributions and a replay command.
-- [ ] 2.2 Implement capped scoring, weekly missions and progress with Tehran calendar boundary tests.
+- [x] 2.1 Reconcile paid deliveries, shortages and returns with idempotent contributions and a replay command.
+- [x] 2.2 Implement capped scoring, weekly missions and progress with Tehran calendar boundary tests.
 - [ ] 2.3 Bind referral codes, verify first qualifying deliveries and reject duplicate or self referrals.
 - [ ] 2.4 Build deterministic standings, daily movement, cohort privacy and podium tests.
 - [ ] 2.5 Add reviewed settlement, badge history, funded awards and a correction queue with retry tests.
