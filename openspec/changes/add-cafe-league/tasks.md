@@ -2,9 +2,9 @@
 
 ## 1. Policy and enrollment
 
-- [ ] 1.1 Add season boundaries, policy snapshots, approval permissions and audit records with migration tests.
-- [ ] 1.2 Implement opt-in membership, duplicate café review, aliases and revocable display consent.
-- [ ] 1.3 Add back-office publication checks for overlapping periods, frozen rules and prize budgets.
+- [x] 1.1 Add season boundaries, policy snapshots, approval permissions and audit records with migration tests.
+- [x] 1.2 Implement opt-in membership, duplicate café review, aliases and revocable display consent.
+- [x] 1.3 Add back-office publication checks for overlapping periods, frozen rules and prize budgets.
 
 ## 2. Scoring and settlement
 

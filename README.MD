@@ -39,7 +39,7 @@ account, cart, and checkout styles.
 
 ```sh
 docker compose exec web python manage.py check
-docker compose exec web python manage.py test accounts catalog cart orders back_office
+docker compose exec web python manage.py test accounts catalog cart orders back_office loyalty
 docker compose down
 ```
 
@@ -64,7 +64,7 @@ if the old stack is running. Compose applies migrations on the new database:
 
 ```sh
 WEB_PORT=8001 docker compose -p coffee-web-accounts up --build -d
-WEB_PORT=8001 docker compose -p coffee-web-accounts exec web python manage.py test accounts catalog cart orders back_office
+WEB_PORT=8001 docker compose -p coffee-web-accounts exec web python manage.py test accounts catalog cart orders back_office loyalty
 ```
 
 Use the same project name for subsequent commands. This starts an empty
@@ -175,7 +175,7 @@ Django so the owner's session or active staff access can be checked.
 Run the full application suite after rebuilding:
 
 ```sh
-docker compose exec web python manage.py test accounts catalog cart orders back_office
+docker compose exec web python manage.py test accounts catalog cart orders back_office loyalty
 ```
 
 ### Local back-office access
@@ -211,3 +211,18 @@ For a complete development storefront with 648 orderable products, run
 `docker compose exec web python manage.py seed_showcase` after startup
 migrations. See [fake_data](fake_data/README.md) for setup, coverage and
 rerun behavior. This optional command works independently of `seed_demo`.
+
+## Café league pilot
+
+Rebuild the web image after changing Python dependencies. Run migrations before opening
+`/admin/loyalty/season/`. Staff need season view, add and change permissions to prepare
+drafts. Grant `loyalty.publish_season` separately to approvers. Enter a Jalali year and
+month, positive weekly and referral thresholds in toman, and a prize list in rank order.
+Keep the budget at zero and the list empty for badge-only seasons. A mission uses
+`{"week": 1, "categories": 3, "points": 50}` in the missions list.
+Publication freezes the entire policy.
+
+Staff with enrollment view and `loyalty.review_enrollment` can review one request at
+a time at `/admin/loyalty/enrollment/`. Check the café details and reuse the same
+verified identifier for the same business, or enter a rejection reason.
+Customer dashboard controls are pending. Ordering remains independent of enrollment.
