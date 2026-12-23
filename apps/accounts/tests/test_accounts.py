@@ -13,6 +13,18 @@ PASSWORD = "Paper-Mill-Teapot-72!"
 
 
 class AccountTests(TestCase):
+    def test_guest_login_prompt_disappears_after_sign_in(self):
+        home = reverse("home")
+        guest = self.client.get(home)
+        self.assertContains(guest, "ورود | ثبت‌نام")
+        self.assertContains(guest, "guest-hint")
+        self.assertContains(guest, "guest-login.js")
+        self.client.force_login(accounts_models.UserModel.objects.create_user("09123456789", PASSWORD))
+        member = self.client.get(home)
+        self.assertContains(member, reverse("accounts:profile"))
+        self.assertNotContains(member, "guest-login")
+        self.assertNotContains(member, "guest-hint")
+
     def test_staff_login_with_rotated_csrf(self):
         staff = accounts_models.UserModel.objects.create_superuser("09123456789", PASSWORD)
         client = Client(enforce_csrf_checks=True)

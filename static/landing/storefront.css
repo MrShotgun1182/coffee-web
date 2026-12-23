@@ -419,3 +419,93 @@ html:has(.storefront-header) {
   .origin-copy p { margin: .375rem auto 1rem; }
   .origin-copy .storefront-button { width: 100%; }
 }
+
+.guest-login {
+  position: relative;
+  margin-inline-start: auto;
+}
+
+.guest-login .storefront-button::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 5px;
+  inset-inline-start: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffcd78;
+}
+
+.guest-hint {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 10px);
+  width: max-content;
+  max-width: min(85vw, 21rem);
+  padding: .6rem .9rem;
+  border-radius: .75rem;
+  background: var(--storefront-ink);
+  color: var(--storefront-paper);
+  font-size: .875rem;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.guest-hint::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  inset-inline-end: 3rem;
+  border: 6px solid transparent;
+  border-bottom-color: var(--storefront-ink);
+}
+
+@media (max-width: 520px) {
+  .storefront-nav-links:has(.guest-login) { width: 100%; }
+  .guest-hint {
+    top: auto;
+    bottom: calc(100% + 8px);
+    max-width: calc(100vw - 11rem);
+    padding: .3rem .6rem;
+    font-size: .8125rem;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  .guest-hint::before {
+    bottom: auto;
+    top: 100%;
+    transform: rotate(180deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .guest-login .storefront-button {
+    animation: login-glow 3s ease-out infinite;
+  }
+
+  .guest-login .storefront-button::after {
+    animation: login-dot 3s ease-in-out infinite;
+  }
+
+  .guest-login .storefront-button:is(:hover, :focus),
+  .guest-login .storefront-button:is(:hover, :focus)::after {
+    animation: none;
+  }
+
+  .guest-hint { animation: hint-fade .3s 5.7s forwards; }
+}
+
+@keyframes login-glow {
+  0%, 75%, 100% { box-shadow: 0 0 0 0 transparent; }
+  25% { box-shadow: 0 0 0 4px #a63e0e33; }
+  65% { box-shadow: 0 0 0 9px transparent; }
+}
+
+@keyframes login-dot {
+  25% { transform: scale(1.35); }
+}
+
+@keyframes hint-fade {
+  to { opacity: 0; }
+}

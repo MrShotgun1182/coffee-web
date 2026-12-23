@@ -18,7 +18,17 @@
           سبد خرید{% if quick_add %} <span data-cart-count>{{ cart_count }}</span>{% endif %}
         </a>
       {% else %}
-        <a href="{% url 'accounts:login' %}">ورود</a>
+        <div class="guest-login">
+          <a href="{% url 'accounts:login' %}" class="storefront-button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="12" cy="7" r="4"/>
+              <path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2" stroke-linecap="round"/>
+            </svg>
+            ورود | ثبت‌نام
+          </a>
+          <span class="guest-hint" hidden>🎁 وارد شو و با هر خرید امتیاز بگیر!</span>
+        </div>
+        <script defer src="{% static 'landing/guest-login.js' %}"></script>
       {% endif %}
     </div>
   </nav>
