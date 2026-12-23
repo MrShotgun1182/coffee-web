@@ -1,0 +1,22 @@
+{% load club %}
+{% if eligibility.season and eligibility.status != "approved" %}
+  <section class="club-box">
+    <h2>عضویت در لیگ کافه‌ها</h2>
+    {% if eligibility.status == "pending" %}
+      <p>درخواست عضویت شما در انتظار تأیید مدیر است.</p>
+    {% elif eligibility.status == "rejected" %}
+      <p>درخواست عضویت این فصل تأیید نشد. برای پیگیری با پشتیبانی تماس بگیر.</p>
+    {% elif eligibility.status == "incomplete" %}
+      <p>برای عضویت، نام صاحب حساب، نام کافه و شماره تماس کافه رو تکمیل کن.</p>
+      <a href="?tab=account#id_full_name" class="club-action">تکمیل اطلاعات حساب</a>
+    {% endif %}
+    {% include "loyalty/rules.html" with period_season=eligibility.season %}
+    {% if eligibility.status == "eligible" %}
+      <form method="post" action="?tab=league">
+        {% csrf_token %}
+        <input type="hidden" name="season" value="{{ eligibility.season.pk }}">
+        <button class="club-action" name="action" value="join_league">درخواست عضویت در این فصل</button>
+      </form>
+    {% endif %}
+  </section>
+{% endif %}

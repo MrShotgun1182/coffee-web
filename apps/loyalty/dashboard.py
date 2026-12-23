@@ -61,6 +61,7 @@ def league_context(customer, query):
             number = toman_price(place)
         badges.append(dict(kind=award.kind, title=title, description=description,
                            number=number, period=period(source)))
+    has_awards = bool(badges) or awards.exclude(kind="prize").exists()
     if not history:
         badges.sort(key=lambda badge: list(BADGES).index(badge["kind"]))
     return {
@@ -70,6 +71,6 @@ def league_context(customer, query):
         "name": selected.profile.name or str(selected), "points": board["progress"]["points"],
         "rank": rank, "place": ORDINALS.get(rank) or (toman_price(rank) if rank else ""),
         "rows": rows if expanded else rows[:3], "total": len(rows), "expanded": expanded,
-        "history": history, "badges": badges, "count": count, "prize": prize,
+        "history": history, "has_awards": has_awards, "badges": badges, "count": count, "prize": prize,
         "gap": board.get("gap"), "days": board["remaining"].days,
     }

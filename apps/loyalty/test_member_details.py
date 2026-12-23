@@ -51,3 +51,22 @@ class MemberDetailsTests(RewardFixture, TestCase):
         self.assertEqual(self.client.post(url, data).status_code, 302)
         self.entry.refresh_from_db()
         self.assertTrue(self.entry.show_name)
+
+    def test_dashboard_renders_private_rewards_and_missions(self):
+        order = self.earn()
+        self.client.force_login(self.user)
+        url = reverse("accounts:profile") + "?tab=league"
+        page = self.client.get(url)
+        self.assertContains(page, "مأموریت این هفته")
+        self.assertContains(page, "۱ از ۱ دسته")
+        self.assertContains(page, "۵۰ امتیاز قابل استفاده")
+        self.assertContains(page, "۲۵٬۰۰۰ تومان تخفیف")
+        self.assertContains(page, order.number)
+        self.assertContains(page, self.entry.alias.hex)
+        self.assertContains(page, "ریز امتیازهای لیگ")
+        self.client.force_login(UserModel.objects.create_user("09125551112"))
+        other = self.client.get(url)
+        self.assertNotContains(other, order.number)
+        self.assertNotContains(other, self.entry.alias.hex)
+        self.assertNotContains(other, "۵۰ امتیاز قابل استفاده")
+        self.assertContains(other, "تکمیل اطلاعات حساب")

@@ -1,0 +1,11 @@
+<details class="club-fold">
+  <summary>تنظیمات نمایش نام کافه</summary>
+  <form method="post" action="?tab=league">
+    {% csrf_token %}
+    <input type="hidden" name="alias" value="{{ entry.alias }}">
+    <label><input type="radio" name="show_name" value="no" {% if not entry.show_name %}checked{% endif %}> نام مستعار ({{ entry }})</label>
+    <label><input type="radio" name="show_name" value="yes" {% if entry.show_name %}checked{% endif %}> نام کافه ({{ name }})</label>
+    <p class="club-note">با انتخاب نام مستعار، نام کافه از جدول فصل‌های قبلی هم پنهان می‌شه.</p>
+    <button class="club-action" name="action" value="league_consent">ذخیره تنظیمات</button>
+  </form>
+</details>

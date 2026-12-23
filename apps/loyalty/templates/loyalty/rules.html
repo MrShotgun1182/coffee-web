@@ -1,0 +1,17 @@
+{% load club catalog_display %}
+<details class="club-fold">
+  <summary>شرایط عضویت و قوانین فصل</summary>
+  {% with policy=period_season.snapshot %}
+    <p>از {{ period_season.starts_at|local_day }} تا {{ period_season.ends_at|deadline }} به وقت تهران</p>
+    <p>عضویت اختیاریه. برای هر کافه فقط یک حساب با مشخصات کامل و تأیید مدیر پذیرفته می‌شه. نام کافه فقط با رضایت شما نمایش داده می‌شه.</p>
+    <p>خریدهای پرداخت‌شده از زمان تأیید عضویت بر اساس تاریخ تحویل، پس از کسر تخفیف و کسری محاسبه می‌شن.</p>
+    <p>برای هر {{ policy.rules.spend_unit|toman_price }} تومان خرید، {{ policy.rules.spend_points|toman_price }} امتیاز لیگ تا سقف {{ policy.rules.spend_cap|toman_price }} امتیاز.</p>
+    <p>حداقل خرید هفتگی {{ policy.weekly_minimum|toman_price }} تومان از شنبه تا جمعه. هر هفته فعال {{ policy.rules.weekly_points|toman_price }} امتیاز تا {{ policy.rules.week_limit|toman_price }} هفته.</p>
+    <p>حداقل اولین خرید کافه دعوت‌شده {{ policy.referral_minimum|toman_price }} تومان. سقف دعوت امتیازدار {{ policy.rules.referral_limit|toman_price }} کافه و سقف امتیاز مأموریت‌ها {{ policy.rules.mission_cap|toman_price }} امتیازه.</p>
+    <p>در امتیاز برابر، تعداد هفته‌های فعال، زمان اولین تحویل و سپس ترتیب عضویت رتبه رو تعیین می‌کنن.</p>
+    {% if policy.prize_budget and policy.prizes %}
+      <p>حداقل تعداد کافه‌ها برای جایزه {{ policy.minimum_participants|toman_price }} کافه است.</p>
+      {% for amount in policy.prizes %}<p>رتبه {{ forloop.counter|toman_price }} · {{ amount|toman_price }} تومان</p>{% endfor %}
+    {% else %}<p>این فصل فقط نشان داره و جایزه نقدی نداره.</p>{% endif %}
+  {% endwith %}
+</details>

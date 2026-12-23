@@ -1,0 +1,29 @@
+{% load club catalog_display %}
+<div class="club-pair">
+  <section class="club-box">
+    <h2>مأموریت این هفته</h2>
+    {% for goal in missions %}
+      {% if goal.current %}
+        <div class="club-line"><b>خرید از {{ goal.target|toman_price }} دسته کالا</b><strong>{{ goal.points|toman_price }} امتیاز لیگ</strong></div>
+        <progress value="{{ goal.achieved }}" max="{{ goal.target }}" aria-label="تعداد دسته‌های خریداری‌شده"></progress>
+        <p>{{ goal.achieved|toman_price }} از {{ goal.target|toman_price }} دسته · تا {{ goal.end|local_day }}{% if goal.achieved == goal.target %} · تکمیل شد{% endif %}</p>
+      {% elif forloop.first %}<p>این هفته مأموریتی تعیین نشده.</p>{% endif %}
+    {% empty %}<p>این هفته مأموریتی تعیین نشده.</p>{% endfor %}
+    <p class="club-note">فقط سفارش‌های پرداخت و تحویل‌شده حساب می‌شن.</p>
+    {% if missions|length > 1 %}
+      <details class="club-fold"><summary>همه مأموریت‌های فصل</summary>
+        {% for goal in missions %}<p>{{ goal.start|local_day }} تا {{ goal.end|local_day }} · {{ goal.achieved|toman_price }} از {{ goal.target|toman_price }} دسته · {{ goal.points|toman_price }} امتیاز</p>{% endfor %}
+      </details>
+    {% endif %}
+    {% include "loyalty/rules.html" with period_season=season %}
+  </section>
+  <section class="club-box">
+    <h2>دعوت از کافه‌ها</h2>
+    <p>{{ invitations.verified|toman_price }} دعوت تأییدشده · {{ invitations.pending|toman_price }} دعوت در انتظار تأیید</p>
+    <p class="club-note">با اولین تحویل واجد شرایط و تأیید مدیر، تا سقف {{ season.snapshot.rules.referral_limit|toman_price }} دعوت، برای هر کافه {{ season.snapshot.rules.referral_points|toman_price }} امتیاز لیگ می‌گیری.</p>
+    <a class="club-action" href="{{ invite_path }}" id="invite-link">لینک دعوت</a>
+    <span role="status" id="invite-status"></span>
+    <input id="manual-link" aria-label="لینک دعوت" dir="ltr" readonly hidden>
+    {% include "loyalty/consent.html" %}
+  </section>
+</div>

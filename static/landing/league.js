@@ -21,3 +21,25 @@ if (countdown) {
   }
   tick();
 }
+
+const invite = document.getElementById("invite-link");
+if (invite) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "club-action";
+  button.textContent = "کپی لینک دعوت";
+  invite.replaceWith(button);
+  button.addEventListener("click", async () => {
+    const status = document.getElementById("invite-status");
+    try {
+      await navigator.clipboard.writeText(invite.href);
+      status.textContent = "لینک کپی شد.";
+    } catch {
+      const field = document.getElementById("manual-link");
+      field.value = invite.href;
+      field.hidden = false;
+      field.select();
+      status.textContent = "لینک رو دستی کپی کن.";
+    }
+  });
+}

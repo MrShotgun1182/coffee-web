@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% load static catalog_display %}
+{% load static catalog_display club %}
 {% block language %}fa{% endblock %}
 {% block direction %}rtl{% endblock %}
-{% block title %}نتایج لیگ کافه‌ها | {{ site_name_fa }}{% endblock %}
+{% block title %}باشگاه کافه‌ها | {{ site_name_fa }}{% endblock %}
 {% block body_class %}storefront{% endblock %}
 {% block stylesheets %}
   <link rel="stylesheet" href="{% static 'landing/storefront.css' %}">
@@ -14,7 +14,7 @@
 <main class="storefront-main dashboard league" id="storefront-content">
   {% include "accounts/tabs.html" %}
   <div class="top">
-    <h1>نتایج لیگ کافه‌ها</h1>
+    <h1>{% if final %}نتایج لیگ کافه‌ها{% else %}باشگاه کافه‌ها{% endif %}</h1>
     {% if seasons %}
       <details class="season">
         <summary aria-label="انتخاب فصل، {{ period }}">{{ period }}</summary>
@@ -26,6 +26,8 @@
       </details>
     {% endif %}
   </div>
+  {% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+  {% include "loyalty/membership.html" %}
   {% if season %}
   <section class="banner">
     <p>{% if final %}نتیجه نهایی فصل{% elif active %}فصل جاری · <time data-end="{{ season.ends_at|date:'c' }}">{{ days|toman_price }} روز تا پایان فصل</time>{% else %}در انتظار تأیید نتایج{% endif %}{% if total %} · {{ total|toman_price }} کافه{% endif %}</p>
@@ -34,6 +36,19 @@
     {% if prize %}<p>جایزه این فصل شما {{ prize|toman_price }} تومان</p>{% endif %}
     {% if active and gap %}<p>برای عبور از رتبه بالاتر {{ gap|toman_price }} امتیاز نیاز داری.</p>{% endif %}
   </section>
+  {% if active %}{% include "loyalty/progress.html" %}{% endif %}
+  {% include "loyalty/rewards.html" %}
+  <details class="club-fold">
+    <summary>ریز امتیازهای لیگ · {{ period }}</summary>
+    {% for kind, value in score_details.components.items %}
+      <div class="club-line"><span>{{ kind|score_label }}</span><b>{{ value|toman_price }} امتیاز</b></div>
+    {% endfor %}
+    {% for week, spend in score_details.weekly.items %}
+      <p>خرید واجد شرایط هفته {{ week|toman_price }} · {{ spend|toman_price }} تومان</p>
+    {% endfor %}
+  </details>
+  {% if not active %}{% include "loyalty/consent.html" %}{% endif %}
+  {% if not active or has_awards or history %}
   <div class="title" id="badges">
     <h2>{% if history %}همه نشان‌های من{% else %}نشان‌های این فصل{% endif %}</h2>
     <a href="?tab=league&amp;season={{ season.pk }}&amp;all={{ expanded|yesno:'1,0' }}&amp;history={{ history|yesno:'0,1' }}#badges">{% if history %}فقط این فصل{% else %}همه نشان‌های من{% endif %}</a>
@@ -53,6 +68,7 @@
       <p>{% if final or history %}هنوز نشانی ثبت نشده.{% else %}نشان‌ها پس از تأیید نتایج فصل ثبت می‌شن.{% endif %}</p>
     {% endfor %}
   </div>
+  {% endif %}
   {% if total %}
     <div class="title" id="ranking">
       <h2>{% if final %}جدول نهایی{% else %}جدول رتبه‌بندی{% endif %}</h2>
@@ -75,7 +91,8 @@
   {% endif %}
   {% if active %}<script defer src="{% static 'landing/league.js' %}"></script>{% endif %}
   {% else %}
-    <p>هنوز فصلی با عضویت تأییدشده برای نمایش نداری.</p>
+    {% if not eligibility.season %}<p>هنوز فصلی با عضویت تأییدشده برای نمایش نداری.</p>{% endif %}
+    {% include "loyalty/rewards.html" %}
   {% endif %}
 </main>
 {% endblock %}

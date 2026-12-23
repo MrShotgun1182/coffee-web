@@ -1,0 +1,18 @@
+{% load club catalog_display %}
+<section class="club-box">
+  <h2>امتیاز خرید</h2>
+  {% for wallet in rewards.balances %}
+    <p><b>{{ wallet.available|toman_price }} امتیاز قابل استفاده · {{ wallet.value|toman_price }} تومان تخفیف</b></p>
+    <p class="club-note">{% if wallet.expired %}منقضی شده{% else %}مهلت استفاده{% endif %} · {{ wallet.expires|deadline }}</p>
+    {% if not wallet.expired %}<p class="club-note">حداقل سفارش {{ wallet.minimum|toman_price }} تومان · سقف تخفیف {{ wallet.max_percent|toman_price }}٪ · مبلغ دقیق در ثبت سفارش مشخص می‌شه.</p>{% endif %}
+  {% empty %}<p class="club-note">فعلاً امتیاز خرید فعالی نداری. امتیاز لیگ فقط برای رتبه‌بندیه.</p>{% endfor %}
+  <details class="club-fold">
+    <summary>تاریخچه امتیاز خرید</summary>
+    {% for event in rewards.events %}
+      <div class="club-line">
+        <span>{{ event.kind|event_label }} · {{ event.recorded_at|local_day }}<br>سفارش <bdi>{{ event.order__number }}</bdi></span>
+        <bdi dir="ltr">{% if event.points > 0 %}+{% endif %}{{ event.points|toman_price }}</bdi>
+      </div>
+    {% empty %}<p>هنوز تراکنشی ثبت نشده.</p>{% endfor %}
+  </details>
+</section>
