@@ -12,7 +12,7 @@
 - [x] 2.2 Implement capped scoring, weekly missions and progress with Tehran calendar boundary tests.
 - [x] 2.3 Bind referral codes, verify first qualifying deliveries and reject duplicate or self referrals.
 - [x] 2.4 Build deterministic standings, daily movement, cohort privacy and podium tests.
-- [ ] 2.5 Add reviewed settlement, badge history, funded awards and a correction queue with retry tests.
+- [x] 2.5 Add reviewed settlement, badge history, funded awards and a correction queue with retry tests.
 
 ## 3. Purchase benefits
 

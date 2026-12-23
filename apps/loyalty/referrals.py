@@ -6,7 +6,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from orders.models import OrderModel
-from .models import Audit, Enrollment, Referral
+from .models import Audit, Enrollment, Referral, Season, Settlement
 from .services import authorize, require_open
 
 
@@ -57,6 +57,9 @@ def verify(actor, referral_id):
     if referral.verified_at:
         return referral
     inviter = referral.inviter
+    Season.objects.select_for_update().get(pk=inviter.season_id)
+    if Settlement.objects.filter(season=inviter.season, finalized_at__isnull=False).exists():
+        raise ValidationError("Season already finalized.")
     member = Enrollment.objects.filter(
         season=inviter.season, profile__user_id=referral.invitee_id, approved_at__isnull=False,
     ).first()

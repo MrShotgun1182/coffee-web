@@ -43,6 +43,13 @@ def merchandise(order):
 @transaction.atomic
 def reconcile(order_id):
     order = OrderModel.objects.select_for_update().get(pk=order_id)
+    from .settlement import flag_changes
+
+    update_contribution(order)
+    flag_changes(order.customer_id)
+
+
+def update_contribution(order):
     delivered = delivery_time(order)
     existing = Contribution.objects.filter(order=order)
     old = existing.values_list("enrollment_id", flat=True).first()

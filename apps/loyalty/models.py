@@ -164,3 +164,38 @@ class DailyRank(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["day", "enrollment"], name="one_daily_league_rank"),
         ]
+
+
+class Settlement(models.Model):
+    season = models.OneToOneField(Season, on_delete=models.PROTECT)
+    results = models.JSONField()
+    reviewed_at = models.DateTimeField()
+    finalized_at = models.DateTimeField(null=True)
+
+    class Meta:
+        permissions = [("settle_season", "Can review and finalize league results")]
+
+
+class Award(models.Model):
+    enrollment = models.ForeignKey(Enrollment, on_delete=models.PROTECT, related_name="awards")
+    kind = models.CharField(max_length=32)
+    amount_toman = models.PositiveBigIntegerField(default=0)
+    granted_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["enrollment", "kind"], name="league_award_once"),
+        ]
+
+
+class Correction(models.Model):
+    settlement = models.ForeignKey(Settlement, on_delete=models.PROTECT)
+    proposed = models.JSONField()
+    detected_at = models.DateTimeField(auto_now_add=True)
+    reviewed_at = models.DateTimeField(null=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["settlement"], condition=models.Q(reviewed_at__isnull=True),
+                                    name="one_pending_league_correction"),
+        ]

@@ -243,3 +243,17 @@ Schedule `docker compose exec -T web python manage.py close_league_day` at 00:00
 Asia/Tehran. It captures the previous day's ranks within five minutes of midnight,
 excluding new-day deliveries and verifications. No movement is shown if yesterday's
 snapshot is missing or fewer than ten cafés qualified. Scheduling is external.
+
+### League settlement
+
+After the Tehran month closes, staff with `loyalty.settle_season` call
+`review_results(actor, season_id)` in `loyalty.settlement`. Inspect the returned
+results, then pass the same review timestamp to
+`finalize(actor, season_id, reviewed_at=review.reviewed_at)`. Repeat review if
+the underlying results changed. Prize records represent entitlements only.
+No transfer is made. Read a member's awards through `award_history(customer)`.
+
+Inspect `Correction.objects.filter(reviewed_at=None)` after a late order correction.
+To preserve the original outcome, call
+`retain_results(actor, correction_id, reason=reason, proposed=reviewed_proposal)`.
+Corrections never automatically change winners or issue replacement prizes.

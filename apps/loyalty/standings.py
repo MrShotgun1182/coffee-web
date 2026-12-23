@@ -5,7 +5,7 @@ from django.db import transaction
 from django.db.models import Min, Prefetch
 from django.utils import timezone
 
-from .models import Contribution, DailyRank, Enrollment, Referral, Season
+from .models import Contribution, DailyRank, Enrollment, Referral, Season, Settlement
 from .scoring import progress
 from .services import public_identity
 
@@ -49,8 +49,20 @@ def record_close(season_id, day):
 def standings(customer, season):
     viewer = Enrollment.objects.get(season=season, profile__user=customer, approved_at__isnull=False)
     now = timezone.now()
-    result = dict(progress=progress(viewer), remaining=max(timedelta(), season.ends_at - now))
-    scores = ranked(season)
+    final = Settlement.objects.filter(season=season, finalized_at__isnull=False).first()
+    if final:
+        own = final.results[str(viewer.pk)]["progress"]
+        own["weekly"] = {int(k): v for k, v in own["weekly"].items()}
+        members = Enrollment.objects.in_bulk(map(int, final.results))
+        scores = [
+            (members[int(key)], row["progress"])
+            for key, row in sorted(final.results.items(), key=lambda pair: pair[1]["rank"] or 0)
+            if row["rank"]
+        ]
+    else:
+        own = progress(viewer)
+        scores = ranked(season)
+    result = dict(progress=own, remaining=max(timedelta(), season.ends_at - now))
     if len(scores) < 10:
         return result
     yesterday = now.astimezone(TEHRAN).date() - timedelta(days=1)
