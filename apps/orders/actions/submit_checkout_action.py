@@ -7,6 +7,8 @@ from django.utils import timezone
 from cart import repositories as cart_repositories
 from cart import services as cart_services
 from cart.models import CartLineModel, CartModel
+from loyalty.checkout import apply_discount, reserve_quote
+from loyalty.rewards import redeem
 from orders.models import OrderItemModel, OrderModel
 from orders.repositories.checkout_repository import LockCheckoutInputsRepository
 from orders.services.checkout_review_service import (
@@ -23,7 +25,8 @@ def _cart_changed() -> ValidationError:
 
 
 @transaction.atomic
-def SubmitCheckoutAction(customer_id: UUID, token: str, slot_id: UUID, address: str) -> OrderModel:
+def SubmitCheckoutAction(customer_id: UUID, token: str, slot_id: UUID, address: str, *,
+                         use_rewards=False) -> OrderModel:
     review = ReadCheckoutReviewService(customer_id, token)
     try:
         cart = cart_repositories.LockCartRepository(customer_id)
@@ -57,8 +60,11 @@ def SubmitCheckoutAction(customer_id: UUID, token: str, slot_id: UUID, address: 
             code="delivery_changed",
         )
 
+    hold = reserve_quote(customer_id, review, summary) if use_rewards else None
+    discount = hold.discount if hold else 0
+    payable = int(summary.total_toman) - discount
     bank_settings = GetBankSettings()
-    payment_error = PaymentPrerequisiteError(summary.total_toman, bank_settings)
+    payment_error = PaymentPrerequisiteError(payable, bank_settings)
     if payment_error:
         raise ValidationError(payment_error, code="payment_unavailable")
 
@@ -71,7 +77,8 @@ def SubmitCheckoutAction(customer_id: UUID, token: str, slot_id: UUID, address: 
         delivery_window_label=slot.label,
         delivery_window_start=slot.start_time,
         delivery_window_end=slot.end_time,
-        total_toman=summary.total_toman,
+        total_toman=payable,
+        discount_toman=discount,
         bank_destination=bank_settings.snapshot(),
     )
     items = []
@@ -90,6 +97,9 @@ def SubmitCheckoutAction(customer_id: UUID, token: str, slot_id: UUID, address: 
             unit_price_toman=product.sale_price_toman,
             amount_toman=row.amount_toman,
         ))
+    apply_discount(order, items)
     OrderItemModel.objects.bulk_create(items)
+    if hold:
+        redeem(order.pk)
     CartLineModel.objects.filter(cart=cart).delete()
     return order

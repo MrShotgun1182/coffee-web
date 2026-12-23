@@ -273,4 +273,4 @@ The campaign lock serializes grants and reservations. Grants are per order and
 require full funding. Reservations last at most 15 minutes or until campaign expiry,
 whichever comes first. The append-only ledger retains expired history. A reversal
 after redemption offsets subsequent earnings in the same campaign without a cash
-charge. Customer checkout integration is pending.
+charge. Checkout uses a signed quote with explicit opt-in. The earliest-expiring eligible balance is offered first. The order and invoice retain the net amount and the discount. Partial shortages restore whole points cumulatively, and cancellation restores the remainder. Schedule `docker compose exec -T web python manage.py replay_league` after the 20:00 Tehran receipt cutoff to restore points on expired unpaid orders. Receipts under review keep their discount.

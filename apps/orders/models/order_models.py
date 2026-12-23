@@ -30,6 +30,7 @@ class OrderQuerySet(models.QuerySet):
 
 
 class OrderModel(models.Model):
+    discount_toman = models.PositiveBigIntegerField(default=0)
     class Status(models.TextChoices):
         AWAITING_PAYMENT = "awaiting_payment", "در انتظار پرداخت"
         READY_FOR_SOURCING = "ready_for_sourcing", "آماده برای تأمین"
@@ -80,6 +81,7 @@ class OrderModel(models.Model):
 
 
 class OrderItemModel(models.Model):
+    discount_toman = models.PositiveBigIntegerField(default=0)
     order = models.ForeignKey(OrderModel, on_delete=models.CASCADE, related_name="items")
     product = models.ForeignKey(ProductModel, on_delete=models.SET_NULL, null=True)
     purchased_category = models.CharField(max_length=64, blank=True)

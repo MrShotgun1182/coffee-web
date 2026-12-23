@@ -63,10 +63,12 @@
               <p class="text-sm text-slate-700">کد کالا <bdi>{{ item.sku }}</bdi>، {{ item|persian_unit }}</p>
               <p class="text-sm text-slate-700">قیمت واحد <bdi>{{ item.unit_price_toman|toman_price }}</bdi> تومان</p>
             </div>
+            {% if item.discount_toman %}<span>سهم تخفیف {{ item.discount_toman|toman_price }} تومان</span>{% endif %}
             <span><bdi>{{ item.amount_toman }}</bdi> تومان</span>
           </li>
         {% endfor %}
       </ul>
+      {% if order.discount_toman %}<p>تخفیف امتیاز خرید {{ order.discount_toman|toman_price }} تومان</p>{% endif %}
       <p class="flex flex-wrap justify-between gap-2 font-extrabold">
         <span>مبلغ کل</span><span><bdi>{% if order.invoice %}{{ order.invoice.total_toman }}{% else %}{{ order.total_toman }}{% endif %}</bdi> تومان</span>
       </p>

@@ -26,6 +26,7 @@ class ShortageResolutionModel(models.Model):
 
 
 class ShortageLineModel(models.Model):
+    discount_toman = models.PositiveBigIntegerField(default=0)
     resolution = models.ForeignKey(ShortageResolutionModel, on_delete=models.PROTECT, related_name="lines")
     original_item = models.ForeignKey(OrderItemModel, on_delete=models.PROTECT)
     unavailable_quantity = models.DecimalField(max_digits=18, decimal_places=3)

@@ -4,6 +4,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Sum
 
+from loyalty.checkout import restore_points
 from cart.services.cart_amount_service import CalculateLineAmountService
 from orders.models import ManualReturnModel, OrderModel, ShortageLineModel, ShortageResolutionModel
 
@@ -106,7 +107,14 @@ def ResolveShortageAction(order_id, actor, *, revision, return_revision, outcome
         raise ValidationError("دست‌کم یک کالای جایگزین ثبت کنید.")
     if outcome == ShortageResolutionModel.Outcome.PARTIAL and not any(line.final_quantity for line in snapshots):
         raise ValidationError("برای سفارش بدون اقلام نهایی، لغو کل سفارش را انتخاب کنید.")
-    final_total = sum(int(line.final_amount_toman) + int(line.substitute_total_toman) for line in snapshots)
+    final_total = retained = 0
+    for line in snapshots:
+        original = line.original_item
+        value = int(line.final_amount_toman) + int(line.substitute_total_toman)
+        if original.amount_toman:
+            line.discount_toman = original.discount_toman * value // int(original.amount_toman)
+        retained += line.discount_toman
+        final_total += value - line.discount_toman
     if final_total > summary.paid:
         raise ValidationError("بهای اقلام نهایی نمی‌تواند از مبلغ پرداخت‌شده بیشتر باشد.")
     if summary.paid - final_total < summary.returned:
@@ -118,6 +126,8 @@ def ResolveShortageAction(order_id, actor, *, revision, return_revision, outcome
     for line in snapshots:
         line.resolution = resolution
     ShortageLineModel.objects.bulk_create(snapshots)
+    if order.discount_toman:
+        restore_points(order, retained)
     return resolution
 
 

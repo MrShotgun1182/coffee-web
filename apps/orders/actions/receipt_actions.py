@@ -80,7 +80,8 @@ def ReviewReceiptAction(order_id, receipt_id, reviewer, decision, reason=""):
             if reviewed_at < original_start
             else OrderModel.Status.NEEDS_COORDINATION
         )
-        InvoiceModel.objects.create(order=order, issued_at=reviewed_at, total_toman=order.total_toman)
+        InvoiceModel.objects.create(order=order, issued_at=reviewed_at, total_toman=order.total_toman,
+                                    discount_toman=order.discount_toman)
     else:
         order.payment_status = OrderModel.PaymentStatus.REJECTED
     order.save(update_fields=["status", "payment_status"])

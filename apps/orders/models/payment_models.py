@@ -80,6 +80,7 @@ def GenerateInvoiceNumber():
 
 
 class InvoiceModel(models.Model):
+    discount_toman = models.PositiveBigIntegerField(default=0)
     order = models.OneToOneField("orders.OrderModel", on_delete=models.PROTECT, related_name="invoice")
     number = models.CharField(max_length=40, unique=True, default=GenerateInvoiceNumber, editable=False)
     issued_at = models.DateTimeField()

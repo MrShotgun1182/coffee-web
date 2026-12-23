@@ -1,0 +1,395 @@
+:root {
+  --accent: #a63e0e;
+  --line: #e4cdb7;
+  --light: #fff9f1;
+  --sub: #715445;
+}
+main {
+  max-width: 1180px;
+  padding: 24px 36px 48px;
+  margin: auto;
+}
+header .storefront-nav {
+  max-width: 1180px;
+  padding-inline: 36px;
+}
+header {
+  border-bottom: 1px solid var(--line);
+}
+.hero {
+  border-radius: 18px;
+  padding: 23px 34px 26px;
+  color: #fff4e3;
+  background:
+    linear-gradient(to left, #361b0e 0%, #44210ff7 37%, #34180424 78%),
+    url("storefront-beans.webp") left 52% / 74% auto no-repeat,
+    #361b0e;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1,
+h2 {
+  font-family: Estedad;
+}
+h1 {
+  font-size: 35px;
+  margin: 9px 0 0;
+}
+.steps {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: #edd1b6;
+}
+.steps b {
+  color: white;
+}
+.steps i {
+  width: 26px;
+  height: 1px;
+  background: #d3ac88;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 1.26fr 1fr;
+  gap: clamp(32px, 5vw, 72px);
+  align-items: start;
+  margin-top: 27px;
+}
+aside {
+  background: var(--light);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 23px 26px;
+  box-shadow: 0 6px 20px #6b331807;
+}
+h2 {
+  font-size: 21px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+svg {
+  width: 24px;
+  height: 24px;
+  color: var(--accent);
+  flex: none;
+}
+section {
+  padding: 21px 0;
+  border-bottom: 1px solid var(--line);
+}
+section:first-of-type {
+  padding-top: 12px;
+}
+section:last-child {
+  border: 0;
+}
+label {
+  cursor: pointer;
+}
+textarea,
+button {
+  font: inherit;
+  color: inherit;
+}
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  background: var(--light);
+  border: 1px solid #d5b99f;
+  padding: 14px 16px;
+  resize: vertical;
+  min-height: 94px;
+  border-radius: 12px;
+}
+.sub {
+  font-size: 14px;
+  color: var(--sub);
+  margin-top: 9px;
+  line-height: 1.8;
+}
+.flex,
+.item,
+.reward {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.date {
+  font-size: 15px;
+  margin-top: 15px;
+}
+.slots {
+  display: flex;
+  gap: 12px;
+  margin-top: 13px;
+}
+.slots label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #dbbfa6;
+  border-radius: 11px;
+  padding: 13px 4px;
+  background: #fff8ef;
+}
+.slots label:has(:checked) {
+  background: #fbe2cd;
+  border-color: var(--accent);
+  color: #89300a;
+  font-weight: 800;
+  box-shadow: inset 0 0 0 0.5px var(--accent);
+}
+input {
+  accent-color: var(--accent);
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.edit {
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.item {
+  margin: 16px 0;
+  gap: 13px;
+}
+.item img {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 11px;
+}
+.item div {
+  flex: 1;
+}
+.item small,
+.reward small {
+  color: var(--sub);
+  display: block;
+  font-size: 13px;
+  margin-top: 3px;
+}
+.item strong,
+.line {
+  font-size: 15px;
+}
+.item strong {
+  font-weight: 600;
+}
+.reward {
+  padding: 15px;
+  background: #f6e8d7;
+  border-radius: 12px;
+  gap: 10px;
+  margin: 20px 0 16px;
+}
+.reward span {
+  flex: 1;
+}
+.reward svg {
+  width: 28px;
+  height: 28px;
+}
+.reward input {
+  appearance: none;
+  cursor: pointer;
+  width: 42px;
+  height: 24px;
+  border-radius: 30px;
+  background: #957f6c;
+  padding: 3px;
+}
+.reward input:checked {
+  background: var(--accent);
+}
+.reward input:before {
+  content: "";
+  display: block;
+  width: 18px;
+  height: 18px;
+  background: white;
+  border-radius: 50%;
+}
+.reward input:checked:before {
+  transform: translateX(-18px);
+}
+.line {
+  margin: 10px 0;
+}
+.off {
+  color: #32604c;
+}
+.sum {
+  padding: 15px 0 0;
+  border-top: 1px dashed #cda989;
+  font-weight: 800;
+  font-size: 17px;
+}
+.sum strong {
+  font-size: 21px;
+}
+button.pay {
+  border: 0;
+  width: 100%;
+  margin: 16px 0 0;
+  border-radius: 12px;
+  font-weight: 800;
+  height: 52px;
+  background: var(--accent);
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+button.pay svg {
+  color: white;
+  width: 21px;
+}
+.foot {
+  text-align: center;
+  font-size: 13px;
+  color: var(--sub);
+  margin: 10px 0 0;
+}
+[hidden] {
+  display: none;
+}
+@media (max-width: 850px) {
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin-top: 12px;
+  }
+  main {
+    max-width: 630px;
+    padding: 16px 15px 32px;
+  }
+  header .storefront-nav {
+    padding-inline: 15px;
+  }
+  .hero {
+    padding: 18px 20px;
+    background-size: cover, cover;
+  }
+  .steps {
+    font-size: 12px;
+    gap: 7px;
+  }
+  .steps i {
+    width: 15px;
+  }
+  h1 {
+    font-size: 27px;
+  }
+  h2 {
+    font-size: 19px;
+  }
+  section {
+    padding: 16px 0;
+  }
+  textarea {
+    margin-top: 11px;
+    min-height: 80px;
+    padding: 11px;
+  }
+  aside {
+    padding: 18px 15px;
+  }
+  .slots {
+    gap: 8px;
+  }
+  .slots label {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .item {
+    gap: 9px;
+    font-size: 14px;
+  }
+  .item img {
+    width: 48px;
+    height: 48px;
+  }
+  .item strong {
+    font-size: 13px;
+  }
+  .reward {
+    padding: 12px;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .reward small,
+  .item small {
+    font-size: 12px;
+  }
+  .sum strong {
+    font-size: 18px;
+  }
+  .sum {
+    font-size: 15px;
+  }
+  .storefront-nav-links {
+    font-size: 13px;
+  }
+  .date {
+    margin-top: 10px;
+  }
+}
+main {
+  overflow-wrap: anywhere;
+}
+.slots,
+.flex {
+  flex-wrap: wrap;
+}
+.slots label {
+  min-width: 132px;
+}
+.item img,
+.reward input {
+  flex-shrink: 0;
+}
+.item strong {
+  max-width: 45%;
+}
+.item .placeholder {
+  object-fit: contain;
+  background: var(--storefront-cream);
+  padding: 10px;
+}
+[role="alert"] {
+  color: #932410;
+  margin-block: 12px;
+}
+.notice {
+  white-space: pre-line;
+}
+button.pay:hover {
+  background: var(--storefront-accent-hover);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.steps a,
+.edit {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -10px;
+}

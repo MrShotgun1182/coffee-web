@@ -29,9 +29,10 @@ def SlotDetailsService(slot: DeliverySlotModel) -> list[str]:
     return [slot.label, slot.start_time.isoformat(), slot.end_time.isoformat()]
 
 
-def SignCheckoutReviewService(customer_id: UUID, cart: CartSummary, options: DeliveryOptions) -> str:
+def SignCheckoutReviewService(customer_id: UUID, cart: CartSummary, options: DeliveryOptions, *, reward=None) -> str:
     return signing.dumps({
         "customer": str(customer_id),
+        "reward": reward,
         "attempt": str(uuid4()),
         "cart": CartFingerprintService(cart),
         "date": options.date.isoformat(),

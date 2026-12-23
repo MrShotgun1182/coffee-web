@@ -17,8 +17,8 @@
 ## 3. Purchase benefits
 
 - [x] 3.1 Implement disabled-by-default funding rules, reservations, expiry and immutable ledger adjustments.
-- [ ] 3.2 Integrate optional redemption with checkout, receipt, invoice, cancellation and partial returns.
-- [ ] 3.3 Test parallel checkouts, budget exhaustion, double refunds and disabled-mode compatibility.
+- [x] 3.2 Integrate optional redemption with checkout, receipt, invoice, cancellation and partial returns.
+- [x] 3.3 Test parallel checkouts, budget exhaustion, double refunds and disabled-mode compatibility.
 
 ## 4. Customer experience and verification
 

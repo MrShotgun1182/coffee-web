@@ -3,6 +3,7 @@ from uuid import UUID
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
+from django.db.models import Prefetch, prefetch_related_objects
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -12,6 +13,9 @@ from django.views.decorators.http import require_http_methods, require_safe
 from orders.actions.shortage_actions import GetShortageSummary
 from orders.actions.receipt_actions import SetLegacyBankDestination, SubmitReceiptAction
 
+from catalog.models import ProductImageModel
+from catalog.templatetags.catalog_display import PERSIAN_DIGITS
+from loyalty.checkout import estimates, jalali, offer
 from cart.actions import ViewCartAction
 from orders.actions.submit_checkout_action import SubmitCheckoutAction
 from orders.forms import CheckoutForm, ReceiptUploadForm
@@ -33,6 +37,7 @@ def CheckoutView(request: HttpRequest) -> HttpResponse:
         try:
             order = SubmitCheckoutAction(
                 request.user.pk, form.cleaned_data["review"], form.cleaned_data["slot"], form.cleaned_data["address"],
+                use_rewards=request.POST.get("use_rewards") == "1",
             )
         except ValidationError as error:
             if error.code != "payment_unavailable":
@@ -51,18 +56,28 @@ def CheckoutView(request: HttpRequest) -> HttpResponse:
     options = GetDeliveryOptionsService(timezone.now())
     bank_settings = GetBankSettings()
     payment_error = PaymentPrerequisiteError(cart.total_toman, bank_settings)
-    if options.slots and not payment_error:
-        form.fields["slot"].widget.choices = [
-            ("", "انتخاب کنید"),
-            *(
-                (slot.pk, f"{slot.label} | {slot.start_time.isoformat()} تا {slot.end_time.isoformat()}")
-                for slot in options.slots
-            ),
-        ]
-        if not form.is_bound:
-            form.initial["review"] = SignCheckoutReviewService(request.user.pk, cart, options)
-
+    ready = bool(options.slots and not payment_error)
+    quote = offer(request.user, cart) if ready else None
+    if ready:
+        # A fresh signed quote also replaces stale form data after validation errors.
+        token = SignCheckoutReviewService(request.user.pk, cart, options, reward=quote)
+        form.initial["review"] = token
+        if form.is_bound:
+            form.data = form.data.copy()
+            form.data["review"] = token
+    prefetch_related_objects(
+        [row.line.product for row in cart.rows],
+        Prefetch("images", queryset=ProductImageModel.objects.order_by("-is_primary", "sort_order", "pk"),
+                 to_attr="gallery"),
+    )
+    weekdays = ("دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه", "یکشنبه")
+    slots = [(str(slot.pk), slot.start_time.strftime("%H:%M").translate(PERSIAN_DIGITS),
+              slot.end_time.strftime("%H:%M").translate(PERSIAN_DIGITS)) for slot in options.slots]
     return render(request, "orders/checkout.html", {
+        "ready": ready, "quote": quote, "estimate": estimates(request.user, cart, options, quote) if ready else None,
+        "payable": int(cart.total_toman) - (quote["discount"] if quote else 0),
+        "delivery_day": f"{weekdays[options.date.weekday()]} {jalali(options.date)}",
+        "slots": slots, "selected": form["slot"].value(),
         "cart": cart, "form": form, "options": options, "payment_error": payment_error,
         "support_phone": bank_settings.support_phone if bank_settings else "",
     })

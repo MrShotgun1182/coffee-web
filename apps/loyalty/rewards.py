@@ -84,7 +84,12 @@ def eligible_value(order, campaign):
     for item in order.items.all():
         if (item.purchased_product or str(item.product_id)) in campaign.eligible_products:
             line = lines.get(item.pk)
-            eligible += int(line.final_amount_toman if line else item.amount_toman)
+            if line:
+                gross = int(line.final_amount_toman) + int(line.substitute_total_toman)
+                share = line.discount_toman * int(line.final_amount_toman) // gross if gross else 0
+                eligible += int(line.final_amount_toman) - share
+            else:
+                eligible += int(item.amount_toman) - item.discount_toman
     return min(eligible, merchandise(order)["net_toman"])
 
 
