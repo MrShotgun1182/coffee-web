@@ -1,6 +1,7 @@
 from django.utils import timezone
 
 from catalog.templatetags.catalog_display import PERSIAN_DIGITS, toman_price
+from .member_details import member_details
 from .models import Enrollment
 from .settlement import award_history
 from .standings import standings
@@ -26,7 +27,7 @@ def league_context(customer, query):
         season__starts_at__lte=now,
     ).select_related("season", "season__settlement", "profile").order_by("-season__starts_at"))
     if not entries:
-        return {"league": True}
+        return {"league": True, **member_details(customer)}
     selected = next((e for e in entries if str(e.season_id) == query.get("season")), entries[0])
     season = selected.season
     final = getattr(getattr(season, "settlement", None), "finalized_at", None)
@@ -63,6 +64,7 @@ def league_context(customer, query):
     if not history:
         badges.sort(key=lambda badge: list(BADGES).index(badge["kind"]))
     return {
+        **member_details(customer, selected, board["progress"]),
         "league": True, "seasons": [(e.season_id, period(e.season)) for e in entries],
         "season": season, "period": period(season), "final": final, "active": now < season.ends_at,
         "name": selected.profile.name or str(selected), "points": board["progress"]["points"],

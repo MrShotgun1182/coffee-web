@@ -26,4 +26,4 @@
 - [ ] 4.2 Show invitation status, mission goals, eligibility, point history and checkout estimates separately.
 - [x] 4.3 Verify keyboard access, mobile, tablet and desktop layouts including long names and empty states.
 - [x] 4.4 Run Django checks, migration checks and regression tests for ordering, privacy and staff permissions.
-- [ ] 4.5 Rehearse rollover and replay with a small pilot cohort and verify zero financial exposure by default.
+- [x] 4.5 Rehearse rollover and replay with a small pilot cohort and verify zero financial exposure by default.

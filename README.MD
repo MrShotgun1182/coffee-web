@@ -274,3 +274,12 @@ require full funding. Reservations last at most 15 minutes or until campaign exp
 whichever comes first. The append-only ledger retains expired history. A reversal
 after redemption offsets subsequent earnings in the same campaign without a cash
 charge. Checkout uses a signed quote with explicit opt-in. The earliest-expiring eligible balance is offered first. The order and invoice retain the net amount and the discount. Partial shortages restore whole points cumulatively, and cancellation restores the remainder. Schedule `docker compose exec -T web python manage.py replay_league` after the 20:00 Tehran receipt cutoff to restore points on expired unpaid orders. Receipts under review keep their discount.
+
+### Isolated rollover rehearsal
+
+Run `docker compose exec web python manage.py test loyalty.test_pilot` against
+the Django test database. Three synthetic cafés enroll in Esfand 1403 and
+Farvardin 1404. The test replays deliveries on either side of Tehran midnight,
+including a late payment, retries settlement, checks that historical scores and
+badges remain stable, and verifies that no paid awards, campaigns, holds or
+purchase ledger entries exist. No live accounts or funding are required.

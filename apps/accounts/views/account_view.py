@@ -1,5 +1,6 @@
 from typing import cast
 
+from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
@@ -97,6 +98,14 @@ def LogoutView(request: HttpRequest) -> HttpResponse:
 @require_http_methods(["GET", "HEAD", "POST"])
 def ProfileView(request: HttpRequest) -> HttpResponse:
     user = cast(accounts_models.UserModel, request.user)
+    if request.method == "POST" and request.GET.get("tab") == "league":
+        from loyalty.member_details import update_membership
+
+        try:
+            update_membership(user, request.POST)
+        except ValidationError:
+            messages.error(request, "درخواست ثبت نشد. شرایط عضویت و فصل را دوباره بررسی کنید.")
+        return redirect(f'{reverse("accounts:profile")}?tab=league')
     if request.method in ("GET", "HEAD") and request.GET.get("tab") == "league":
         from loyalty.dashboard import league_context
 
