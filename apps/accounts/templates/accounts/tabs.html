@@ -1,0 +1,5 @@
+    <nav class="account-tabs" aria-label="بخش‌های حساب کاربری">
+      <a href="{% url 'accounts:profile' %}" {% if not show_account and not league %}aria-current="page"{% endif %}>سفارش‌های من</a>
+      <a href="?tab=league" {% if league %}aria-current="page"{% endif %}>باشگاه کافه‌ها</a>
+      <a href="?tab=account" {% if show_account %}aria-current="page"{% endif %}>اطلاعات حساب</a>
+    </nav>

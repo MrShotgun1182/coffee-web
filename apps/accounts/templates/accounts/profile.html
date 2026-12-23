@@ -18,10 +18,7 @@
       <bdi dir="ltr">{{ user.mobile }}</bdi>
       <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button>خروج از حساب</button></form>
     </section>
-    <nav class="account-tabs" aria-label="بخش‌های حساب کاربری">
-      <a href="{% url 'accounts:profile' %}" {% if not show_account %}aria-current="page"{% endif %}>سفارش‌های من</a>
-      <a href="?tab=account" {% if show_account %}aria-current="page"{% endif %}>اطلاعات حساب</a>
-    </nav>
+    {% include "accounts/tabs.html" %}
     {% if show_account %}
       <h1>اطلاعات حساب</h1>
       <p>وضعیت اطلاعات حساب <strong>{% if profile_complete %}کامل{% else %}ناقص{% endif %}</strong></p>

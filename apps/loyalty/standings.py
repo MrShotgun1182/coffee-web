@@ -65,7 +65,7 @@ def standings(customer, season):
     result = dict(progress=own, remaining=max(timedelta(), season.ends_at - now))
     if len(scores) < 10:
         return result
-    yesterday = now.astimezone(TEHRAN).date() - timedelta(days=1)
+    yesterday = min(now, season.ends_at - timedelta(microseconds=1)).astimezone(TEHRAN).date() - timedelta(days=1)
     previous = dict(DailyRank.objects.filter(
         enrollment__season=season, day=yesterday,
     ).values_list("enrollment_id", "rank"))

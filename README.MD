@@ -225,7 +225,7 @@ Publication freezes the entire policy.
 Staff with enrollment view and `loyalty.review_enrollment` can review one request at
 a time at `/admin/loyalty/enrollment/`. Check the café details and reuse the same
 verified identifier for the same business, or enter a rejection reason.
-Customer dashboard controls are pending. Ordering remains independent of enrollment.
+Approved members can view standings and award history at `/accounts/profile/?tab=league`. Customer enrollment controls are pending. Ordering remains independent of enrollment.
 
 Paid deliveries and subsequent corrections refresh the league after commit.
 After a missed callback or data import, run

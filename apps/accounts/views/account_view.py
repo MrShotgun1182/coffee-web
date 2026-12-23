@@ -97,6 +97,10 @@ def LogoutView(request: HttpRequest) -> HttpResponse:
 @require_http_methods(["GET", "HEAD", "POST"])
 def ProfileView(request: HttpRequest) -> HttpResponse:
     user = cast(accounts_models.UserModel, request.user)
+    if request.method in ("GET", "HEAD") and request.GET.get("tab") == "league":
+        from loyalty.dashboard import league_context
+
+        return render(request, "loyalty/results.html", league_context(user, request.GET))
     cafe = getattr(user, "cafe_profile", None)
     if request.method == "POST" and request.POST.get("action") == "skip_cafe":
         accounts_models.CafeProfileModel.objects.filter(user=user, invitation_pending=True).update(

@@ -106,3 +106,19 @@ class CompetitionTests(LeagueFixture, TestCase):
         self.assertEqual(rebound.pk, referral.pk)
         self.assertEqual(rebound.inviter, self.entry)
         self.assertEqual(Referral.objects.count(), 1)
+
+    def test_league_tab_expansion(self):
+        from django.urls import reverse
+
+        self.client.force_login(self.owner)
+        reconcile(self.delivery(100000).pk)
+        for n in range(1, 10):
+            self.add_member(n)
+        url = reverse("accounts:profile") + "?tab=league"
+        response = self.client.get(url)
+        self.assertContains(response, "مشاهده هر ۱۰ کافه")
+        self.assertContains(response, "<tr ", count=3)
+        response = self.client.get(url + "&all=1")
+        self.assertContains(response, "<tr ", count=10)
+        self.assertNotContains(response, "Secret")
+        self.assertContains(response, "(شما)")

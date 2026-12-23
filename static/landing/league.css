@@ -1,0 +1,222 @@
+.dashboard {
+  max-width: 1180px;
+}
+.dashboard h1 {
+  margin: 0;
+}
+.account-tabs {
+  gap: 20px;
+}
+.top {
+  margin: 30px 0 20px;
+}
+.season {
+  border: 1px solid #cba98c;
+  padding: 9px 16px;
+  border-radius: 9px;
+  font-weight: 600;
+}
+.banner {
+  position: relative;
+  overflow: hidden;
+  background: #472314;
+  color: #fff4e3;
+  padding: 26px 34px;
+  border-radius: 16px;
+}
+.banner:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to left, #40200f 6%, #40200fef 41%, transparent 86%),
+    url(storefront-hero.webp) left 48% / 78% auto no-repeat;
+}
+.banner > * {
+  position: relative;
+}
+.banner h2 {
+  font: 800 30px Estedad;
+  margin: 10px 0;
+}
+.banner p {
+  margin: 0;
+  color: #ffdfbd;
+}
+.title {
+  margin: 25px 0 14px;
+}
+.title h2 {
+  margin: 0;
+  font: 800 22px Estedad;
+}
+.title a {
+  color: #a63e0e;
+  text-decoration: underline;
+}
+.medals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 14px;
+}
+.medal {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 15px;
+  flex: 1;
+  background: #fff8ef;
+  border: 1px solid #e8d5c3;
+  border-radius: 13px;
+}
+.medal strong {
+  display: block;
+  font-size: 18px;
+}
+.medal small {
+  font-size: 14px;
+  color: #78543f;
+}
+.mine {
+  background: #f3dcc3;
+  color: #82310c;
+  font-weight: bold;
+}
+@media (max-width: 760px) {
+  .medals {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+  .medal {
+    padding: 9px 12px;
+  }
+  .medal svg {
+    width: 47px;
+    height: 53px;
+  }
+  .account-tabs {
+    gap: 8px;
+    font-size: 14px;
+  }
+  .top {
+    margin: 18px 0 12px;
+  }
+  .season {
+    padding: 6px 9px;
+    font-size: 14px;
+  }
+  .banner {
+    padding: 18px;
+  }
+  .banner:before {
+    background:
+      linear-gradient(to left, #40200f 0%, #40200fc9 72%, #40200f60),
+      url(storefront-hero.webp) left center / cover;
+  }
+  .banner h2 {
+    font-size: 21px;
+  }
+  .banner p {
+    font-size: 13px;
+  }
+  .title h2 {
+    font-size: 18px;
+  }
+  .title {
+    margin: 18px 0 10px;
+  }
+  .dashboard {
+    padding-top: 6px;
+  }
+}
+.top,
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.season {
+  position: relative;
+  z-index: 1;
+  padding: 0;
+}
+.season summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 10px 16px;
+}
+.season div {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 100%;
+  margin-top: 5px;
+  width: 175px;
+  max-height: 250px;
+  overflow: auto;
+  background: #fff8ef;
+  border: 1px solid var(--storefront-border);
+  border-radius: 9px;
+}
+.season a {
+  display: block;
+  width: 100%;
+  padding: 0 12px;
+}
+.season a:is(:hover, [aria-current]) {
+  background: var(--storefront-cream);
+}
+.medal svg {
+  flex: none;
+  color: #a3481c;
+}
+.top_ten svg {
+  color: #376355;
+}
+.four_weeks svg {
+  color: #91581c;
+}
+.five_referrals svg {
+  color: #694865;
+}
+.league table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.league :is(th, td) {
+  text-align: start;
+  padding: 11px 20px;
+  border-bottom: 1px solid var(--storefront-border);
+}
+.league th {
+  background: var(--storefront-cream);
+}
+.league th:first-child {
+  width: 14%;
+}
+.league th:nth-child(3) {
+  width: 22%;
+}
+.league :is(td, th):last-child {
+  width: 17%;
+  text-align: end;
+}
+.league :focus-visible {
+  outline: 2px solid var(--storefront-accent);
+  outline-offset: 2px;
+}
+@media (max-width: 760px) {
+  .league :is(th, td) {
+    padding: 10px 4px;
+  }
+  .league table,
+  .title a {
+    font-size: 14px;
+  }
+  .season summary {
+    padding: 10px 8px;
+  }
+}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load static catalog_display %}
+{% block language %}fa{% endblock %}
+{% block direction %}rtl{% endblock %}
+{% block title %}نتایج لیگ کافه‌ها | {{ site_name_fa }}{% endblock %}
+{% block body_class %}storefront{% endblock %}
+{% block stylesheets %}
+  <link rel="stylesheet" href="{% static 'landing/storefront.css' %}">
+  <link rel="stylesheet" href="{% static 'landing/customer-dashboard.css' %}">
+  <link rel="stylesheet" href="{% static 'landing/league.css' %}">
+{% endblock %}
+{% block content %}
+{% include "storefront/header.html" %}
+<main class="storefront-main dashboard league" id="storefront-content">
+  {% include "accounts/tabs.html" %}
+  <div class="top">
+    <h1>نتایج لیگ کافه‌ها</h1>
+    {% if seasons %}
+      <details class="season">
+        <summary aria-label="انتخاب فصل، {{ period }}">{{ period }}</summary>
+        <div>
+          {% for id, label in seasons %}
+            <a href="?tab=league&amp;season={{ id }}" {% if id == season.pk %}aria-current="true"{% endif %}>{{ label }}</a>
+          {% endfor %}
+        </div>
+      </details>
+    {% endif %}
+  </div>
+  {% if season %}
+  <section class="banner">
+    <p>{% if final %}نتیجه نهایی فصل{% elif active %}فصل جاری · <time data-end="{{ season.ends_at|date:'c' }}">{{ days|toman_price }} روز تا پایان فصل</time>{% else %}در انتظار تأیید نتایج{% endif %}{% if total %} · {{ total|toman_price }} کافه{% endif %}</p>
+    <h2><bdi>{{ name }}</bdi>، {% if rank %}رتبه {{ place }} با {% endif %}{{ points|toman_price }} امتیاز</h2>
+    {% if final and count %}<p>این فصل {{ count|toman_price }} نشان گرفتی. نشان‌ها در حساب تو می‌مونن.</p>{% endif %}
+    {% if prize %}<p>جایزه این فصل شما {{ prize|toman_price }} تومان</p>{% endif %}
+    {% if active and gap %}<p>برای عبور از رتبه بالاتر {{ gap|toman_price }} امتیاز نیاز داری.</p>{% endif %}
+  </section>
+  <div class="title" id="badges">
+    <h2>{% if history %}همه نشان‌های من{% else %}نشان‌های این فصل{% endif %}</h2>
+    <a href="?tab=league&amp;season={{ season.pk }}&amp;all={{ expanded|yesno:'1,0' }}&amp;history={{ history|yesno:'0,1' }}#badges">{% if history %}فقط این فصل{% else %}همه نشان‌های من{% endif %}</a>
+  </div>
+  <div class="medals">
+    {% for badge in badges %}
+      <div class="medal {{ badge.kind }}">
+        <svg aria-hidden="true" width="62" height="72" viewBox="0 0 62 72" fill="currentColor">
+          <path d="M14 38L6 71l14-6 7 6 6-31 3 31 8-7 12 7-9-33Z"/>
+          <circle cx="31" cy="29" r="28" fill="#ffe5ae" stroke="currentColor" stroke-width="2"/>
+          <circle cx="31" cy="29" r="23" stroke="#fff1d2" stroke-width="2"/>
+          <text x="31" y="37" font-size="25" font-weight="900" text-anchor="middle" fill="#fff3d4">{{ badge.number }}</text>
+        </svg>
+        <div><strong>{{ badge.title }}</strong><small>{{ badge.description }}{% if history %} · {{ badge.period }}{% endif %}</small></div>
+      </div>
+    {% empty %}
+      <p>{% if final or history %}هنوز نشانی ثبت نشده.{% else %}نشان‌ها پس از تأیید نتایج فصل ثبت می‌شن.{% endif %}</p>
+    {% endfor %}
+  </div>
+  {% if total %}
+    <div class="title" id="ranking">
+      <h2>{% if final %}جدول نهایی{% else %}جدول رتبه‌بندی{% endif %}</h2>
+      <a href="?tab=league&amp;season={{ season.pk }}&amp;history={{ history|yesno:'1,0' }}&amp;all={{ expanded|yesno:'0,1' }}#ranking">{% if expanded %}فقط سه کافه برتر{% else %}مشاهده هر {{ total|toman_price }} کافه{% endif %}</a>
+    </div>
+    <table aria-labelledby="ranking">
+      <thead><tr><th>رتبه</th><th>نام کافه</th><th>امتیاز</th><th>تغییر</th></tr></thead>
+      <tbody>
+      {% for row in rows %}
+        <tr {% if row.rank == rank %}class="mine"{% endif %}>
+          <td>{{ row.rank|toman_price }}</td>
+          <td><bdi>{{ row.name }}</bdi>{% if row.rank == rank %} (شما){% endif %}</td>
+          <td>{{ row.points|toman_price }}</td><td><bdi dir="ltr">{{ row.change }}</bdi></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>تا وقتی ۱۰ کافه خرید واجد شرایط داشته باشن، فقط پیشرفت خودت رو می‌بینی.</p>
+  {% endif %}
+  {% if active %}<script defer src="{% static 'landing/league.js' %}"></script>{% endif %}
+  {% else %}
+    <p>هنوز فصلی با عضویت تأییدشده برای نمایش نداری.</p>
+  {% endif %}
+</main>
+{% endblock %}
