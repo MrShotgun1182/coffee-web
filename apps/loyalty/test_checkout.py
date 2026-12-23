@@ -48,6 +48,13 @@ class CheckoutFixture(RewardFixture):
 
 
 class RewardCheckoutTests(CheckoutFixture, TestCase):
+    def test_cart_previews_discount_without_spending_points(self):
+        response = self.client.get(reverse("cart:detail"))
+        self.assertContains(response, "۵۰ امتیاز قابل استفاده")
+        self.assertContains(response, "۲۵٬۰۰۰ تومان تخفیف")
+        self.assertContains(response, 'data-step="1"')
+        self.assertEqual(balance(self.campaign, self.user), 50)
+
     def test_signed_quote_and_discounted_invoice(self):
         order = self.checkout()
         self.assertEqual(order.total_toman, 9975000)

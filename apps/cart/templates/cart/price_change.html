@@ -1,0 +1,15 @@
+{% load l10n %}
+{% if row.price_changed %}
+  <div class="price-change">
+    <p>قیمت تأییدشدهٔ قبلی: <bdi>{{ line.confirmed_unit_price_toman }}</bdi> تومان</p>
+    <p>قیمت جدید: <bdi>{{ product.sale_price_toman }}</bdi> تومان</p>
+    <p>اختلاف قیمت واحد: <bdi>{% if row.price_difference_toman > 0 %}+{% endif %}{{ row.price_difference_toman }}</bdi> تومان</p>
+    {% if row.can_confirm_price %}
+      <form action="{% url 'cart:confirm-price' line.pk %}" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="price_toman" value="{{ product.sale_price_toman|unlocalize }}">
+        <button class="edit" type="submit">تأیید قیمت جدید</button>
+      </form>
+    {% endif %}
+  </div>
+{% endif %}

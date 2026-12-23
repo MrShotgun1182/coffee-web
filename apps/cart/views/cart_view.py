@@ -4,11 +4,14 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
+from django.db.models import Prefetch, prefetch_related_objects
 from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST, require_safe
 
+from catalog.models import ProductImageModel
+from loyalty.checkout import offer
 from cart import actions as cart_actions
 from cart.repositories import ListCartLinesRepository
 from cart.forms import CartQuantityForm, ConfirmCartPriceForm
@@ -22,7 +25,15 @@ def _show_quantity_errors(request: HttpRequest, form: CartQuantityForm) -> None:
 @login_required
 @require_safe
 def CartView(request: HttpRequest) -> HttpResponse:
-    return render(request, "cart/cart.html", {"cart": cart_actions.ViewCartAction(request.user.pk)})
+    cart = cart_actions.ViewCartAction(request.user.pk)
+    prefetch_related_objects(
+        [row.line.product for row in cart.rows if row.product_visible],
+        Prefetch("images", queryset=ProductImageModel.objects.order_by("-is_primary", "sort_order", "pk"),
+                 to_attr="gallery"),
+    )
+    return render(request, "cart/cart.html", {
+        "cart": cart, "quote": offer(request.user, cart) if cart.is_ready else None,
+    })
 
 
 @require_POST

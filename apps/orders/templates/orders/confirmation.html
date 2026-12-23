@@ -1,78 +1,77 @@
-{% extends "base.html" %}
-{% load tz catalog_display %}
-
-{% block language %}fa{% endblock %}
-{% block direction %}rtl{% endblock %}
-{% block title %}جزئیات سفارش | {{ site_name_fa }}{% endblock %}
-{% block body_class %}bg-landing-background font-landing text-landing-ink antialiased{% endblock %}
-
-{% block content %}
+{% extends "storefront/purchase.html" %}
+{% load tz catalog_display club %}
+{% block purchase %}
   {% with delivery=order.current_delivery %}
-  <main class="mx-auto max-w-3xl space-y-5 px-4 py-8 sm:px-6 sm:py-12">
-    <a class="text-landing-blue underline" href="{% url 'catalog:product-list' %}">بازگشت به محصولات</a>
-    <h1 class="text-3xl font-extrabold">جزئیات سفارش</h1>
-    <dl class="space-y-3 rounded-xl border border-slate-200 bg-white p-4 wrap-anywhere sm:p-6">
-      <div><dt class="font-bold">شمارهٔ سفارش</dt><dd><bdi>{{ order.number }}</bdi></dd></div>
-      <div><dt class="font-bold">وضعیت سفارش</dt><dd>{{ order.outcome_label }}</dd></div>
-      <div><dt class="font-bold">وضعیت پرداخت</dt><dd>{{ order.get_payment_status_display }}</dd></div>
-      <div><dt class="font-bold">تاریخ و بازهٔ تحویل</dt>
-        <dd><bdi>{{ delivery.delivery_date|date:"Y/m/d" }}</bdi>، {{ delivery.delivery_window_label }}
-          <bdi>{{ delivery.delivery_window_start|time:"H:i:s" }}</bdi> تا
-          <bdi>{{ delivery.delivery_window_end|time:"H:i:s" }}</bdi>
-        </dd>
-      </div>
-      {% if order.status == "needs_coordination" and order.shortage_outcome != "cancelled" %}
-        <div><dt class="font-bold">وضعیت تحویل</dt><dd>برای تعیین بازهٔ جدید، پشتیبانی با شما هماهنگ می‌کند.</dd></div>
-      {% endif %}
-      <div><dt class="font-bold">نشانی تحویل</dt><dd class="whitespace-pre-line">{{ order.delivery_address }}</dd></div>
-    </dl>
-
-    {% if order.payment_status != "paid" %}
-      {% include "orders/receipt_panel.html" %}
-    {% endif %}
-
-    {% if shortage %}
-      <section class="space-y-4 rounded-xl border border-slate-200 bg-white p-4 wrap-anywhere sm:p-6" aria-labelledby="final-items">
-        <h2 id="final-items" class="text-xl font-bold">نتیجهٔ توافق دربارهٔ کسری سفارش</h2>
-        <p>{{ shortage.resolution.get_outcome_display }}</p>
-        {% include "orders/final_goods.html" with resolution=shortage.resolution only %}
-        <dl class="space-y-2">
-          <div><dt class="font-bold">مبلغ پرداخت‌شده</dt><dd><bdi>{{ shortage.paid|toman_price }}</bdi> تومان</dd></div>
-          <div><dt class="font-bold">ارزش اقلام نهایی</dt><dd><bdi>{{ shortage.resolution.final_total_toman|toman_price }}</bdi> تومان</dd></div>
-          <div><dt class="font-bold">بازپرداخت تأییدشده</dt><dd><bdi>{{ shortage.returned|toman_price }}</bdi> تومان</dd></div>
-        </dl>
-      </section>
-    {% endif %}
-
-    <section class="space-y-4 rounded-xl bg-slate-100 p-4 wrap-anywhere sm:p-6" aria-labelledby="saved-items">
-      {% if order.invoice %}
-        <h2 id="saved-items" class="text-xl font-bold">فاکتور پرداخت‌شده</h2>
-        {% timezone "Asia/Tehran" %}
-          <p>شمارهٔ فاکتور <bdi>{{ order.invoice.number }}</bdi></p>
-          <p>زمان صدور <bdi>{{ order.invoice.issued_at|date:"Y/m/d، H:i" }}</bdi> به وقت تهران</p>
-        {% endtimezone %}
-        {% if receipt %}<a class="text-landing-blue underline" href="{% url 'orders:receipt_image' receipt.pk %}">مشاهدهٔ تصویر رسید تأییدشده</a>{% endif %}
+  <div class="layout">
+    <div class="payment">
+      {% if order.payment_status != "paid" %}
+        {% include "orders/receipt_panel.html" %}
       {% else %}
-        <h2 id="saved-items" class="text-xl font-bold">اقلام سفارش</h2>
+        <section>
+          <div class="flex"><h2>فاکتور پرداخت‌شده</h2><span class="tag">{{ order.outcome_label }}</span></div>
+          {% if order.invoice %}
+            <p>شمارهٔ فاکتور <bdi>{{ order.invoice.number }}</bdi></p>
+            {% timezone "Asia/Tehran" %}
+              <p>زمان صدور {{ order.invoice.issued_at|local_day }}، <bdi>{{ order.invoice.issued_at|date:"H:i" }}</bdi> به وقت تهران</p>
+            {% endtimezone %}
+          {% endif %}
+          {% if receipt %}<a class="edit" href="{% url 'orders:receipt_image' receipt.pk %}">مشاهدهٔ تصویر رسید تأییدشده</a>{% endif %}
+        </section>
       {% endif %}
-      <ul class="divide-y divide-slate-200">
+      {% if shortage %}
+        <section>
+          <h2>نتیجهٔ توافق دربارهٔ کسری سفارش</h2>
+          <p>{{ shortage.resolution.get_outcome_display }}</p>
+          {% include "orders/final_goods.html" with resolution=shortage.resolution only %}
+          <dl>
+            <div><dt>مبلغ پرداخت‌شده</dt><dd>{{ shortage.paid|toman_price }} تومان</dd></div>
+            <div><dt>ارزش اقلام نهایی</dt><dd>{{ shortage.resolution.final_total_toman|toman_price }} تومان</dd></div>
+            <div><dt>بازپرداخت تأییدشده</dt><dd>{{ shortage.returned|toman_price }} تومان</dd></div>
+          </dl>
+        </section>
+      {% endif %}
+      <a class="edit back" href="{% url 'accounts:profile' %}">سفارش‌های من</a>
+    </div>
+    <aside>
+      <div class="flex"><h2>خلاصه سفارش</h2><span class="sub">شمارهٔ سفارش <bdi>{{ order.number }}</bdi></span></div>
+      {% for item in order.items.all %}
+        <div class="item">
+          {% include "storefront/thumbnail.html" with product=item.product only %}
+          <div><b>{{ item.product_name }}</b><small>{{ item.quantity|persian_quantity }} × {{ item|persian_unit }}</small></div>
+          <strong>{{ item.amount_toman|toman_price }} تومان</strong>
+        </div>
+      {% endfor %}
+      <details>
+        <summary>جزئیات قیمت کالاها</summary>
         {% for item in order.items.all %}
-          <li class="flex flex-wrap justify-between gap-2 py-2">
-            <div>
-              <p class="font-bold">{{ item.product_name }} × <bdi>{{ item.quantity }}</bdi></p>
-              <p class="text-sm text-slate-700">کد کالا <bdi>{{ item.sku }}</bdi>، {{ item|persian_unit }}</p>
-              <p class="text-sm text-slate-700">قیمت واحد <bdi>{{ item.unit_price_toman|toman_price }}</bdi> تومان</p>
-            </div>
-            {% if item.discount_toman %}<span>سهم تخفیف {{ item.discount_toman|toman_price }} تومان</span>{% endif %}
-            <span><bdi>{{ item.amount_toman }}</bdi> تومان</span>
-          </li>
+          <p class="sub">{{ item.product_name }} · کد کالا <bdi>{{ item.sku }}</bdi> · قیمت واحد {{ item.unit_price_toman|toman_price }} تومان
+          {% if item.discount_toman %} · سهم تخفیف {{ item.discount_toman|toman_price }} تومان{% endif %}</p>
         {% endfor %}
-      </ul>
-      {% if order.discount_toman %}<p>تخفیف امتیاز خرید {{ order.discount_toman|toman_price }} تومان</p>{% endif %}
-      <p class="flex flex-wrap justify-between gap-2 font-extrabold">
-        <span>مبلغ کل</span><span><bdi>{% if order.invoice %}{{ order.invoice.total_toman }}{% else %}{{ order.total_toman }}{% endif %}</bdi> تومان</span>
-      </p>
-    </section>
-  </main>
+      </details>
+      <div class="rule"></div>
+      <div class="flex line"><span>جمع کالاها</span><span>{{ subtotal|toman_price }} تومان</span></div>
+      {% if order.discount_toman %}<div class="flex line off"><span>تخفیف امتیاز خرید</span><b>{{ order.discount_toman|toman_price }}− تومان</b></div>{% endif %}
+      <div class="flex sum">
+        <span>{% if order.invoice %}مبلغ فاکتور{% else %}مبلغ قابل پرداخت{% endif %}</span>
+          {% if order.invoice %}<strong data-toman="{{ order.invoice.total_toman }}">{{ order.invoice.total_toman|toman_price }} تومان</strong>
+          {% else %}<strong data-toman="{{ order.total_toman }}">{{ order.total_toman|toman_price }} تومان</strong>{% endif %}
+      </div>
+      <div class="rule"></div>
+      <div class="delivery">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10C20 16 12 22 12 22S4 16 4 10A8 8 0 0 1 20 10ZM15 10A3 3 0 1 1 9 10A3 3 0 1 1 15 10Z"/></svg>
+        <div>
+          <b>{{ delivery.delivery_date|local_day }} · {{ delivery.delivery_window_label }}
+            <time datetime="{{ delivery.delivery_window_start|time:'H:i:s' }}">{{ delivery.delivery_window_start|time:"H:i" }}</time> تا
+            <time datetime="{{ delivery.delivery_window_end|time:'H:i:s' }}">{{ delivery.delivery_window_end|time:"H:i" }}</time>
+          </b>
+          <p>{{ order.delivery_address }}</p>
+          {% if order.status == "needs_coordination" and order.shortage_outcome != "cancelled" %}
+            <p>برای تعیین بازهٔ جدید، پشتیبانی با شما هماهنگ می‌کند.</p>
+          {% endif %}
+        </div>
+      </div>
+      <p class="sub">وضعیت سفارش · {{ order.outcome_label }} · {{ order.get_payment_status_display }}</p>
+    </aside>
+  </div>
   {% endwith %}
 {% endblock %}

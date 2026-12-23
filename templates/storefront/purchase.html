@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load static %}
+{% block language %}fa{% endblock %}
+{% block direction %}rtl{% endblock %}
+{% block title %}{% if order %}جزئیات سفارش و پرداخت{% else %}سبد خرید{% endif %} | {{ site_name_fa }}{% endblock %}
+{% block body_class %}storefront{% endblock %}
+{% block stylesheets %}
+  <link rel="stylesheet" href="{% static 'landing/storefront.css' %}">
+  <link rel="stylesheet" href="{% static 'landing/checkout.css' %}">
+  <link rel="stylesheet" href="{% static 'landing/purchase.css' %}">
+  <script defer src="{% static 'landing/purchase.js' %}"></script>
+{% endblock %}
+{% block content %}
+  {% include "storefront/header.html" %}
+  <main id="storefront-content">
+    <div class="hero">
+      <nav class="steps" aria-label="مراحل سفارش">
+        {% if order %}
+          <a href="{% url 'cart:detail' %}">سبد خرید</a><i></i><span>ثبت سفارش</span><i></i><b aria-current="step">پرداخت</b>
+        {% else %}
+          <b aria-current="step">سبد خرید</b><i></i><span>ثبت سفارش</span><i></i><span>پرداخت</span>
+        {% endif %}
+      </nav>
+      <h1>{% if order %}جزئیات سفارش و پرداخت{% else %}سبد خرید{% endif %}</h1>
+    </div>
+    {% for message in messages %}<p role="alert">{{ message }}</p>{% endfor %}
+    {% block purchase %}{% endblock %}
+  </main>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% load static %}
+{% if product.gallery.0.image %}
+  <img src="{{ product.gallery.0.image.url }}" alt="">
+{% else %}
+  <img class="placeholder" src="{% static 'branding/logo.webp' %}" alt="">
+{% endif %}

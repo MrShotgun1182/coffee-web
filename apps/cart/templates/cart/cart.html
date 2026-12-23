@@ -1,93 +1,73 @@
-{% extends "base.html" %}
-{% load l10n %}
-
-{% block language %}fa{% endblock %}
-{% block direction %}rtl{% endblock %}
-{% block title %}سبد خرید | {{ site_name_fa }}{% endblock %}
-{% block body_class %}bg-landing-background font-landing text-landing-ink antialiased{% endblock %}
-
-{% block content %}
-  <main class="mx-auto max-w-5xl px-4 py-8 sm:px-8 sm:py-12">
-    <a class="text-sm font-bold text-landing-blue underline" href="{% url 'catalog:product-list' %}">محصولات</a>
-    <h1 class="mt-4 text-3xl font-extrabold sm:text-4xl">سبد خرید</h1>
-    {% for message in messages %}
-      <p class="mt-4 rounded-lg bg-red-50 px-4 py-3 text-red-800" role="alert">{{ message }}</p>
-    {% endfor %}
-    {% if cart.rows %}
-      <ul class="mt-6 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
+{% extends "storefront/purchase.html" %}
+{% load catalog_display l10n %}
+{% block purchase %}
+  {% if cart.rows %}
+    <div class="layout">
+      <div>
+        <div class="flex cap"><h2>کالاهای سبد خرید</h2><a class="edit" href="{% url 'catalog:product-list' %}">ادامه خرید</a></div>
         {% for row in cart.rows %}
           {% with line=row.line product=row.line.product %}
-            <li class="grid min-w-0 gap-4 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-6">
-              <div class="min-w-0">
-                <h2 class="wrap-anywhere text-lg font-bold">
-                  {% if row.product_visible %}
-                    <a class="hover:text-landing-blue hover:underline" href="{% url 'catalog:product-detail' product.pk %}">{{ product.name }}</a>
-                  {% else %}
-                    {{ product.name }}
-                  {% endif %}
-                </h2>
-                <p class="mt-1 text-sm text-slate-700">قیمت واحد: <bdi>{{ product.sale_price_toman }}</bdi> تومان</p>
-                {% if row.amount_toman != None %}
-                  <p class="mt-1 wrap-anywhere font-bold"><bdi>{{ row.amount_toman }}</bdi> تومان</p>
-                {% endif %}
-                {% if not row.product_orderable %}
-                  <p class="mt-2 text-sm text-amber-900">در دسترس نیست</p>
-                {% elif not row.quantity_valid %}
-                  <p class="mt-2 text-sm text-amber-900">مقدار این ردیف با حداقل <bdi>{{ product.min_order_quantity }}</bdi> یا گام <bdi>{{ product.quantity_step }}</bdi> سفارش سازگار نیست.</p>
-                {% endif %}
-                {% if row.price_changed %}
-                  <div class="mt-3 space-y-1 rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
-                    <p>قیمت تأییدشدهٔ قبلی: <bdi>{{ line.confirmed_unit_price_toman }}</bdi> تومان</p>
-                    <p>قیمت جدید: <bdi>{{ product.sale_price_toman }}</bdi> تومان</p>
-                    <p>اختلاف قیمت واحد: <bdi>{% if row.price_difference_toman > 0 %}+{% endif %}{{ row.price_difference_toman }}</bdi> تومان</p>
-                    {% if row.can_confirm_price %}
-                      <form action="{% url 'cart:confirm-price' line.pk %}" method="post">
-                        {% csrf_token %}
-                        <input type="hidden" name="price_toman" value="{{ product.sale_price_toman|unlocalize }}">
-                        <button class="mt-2 rounded-lg bg-landing-blue px-3 py-2 font-bold text-white hover:bg-blue-800" type="submit">تأیید قیمت جدید</button>
-                      </form>
-                    {% endif %}
-                  </div>
-                {% endif %}
-              </div>
-              <div class="flex flex-wrap items-end gap-3">
-                {% if row.product_orderable %}
-                  <form action="{% url 'cart:update' line.pk %}" method="post" class="flex flex-wrap items-end gap-2">
+            <article class="art">
+              {% include "storefront/thumbnail.html" %}
+              <div class="body">
+                <div class="flex">
+                  <b class="product-name">
+                    {% if row.product_visible %}<a href="{% url 'catalog:product-detail' product.pk %}">{{ product.name }}</a>{% else %}{{ product.name }}{% endif %}
+                  </b>
+                  <form action="{% url 'cart:remove' line.pk %}" method="post">
                     {% csrf_token %}
-                    <div>
-                      <label class="block text-sm" for="quantity-{{ line.pk }}">مقدار {{ product.name }}</label>
-                      <input class="mt-1 w-32 rounded-lg border border-slate-300 px-2 py-2" id="quantity-{{ line.pk }}" name="quantity" type="number" step="any" min="0.001" value="{{ line.quantity|unlocalize }}" dir="ltr" required>
-                    </div>
-                    <button class="rounded-lg border border-landing-blue px-3 py-2 font-bold text-landing-blue hover:bg-blue-50" type="submit">به‌روزرسانی</button>
+                    <button class="trash" aria-label="حذف {{ product.name }}">
+                      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6H21M9 6V3H15V6M5 6L6 21H18L19 6M10 10V17M14 10V17"/></svg>
+                    </button>
                   </form>
-                {% endif %}
-                <form action="{% url 'cart:remove' line.pk %}" method="post">
-                  {% csrf_token %}
-                  <button class="rounded-lg px-2 py-2 text-red-800 underline" type="submit">حذف</button>
-                </form>
+                </div>
+                <p>{{ product|persian_unit }} · {{ product.sale_price_toman|toman_price }} تومان</p>
+                {% if not row.product_orderable %}<p role="alert">در دسترس نیست</p>
+                {% elif not row.quantity_valid %}<p role="alert">حداقل {{ product.min_order_quantity|persian_quantity }} و گام سفارش {{ product.quantity_step|persian_quantity }} است.</p>{% endif %}
+                {% include "cart/price_change.html" %}
+                <div class="flex">
+                  {% if row.product_orderable %}
+                    <form class="quantity" action="{% url 'cart:update' line.pk %}" method="post">
+                      {% csrf_token %}
+                      <button class="save" type="submit">به‌روزرسانی</button>
+                      <div class="stepper">
+                        <button type="button" data-step="1" hidden aria-label="افزایش مقدار {{ product.name }}">+</button>
+                        <input aria-label="مقدار {{ product.name }}" name="quantity" type="number" dir="ltr" inputmode="decimal" required
+                               value="{{ line.quantity|unlocalize }}" min="{{ product.min_order_quantity|unlocalize }}" step="{{ product.quantity_step|unlocalize }}">
+                        <button type="button" data-step="-1" hidden {% if line.quantity <= product.min_order_quantity %}disabled{% endif %} aria-label="کاهش مقدار {{ product.name }}">−</button>
+                      </div>
+                    </form>
+                  {% endif %}
+                  {% if row.amount_toman != None %}<strong>{{ row.amount_toman|toman_price }} تومان</strong>{% endif %}
+                </div>
               </div>
-            </li>
+            </article>
           {% endwith %}
         {% endfor %}
-      </ul>
-      <section aria-label="خلاصهٔ سبد خرید" class="mt-6 space-y-2 rounded-xl bg-slate-100 p-4">
-        <p class="flex flex-wrap justify-between gap-2 text-lg font-extrabold">
-          <span>جمع اقلام قابل سفارش</span>
-          <span class="wrap-anywhere"><bdi>{{ cart.total_toman }}</bdi> تومان</span>
-        </p>
-        <p class="text-sm">حداقل سفارش: <bdi>{{ cart.minimum_order_toman }}</bdi> تومان</p>
+      </div>
+      <aside>
+        <h2>خلاصه سبد خرید</h2>
+        <div class="flex line"><span>جمع اقلام قابل سفارش</span><b>{{ cart.total_toman|toman_price }} تومان</b></div>
+        <div class="flex line"><span>حداقل سفارش</span><span>{{ cart.minimum_order_toman|toman_price }} تومان</span></div>
         {% if cart.shortfall_toman %}
-          <p class="text-sm text-amber-900">کسری تا حداقل سفارش: <bdi>{{ cart.shortfall_toman }}</bdi> تومان</p>
+          <p role="alert">کسری تا حداقل سفارش {{ cart.shortfall_toman|toman_price }} تومان</p>
+        {% elif cart.is_ready %}
+          <div class="notice"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12M8 12L11 15L16 9"/></svg>سبد آمادهٔ ثبت سفارش است.</div>
         {% endif %}
+        {% if quote %}
+          <div class="reward">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9H21V13H3ZM5 13V21H19V13M12 9V21M12 9C10 0 2 3 6 8Q7 9 12 9C14 0 22 3 18 8Q17 9 12 9"/></svg>
+            <div><b>{{ quote.points|toman_price }} امتیاز قابل استفاده داری</b><small>در مرحله بعد می‌تونی {{ quote.discount|toman_price }} تومان تخفیف بگیری.</small></div>
+          </div>
+        {% endif %}
+        <div class="flex sum"><span>مبلغ سبد خرید</span><strong>{{ cart.total_toman|toman_price }} تومان</strong></div>
         {% if cart.is_ready %}
-          <p class="font-bold text-emerald-800">سبد آمادهٔ ثبت سفارش است.</p>
-          <a class="inline-flex rounded-lg bg-landing-blue px-4 py-2 font-bold text-white hover:bg-blue-800" href="{% url 'orders:checkout' %}">ادامه و ثبت سفارش</a>
-        {% else %}
-          <p class="font-bold text-amber-900">سبد هنوز آمادهٔ ثبت سفارش نیست.</p>
-        {% endif %}
-      </section>
-    {% else %}
-      <p class="mt-6 rounded-xl border border-slate-200 bg-white p-6">سبد خرید شما خالی است.</p>
-    {% endif %}
-  </main>
+          <a class="storefront-button next" href="{% url 'orders:checkout' %}">ادامه و ثبت سفارش <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4M10 6L4 12L10 18"/></svg></a>
+          <p class="foot">نشانی و زمان تحویل رو در مرحله بعد انتخاب کن.</p>
+        {% else %}<p role="alert">سبد هنوز آمادهٔ ثبت سفارش نیست.</p>{% endif %}
+      </aside>
+    </div>
+  {% else %}
+    <section><h2>سبد خرید شما خالی است.</h2><a class="storefront-button" href="{% url 'catalog:product-list' %}">مشاهده محصولات</a></section>
+  {% endif %}
 {% endblock %}

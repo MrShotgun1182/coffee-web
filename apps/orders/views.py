@@ -89,7 +89,10 @@ def CheckoutView(request: HttpRequest) -> HttpResponse:
 def OrderConfirmationView(request: HttpRequest, order_id: UUID) -> HttpResponse:
     order = get_object_or_404(
         OrderModel.objects.with_shortage_outcome().filter(customer_id=request.user.pk)
-        .select_related("coordination", "invoice").prefetch_related("items"),
+        .select_related("coordination", "invoice").prefetch_related(
+            Prefetch("items__product__images", queryset=ProductImageModel.objects.order_by("-is_primary", "sort_order", "pk"),
+                     to_attr="gallery"),
+        ),
         pk=order_id,
     )
     form = ReceiptUploadForm(request.POST, request.FILES) if request.method == "POST" else ReceiptUploadForm()
@@ -118,7 +121,7 @@ def OrderConfirmationView(request: HttpRequest, order_id: UUID) -> HttpResponse:
         OrderModel.PaymentStatus.PAID: ReceiptModel.Status.APPROVED,
     }.get(order.payment_status)
     return render(request, "orders/confirmation.html", {
-        "order": order,
+        "order": order, "subtotal": int(order.total_toman) + order.discount_toman,
         "shortage": GetShortageSummary(order) if order.shortage_revision else None,
         "receipt_form": form,
         "receipt": order.receipts.filter(status=receipt_status).first() if receipt_status else None,

@@ -1,0 +1,356 @@
+.layout {
+  grid-template-columns: 1.35fr 1fr;
+  gap: 46px;
+  margin-top: 30px;
+}
+.art {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+}
+.art img {
+  width: 125px;
+  height: 125px;
+  object-fit: cover;
+  border-radius: 15px;
+}
+.body {
+  flex: 1;
+}
+.body .product-name {
+  font-size: 20px;
+}
+.body p {
+  margin: 4px 0 15px;
+  color: var(--sub);
+  font-size: 14px;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  border: 1px solid #d5b99f;
+  background: #fff9f1;
+  border-radius: 12px;
+  width: 126px;
+  height: 43px;
+}
+.stepper button {
+  color: var(--accent);
+  font-size: 24px;
+}
+.body strong {
+  font-size: 18px;
+}
+.body svg {
+  width: 20px;
+}
+.cap {
+  padding-top: 10px;
+}
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #32604c;
+  font-size: 14px;
+  margin: 12px 0 20px;
+}
+.notice svg {
+  color: inherit;
+  width: 20px;
+}
+.rule {
+  border-top: 1px solid var(--line);
+  margin: 18px 0;
+}
+.reward {
+  justify-content: start;
+  gap: 14px;
+}
+.reward small {
+  font-size: 14px;
+}
+.payinfo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #f7e1ca;
+  border-radius: 10px;
+  margin: 16px 0;
+  padding: 12px 15px;
+  color: #78300f;
+  font-size: 15px;
+}
+.transfer {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff8ef;
+  padding: 14px 20px;
+}
+.digits {
+  letter-spacing: 1.5px;
+  font: 700 23px Vazirmatn;
+}
+.copy {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  color: var(--accent);
+  font-weight: bold;
+}
+.copy svg {
+  width: 18px;
+}
+.upload {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-content: center;
+  text-align: center;
+  padding: 22px;
+  border: 1.5px dashed #bb805c;
+  background: #fff6ea;
+  border-radius: 14px;
+  margin-top: 13px;
+}
+.upload b {
+  color: var(--accent);
+}
+.upload svg {
+  width: 30px;
+  height: 30px;
+}
+.upload small {
+  display: block;
+  color: var(--sub);
+  margin-top: 5px;
+}
+.delivery {
+  display: flex;
+  align-items: start;
+  gap: 12px;
+  margin: 15px 0 0;
+}
+.delivery p {
+  font-size: 14px;
+  color: var(--sub);
+  line-height: 1.85;
+  margin-top: 5px;
+}
+.tag {
+  color: #874014;
+  background: #f4dfc6;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+}
+@media (max-width: 850px) {
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    margin-top: 18px;
+  }
+  .art {
+    gap: 12px;
+    padding: 18px 0;
+  }
+  .art img {
+    width: 84px;
+    height: 98px;
+  }
+  .body .product-name {
+    font-size: 16px;
+  }
+  .body p {
+    font-size: 12px;
+    margin: 3px 0 10px;
+  }
+  .stepper {
+    width: 93px;
+    height: 37px;
+  }
+  .body strong {
+    font-size: 14px;
+  }
+  .stepper button {
+    font-size: 20px;
+  }
+  .cap {
+    padding-top: 0;
+  }
+  .transfer {
+    padding: 10px 12px;
+  }
+  .digits {
+    font-size: 17px;
+    letter-spacing: 1px;
+  }
+  .copy {
+    font-size: 12px;
+  }
+  .payinfo {
+    font-size: 13px;
+    padding: 10px;
+  }
+  .upload {
+    padding: 16px 6px;
+  }
+  .tag {
+    font-size: 12px;
+  }
+  .edit {
+    font-size: 13px;
+  }
+  .line {
+    font-size: 14px;
+  }
+  .body svg {
+    width: 17px;
+  }
+}
+main svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+main button:not(.pay) {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  min-height: 44px;
+}
+main button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.art .body,
+.flex .product-name,
+.item div,
+.layout > * {
+  min-width: 0;
+}
+.art .product-name {
+  flex: 1;
+}
+.art .placeholder {
+  padding: 14px;
+  object-fit: contain;
+  background: var(--storefront-cream);
+}
+.art .trash {
+  width: 44px;
+  margin-inline-end: -10px;
+}
+.trash svg {
+  vertical-align: middle;
+}
+.quantity {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+}
+.stepper input {
+  appearance: textfield;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: center;
+  min-width: 0;
+}
+.stepper input::-webkit-inner-spin-button,
+.stepper input::-webkit-outer-spin-button {
+  appearance: none;
+}
+.stepper button {
+  min-width: 30px;
+}
+.stepper:has(input:focus) {
+  width: 158px;
+  max-width: 100%;
+}
+.price-change {
+  margin-block: 12px;
+  padding: 12px;
+  background: #f7e1ca;
+  border-radius: 10px;
+}
+.price-change .edit,
+.save,
+summary,
+.payment a {
+  color: var(--accent);
+  cursor: pointer;
+}
+main .next {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 16px;
+}
+.next svg {
+  color: white;
+}
+main .payment p {
+  margin-block: 12px;
+}
+.payment .back {
+  margin-top: 16px;
+}
+.payment dl div {
+  display: flex;
+  justify-content: space-between;
+  margin: 10px 0;
+}
+.payment form {
+  margin-top: 22px;
+}
+.transfer strong {
+  font-size: 19px;
+}
+.digits {
+  display: block;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+.upload {
+  position: relative;
+}
+.upload input {
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.upload:focus-within {
+  outline: 3px solid var(--accent);
+}
+#filename {
+  overflow-wrap: anywhere;
+}
+main [hidden] {
+  display: none;
+}
+@media (max-width: 850px) {
+  .stepper {
+    width: 112px;
+  }
+  .art .flex {
+    gap: 4px;
+  }
+  .art .body strong {
+    font-size: 14px;
+  }
+  .stepper button {
+    min-width: 26px;
+  }
+}

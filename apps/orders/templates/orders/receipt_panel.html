@@ -1,47 +1,45 @@
-{% load tz catalog_display %}
-<section class="space-y-4 rounded-xl border border-slate-200 bg-white p-4 wrap-anywhere sm:p-6" aria-labelledby="bank-transfer">
-  <h2 id="bank-transfer" class="text-xl font-bold">پرداخت با واریز بانکی</h2>
-
-  {% if receipt.status == "rejected" %}
-    <p class="rounded-lg bg-red-50 p-3 text-red-800">دلیل رد رسید: {{ receipt.rejection_reason }}</p>
-    <a class="text-landing-blue underline" href="{% url 'orders:receipt_image' receipt.pk %}">مشاهدهٔ تصویر رسید ردشده</a>
-  {% endif %}
-
-  {% if expired %}
-    <p class="rounded-lg bg-amber-50 p-3 text-amber-900">مهلت ارسال رسید گذشته است.</p>
-    {% if support_phone %}
-      <p>برای پیگیری سفارش با <a class="text-landing-blue underline" href="tel:{{ support_phone }}">پشتیبانی</a> تماس بگیرید.</p>
-    {% endif %}
-  {% elif receipt.status == "under_review" %}
-    <p>رسید ثبت شده و در انتظار بررسی پشتیبانی است.</p>
-    <a class="text-landing-blue underline" href="{% url 'orders:receipt_image' receipt.pk %}">مشاهدهٔ تصویر رسید</a>
-  {% elif can_submit %}
-    <dl class="space-y-2 rounded-lg bg-slate-100 p-3">
-      <div><dt class="font-bold">مبلغ واریز</dt><dd><bdi>{{ order.total_toman|toman_price }}</bdi> تومان</dd></div>
-      <div><dt class="font-bold">بانک و صاحب حساب</dt><dd>{{ order.bank_destination.bank_name }}، {{ order.bank_destination.account_holder }}</dd></div>
-      <div><dt class="font-bold">شمارهٔ کارت یا شبا</dt><dd><bdi dir="ltr">{{ order.bank_destination.destination }}</bdi></dd></div>
-      <div><dt class="font-bold">مهلت ارسال رسید</dt>
-        {% timezone "Asia/Tehran" %}
-          <dd>پیش از <bdi>{{ deadline|date:"Y/m/d، H:i" }}</bdi> به وقت تهران</dd>
-        {% endtimezone %}
-      </div>
-    </dl>
-  {% else %}
-    <p>اطلاعات واریز برای این سفارش در دسترس نیست.</p>
-    {% if support_phone %}
-      <a class="text-landing-blue underline" href="tel:{{ support_phone }}">تماس با پشتیبانی</a>
-    {% endif %}
-  {% endif %}
-
-  {% if can_submit %}
-    <form method="post" enctype="multipart/form-data" class="space-y-3">
-      {% csrf_token %}
-      {{ receipt_form.image.label_tag }}
-      <p class="text-sm text-slate-700" id="receipt-help">JPG، PNG یا WebP، حداکثر ۵ مگابایت</p>
+{% load tz catalog_display club %}
+<div class="flex cap"><h2>پرداخت با واریز بانکی</h2><span class="tag">{{ order.get_payment_status_display }}</span></div>
+{% if receipt.status == "rejected" %}
+  <p role="alert">دلیل رد رسید: {{ receipt.rejection_reason }}</p>
+  <a class="edit" href="{% url 'orders:receipt_image' receipt.pk %}">مشاهدهٔ تصویر رسید ردشده</a>
+{% endif %}
+{% if expired %}
+  <p role="alert">مهلت ارسال رسید گذشته است.</p>
+{% elif receipt.status == "under_review" %}
+  <p class="notice">رسید ثبت شده و در انتظار بررسی پشتیبانی است.</p>
+  <a class="edit" href="{% url 'orders:receipt_image' receipt.pk %}">مشاهدهٔ تصویر رسید</a>
+{% elif can_submit %}
+  <div class="payinfo">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12M12 7V12L15 14"/></svg>
+    {% timezone "Asia/Tehran" %}رسید واریز رو پیش از ساعت {{ deadline|time:"H:i" }} روز {{ deadline|local_day }} به وقت تهران بفرست.{% endtimezone %}
+  </div>
+  <div class="transfer">
+    <div class="flex line"><span>مبلغ واریز</span><strong>{{ order.total_toman|toman_price }} تومان</strong></div>
+    <div class="rule"></div>
+    <div class="flex line">
+      <span>{% if order.bank_destination.destination|length == 16 %}شماره کارت{% else %}شماره شبا{% endif %}</span>
+      <button type="button" class="copy" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 9H21V21H9ZM5 15H3V3H15V5"/></svg>کپی شماره
+      </button>
+    </div>
+    <bdi class="digits" dir="ltr">{{ order.bank_destination.destination }}</bdi>
+    <span role="status" id="copy-result"></span>
+    <p class="sub">{{ order.bank_destination.bank_name }} · به نام {{ order.bank_destination.account_holder }}</p>
+  </div>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <h2>ارسال رسید</h2>
+    <label class="upload">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V3M6 9L12 3L18 9M3 15V20H21V15"/></svg>
+      <span><b id="filename">انتخاب تصویر رسید</b><small id="receipt-help">JPG، PNG یا WebP، حداکثر ۵ مگابایت</small></span>
       {{ receipt_form.image }}
-      {% for error in receipt_form.image.errors %}<p role="alert" class="text-red-800">{{ error }}</p>{% endfor %}
-      <button type="submit" class="block rounded-lg bg-landing-blue px-4 py-3 font-bold text-white hover:bg-blue-800">ثبت رسید</button>
-    </form>
-  {% endif %}
-  {% for error in receipt_form.non_field_errors %}<p role="alert" class="text-red-800">{{ error }}</p>{% endfor %}
-</section>
+    </label>
+    {% for error in receipt_form.image.errors %}<p role="alert">{{ error }}</p>{% endfor %}
+    <button class="pay" type="submit">ثبت رسید</button>
+  </form>
+{% else %}
+  <p role="alert">اطلاعات واریز برای این سفارش در دسترس نیست.</p>
+{% endif %}
+{% if not can_submit and support_phone %}<p><a class="edit" href="tel:{{ support_phone }}">تماس با پشتیبانی</a></p>{% endif %}
+{% for error in receipt_form.non_field_errors %}<p role="alert">{{ error }}</p>{% endfor %}
