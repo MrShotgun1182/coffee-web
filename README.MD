@@ -233,3 +233,13 @@ After a missed callback or data import, run
 The command can be repeated. It uses recorded delivery transitions and approved
 membership dates. Older lines without a category snapshot and free-text substitutes
 do not establish category achievements. Substitute value counts toward spend.
+
+Use the registration URL returned by `loyalty.referrals.invitation_path(entry)`.
+The existing form preserves its query string. Only a new registration binds a code.
+Staff need `loyalty.verify_referral` to call `loyalty.referrals.verify(actor, referral_id)`
+after approving the new café. Corrections can invalidate the credited order.
+
+Schedule `docker compose exec -T web python manage.py close_league_day` at 00:00
+Asia/Tehran. It captures the previous day's ranks within five minutes of midnight,
+excluding new-day deliveries and verifications. No movement is shown if yesterday's
+snapshot is missing or fewer than ten cafés qualified. Scheduling is external.

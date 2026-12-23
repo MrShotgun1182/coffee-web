@@ -6,6 +6,7 @@ from django.db import transaction
 
 from orders.models import OrderModel
 from .models import Contribution, Enrollment, MissionCompletion
+from .referrals import invitation_counts
 
 
 def delivery_time(order):
@@ -117,6 +118,7 @@ def progress(entry):
     streak = any(set(range(w, w + 4)) <= active for w in active)
     weeks = min(len(active), rules["week_limit"])
     components = {
+        "referrals": min(invitation_counts(entry)["verified"], rules["referral_limit"]) * rules["referral_points"],
         "spend": min(total // rules["spend_unit"] * rules["spend_points"], rules["spend_cap"]),
         "first": rules["first_purchase"] if total else 0,
         "weeks": weeks * rules["weekly_points"],

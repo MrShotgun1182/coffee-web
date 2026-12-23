@@ -141,3 +141,26 @@ class MissionCompletion(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["enrollment", "mission_index"], name="league_mission_once"),
         ]
+
+
+class Referral(models.Model):
+    inviter = models.ForeignKey(Enrollment, related_name="referrals", on_delete=models.PROTECT)
+    invitee = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    registered_at = models.DateTimeField(auto_now_add=True)
+    verified_order = models.OneToOneField("orders.OrderModel", null=True, on_delete=models.PROTECT)
+    verified_key = models.CharField(max_length=150, null=True, unique=True)
+    verified_at = models.DateTimeField(null=True)
+
+    class Meta:
+        permissions = [("verify_referral", "Can verify café referrals")]
+
+
+class DailyRank(models.Model):
+    enrollment = models.ForeignKey(Enrollment, on_delete=models.CASCADE)
+    day = models.DateField()
+    rank = models.PositiveIntegerField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["day", "enrollment"], name="one_daily_league_rank"),
+        ]

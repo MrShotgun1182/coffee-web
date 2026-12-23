@@ -15,11 +15,11 @@ from .scoring import progress, reconcile, week_number
 from .services import publish
 
 
-class ScoringTests(TestCase):
+class LeagueFixture:
     def setUp(self):
         self.user = UserModel.objects.create_superuser("09120000123")
         profile = CafeProfileModel.objects.create(user=self.user, name="Cafe", mobile=self.user.mobile)
-        draft = Season.objects.create(year=1404, month=1, weekly_minimum=100000, referral_minimum=1,
+        draft = Season.objects.create(year=1404, month=1, weekly_minimum=100000, referral_minimum=100000,
                                       missions=[dict(week=1, categories=1, points=500)])
         self.start = draft.starts_at
         with patch("django.utils.timezone.now", return_value=self.start):
@@ -44,6 +44,8 @@ class ScoringTests(TestCase):
             )
         return order
 
+
+class ScoringTests(LeagueFixture, TestCase):
     def test_committed_delivery_and_replay(self):
         with self.captureOnCommitCallbacks(execute=True):
             self.delivery(4999999)

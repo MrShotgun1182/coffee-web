@@ -27,7 +27,10 @@ def RegisterView(request: HttpRequest) -> HttpResponse:
         form = RegistrationForm(request.POST if request.method == "POST" else None, label_suffix="")
         if form.is_valid():
             try:
-                user = accounts_actions.RegisterCustomerAction(form.cleaned_data["mobile"], form.cleaned_data["password"])
+                user = accounts_actions.RegisterCustomerAction(
+                    form.cleaned_data["mobile"], form.cleaned_data["password"],
+                    referral_code=request.GET.get("ref", ""),
+                )
             except ValidationError as error:
                 form.add_error(None, error)
             else:
