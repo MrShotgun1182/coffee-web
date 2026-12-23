@@ -44,8 +44,10 @@ def merchandise(order):
 def reconcile(order_id):
     order = OrderModel.objects.select_for_update().get(pk=order_id)
     from .settlement import flag_changes
+    from .rewards import reconcile_rewards
 
     update_contribution(order)
+    reconcile_rewards(order)
     flag_changes(order.customer_id)
 
 

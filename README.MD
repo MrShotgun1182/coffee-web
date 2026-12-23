@@ -257,3 +257,20 @@ Inspect `Correction.objects.filter(reviewed_at=None)` after a late order correct
 To preserve the original outcome, call
 `retain_results(actor, correction_id, reason=reason, proposed=reviewed_proposal)`.
 Corrections never automatically change winners or issue replacement prizes.
+
+### Purchase reward funding
+
+Purchase rewards are optional and separate from competition standings. No campaign
+is seeded. Each season supports one disabled-by-default RewardCampaign. Before
+activation, configure a funded budget, eligible product UUID strings, spend per point,
+point value, minimum order, maximum discount percentage and a shared expiry time.
+Amounts are in toman. Use `loyalty.rewards.set_grants(actor, campaign_id, enabled=True)`
+with the `loyalty.fund_rewards` permission. Terms freeze on activation. Pausing stops
+new grants while preserving redemption until expiry. Deliveries during a pause
+do not qualify on replay.
+
+The campaign lock serializes grants and reservations. Grants are per order and
+require full funding. Reservations last at most 15 minutes or until campaign expiry,
+whichever comes first. The append-only ledger retains expired history. A reversal
+after redemption offsets subsequent earnings in the same campaign without a cash
+charge. Customer checkout integration is pending.

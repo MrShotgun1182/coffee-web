@@ -199,3 +199,78 @@ class Correction(models.Model):
             models.UniqueConstraint(fields=["settlement"], condition=models.Q(reviewed_at__isnull=True),
                                     name="one_pending_league_correction"),
         ]
+
+
+class RewardCampaign(models.Model):
+    season = models.OneToOneField(Season, on_delete=models.PROTECT)
+    budget = models.PositiveBigIntegerField()
+    spend_unit = models.PositiveBigIntegerField()
+    point_value = models.PositiveBigIntegerField()
+    eligible_products = models.JSONField()
+    minimum_order = models.PositiveBigIntegerField()
+    max_percent = models.PositiveSmallIntegerField()
+    expires_at = models.DateTimeField()
+    enabled = models.BooleanField(default=False)
+
+    class Meta:
+        permissions = [("fund_rewards", "Can fund and pause purchase rewards")]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(budget__gte=models.F("point_value"), spend_unit__gt=0,
+                                   point_value__gt=0, minimum_order__gt=0, max_percent__range=(1, 100)),
+                name="valid_purchase_funding",
+            ),
+        ]
+
+
+class GrantWindow(models.Model):
+    campaign = models.ForeignKey(RewardCampaign, on_delete=models.PROTECT)
+    start = models.DateTimeField()
+    end = models.DateTimeField(null=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["campaign"], condition=models.Q(end__isnull=True),
+                                    name="one_active_grant_window"),
+        ]
+
+
+class RewardHold(models.Model):
+    campaign = models.ForeignKey(RewardCampaign, on_delete=models.PROTECT)
+    customer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    attempt = models.UUIDField(unique=True)
+    points = models.PositiveBigIntegerField()
+    subtotal = models.PositiveBigIntegerField()
+    expires_at = models.DateTimeField()
+    released_at = models.DateTimeField(null=True)
+    redeemed_order = models.OneToOneField("orders.OrderModel", null=True, on_delete=models.PROTECT)
+
+    @property
+    def discount(self):
+        return self.points * self.campaign.point_value
+
+
+class RewardEntry(models.Model):
+    class Kind(models.TextChoices):
+        EARN = "earn"
+        REVERSE = "reverse"
+        REDEEM = "redeem"
+        RESTORE = "restore"
+
+    campaign = models.ForeignKey(RewardCampaign, on_delete=models.PROTECT)
+    customer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    order = models.ForeignKey("orders.OrderModel", on_delete=models.PROTECT)
+    kind = models.CharField(max_length=10, choices=Kind.choices)
+    points = models.BigIntegerField()
+    recorded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=(models.Q(kind__in=["earn", "restore"], points__gt=0)
+                           | models.Q(kind__in=["reverse", "redeem"], points__lt=0)),
+                name="purchase_points_direction",
+            ),
+            models.UniqueConstraint(fields=["order"], condition=models.Q(kind="redeem"),
+                                    name="single_order_redemption"),
+        ]
