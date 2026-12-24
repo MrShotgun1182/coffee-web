@@ -1,0 +1,126 @@
+version: 1
+kind: server_codex_prompt
+language: English
+repository: MrShotgun1182/coffee-web
+branch: main
+release:
+  base_exclusive: "85db25de4078ceb20b405e873fb7ef7c3aa7df56"
+  application_commit: "b7cbc0b9ad02b17808165c8cdd9a04dc94c1fb54"
+  changes:
+    - "307f494 Inline quantity controls on product and comparison cards"
+    - "62a2e8d Linked homepage category slides rotating every five seconds"
+    - "26dc4c8 Transparent category photos in shortcuts and filters"
+    - "9001377 Whole-unit storefront quantities and server validation"
+    - "42eba99 Customer product suggestions and staff inbox"
+    - "44d10f9 Private purchase feedback with order photos and staff inbox"
+    - "349d2ac Private cafe photo and logo uploads by customers and staff"
+    - "387a8a8 Shared mocha palette for the storefront and staff interface"
+    - "65413a8 Staff-controlled eight-second homepage rain effect"
+    - "b7cbc0b Responsive customer dashboard, loyalty progress, tracking and reordering"
+  migrations:
+    - accounts.0003_productsuggestionmodel
+    - accounts.0004_purchasefeedbackmodel
+    - accounts.0005_cafephotomodel
+    - catalog.0007_storefrontsettings
+
+prompt: |
+  You are Codex on the Coffee House server. When the operator asks you to deploy,
+  execute this release using the metadata above. Read the entire file first.
+  This YAML is a human-readable deployment prompt. Never pass it to Docker
+  Compose, Kubernetes, a CI runner, or a shell as executable configuration.
+  Reading this file or receiving a Git push alone does not authorize deployment.
+
+  1. Identify the running deployment.
+     Read AGENTS.md and the server's deployment instructions. Confirm the
+     repository, target environment, current deployed SHA or image digest,
+     service manager, production settings, database, storage, static asset
+     publisher, reverse proxy and public URL. Use existing authorized access.
+     Do not print secrets, private data, connection strings or raw environment
+     files. If the deployment target or production procedure is unclear, stop
+     before making changes and report the missing information.
+
+  2. Resolve and stage the release.
+     Verify the expected remote before fetching main. Use the full
+     release.application_commit as the application target. The handoff itself
+     may be in a later documentation-only commit. An enclosing commit can be
+     used if its only differences are deploy.yaml and AGENTS.md. Verify the
+     target belongs to the fetched main history and contains all listed changes.
+     Compare the live revision with the target. If already deployed, verify it
+     without redeploying. Never downgrade a newer release, overwrite local
+     edits, or merge divergent histories. If the live revision predates
+     base_exclusive, review the additional changes and confirm scope before
+     including unrelated releases. Stage a clean worktree or immutable image.
+     Keep the serving checkout untouched until the release is ready.
+
+  3. Prepare recovery and validate the candidate.
+     Record the previous revision, image, static bundle and migration state.
+     Verify a recent restorable PostgreSQL backup and recovery coverage for
+     uploaded media and private receipts. Take a protected backup if needed.
+     Preserve production secrets, database identity, volume mappings and
+     permissions. Cafe photos are private database records. Keep private
+     receipts outside public media. Never reset data or remove volumes.
+     Use the existing production entrypoint. This repository's compose.yaml
+     and default Dockerfile command use Django runserver for development.
+     Do not start that stack in production, enable debug, copy .env.example
+     over live settings, seed demo data or create development staff accounts.
+
+     Build with the repository Dockerfile using the production runtime override,
+     or use the server's isolated release environment with requirements.txt
+     and run npm ci followed by npm run build in frontend/. Include all tracked
+     static files as well as static/css/output.css. Preserve asset licenses.
+     Run these commands from the project root with the candidate runtime:
+       python manage.py check
+       python manage.py makemigrations --check --dry-run
+       python manage.py check --deploy
+     Review deployment warnings against the production proxy and settings.
+     Resolve blocking failures before cutover. Verify CI for this revision or
+     run these checks in an isolated test environment with a disposable database:
+       python manage.py test accounts catalog cart orders back_office loyalty
+       node --test frontend/tests/coffee-quiz.test.mjs
+     Never run tests against live customer data.
+
+  4. Apply the release.
+     Use the existing deployment lock and maintenance or rolling procedure.
+     Run python manage.py migrate --plan against the intended database.
+     Compare pending operations with release.migrations and their dependencies.
+     Already applied entries are fine. Investigate unexpected or destructive
+     operations before proceeding. Run python manage.py migrate --noinput
+     once, then python manage.py migrate --check. Confirm the listed migrations
+     using python manage.py showmigrations accounts catalog. Do not generate
+     or fake migrations on the server.
+     Publish the candidate's assets through the production static pipeline.
+     Run python manage.py collectstatic --noinput only if production configures
+     STATIC_ROOT or a suitable storage backend. The base settings omit STATIC_ROOT.
+     Ensure the proxy serves the new CSS, JS, SVG sprite, fonts and transparent
+     category images. Refresh stale asset caches. Activate the staged release,
+     reload only affected services and verify the running revision.
+
+  5. Verify behavior.
+     Check production health, HTTP responses, logs, static assets and media.
+     Inspect desktop, tablet and mobile layouts. Use authorized test accounts
+     or staging for write tests. Do not place real orders, change customer data
+     or toggle the live rain setting just to test it.
+     - Check /, /products/ and product detail pages for the mocha theme,
+       five-second slides, linked category photos and whole-unit controls.
+       Check inline add, increment, decrement and removal on both card types.
+     - Check /accounts/profile/ for the dashboard, order tracking, club,
+       profile editing and private photo access. Verify reorder adds items
+       to the cart without checkout. Check suggestions and purchase feedback.
+     - Check /back-office/accounts/, /back-office/suggestions/,
+       /back-office/feedback/ and /back-office/settings/ with staff access.
+       Verify ordinary customers cannot access these pages or another user's
+       photo. Preserve the rain setting. It defaults to off. When enabled,
+       rain runs once per homepage load for eight seconds, respects reduced
+       motion and leaves no replay control.
+     - Check the cart and checkout entry, existing order history and uploads.
+
+  6. Recover and report.
+     If a blocking check fails, stop the rollout. Keep or restore the previous
+     healthy application and matching static bundle using the server's rollback
+     procedure. Verify schema compatibility first. Leave compatible additive
+     tables in place. Never reverse migrations or restore a database over live
+     writes automatically. Escalate any data recovery requiring operator approval.
+     Recheck health and logs. Report in English the environment, previous and
+     deployed revisions, backup status, migrations, asset publication, service
+     changes, checks passed or skipped, failures, rollback and remaining work.
+     Clearly distinguish a verified deployment from a blocked or partial rollout.

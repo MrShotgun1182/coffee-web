@@ -22,6 +22,14 @@
 - Use the Graphify skill to build a local knowledge graph when requested. Use the existing graph for architecture and relationship questions when it is available.
 - Run Graphify CLI commands with `uvx --from graphifyy==0.9.126 graphify`. For the full skill workflow, make the pinned CLI available on PATH with `uv tool install graphifyy==0.9.126`.
 
+## Deployment handoff
+
+- The repository-root `deploy.yaml` is the release prompt for Codex running on the server. It is separate from the development `compose.yaml`. Do not execute it as a shell script, CI workflow or infrastructure manifest.
+- Always write and maintain `deploy.yaml` entirely in English, including comments, release notes, instructions, checks and rollback steps. Write deployment reports in English too, regardless of the conversation language.
+- When preparing a release, review the actual Git range and migration files. Update the base, full application commit, ordered change list, migrations, build steps, verification and recovery instructions together. Keep credentials, private data and server-specific secrets out of the file.
+- Pin the last application commit before committing the handoff so the file never needs to reference its own commit hash. Parse the YAML, verify the release metadata against Git and check the diff before pushing. If application changes follow the pin, refresh the handoff before deploying them.
+- On the server, read the full handoff and use its release metadata and prompt together. Deploy only on an explicit deployment request. A request to prepare or review the handoff does not authorize server changes. Preserve the existing production setup and user data. Report blockers and verification results accurately.
+
 ## Git workflow
 
 - After verifying completed project changes, commit and push them to GitHub unless the user directs otherwise.
