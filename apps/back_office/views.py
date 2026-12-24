@@ -1,9 +1,12 @@
+from django.contrib import messages
+from django.shortcuts import redirect
 from django.db.models import Q
 from django.core.paginator import Paginator
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_safe
+from django.views.decorators.http import require_http_methods, require_safe
 
 from accounts.models import ProductSuggestionModel, PurchaseFeedbackModel, UserModel
+from catalog.models import StorefrontSettings
 from orders.services.delivery_service import TEHRAN
 
 from .selectors import GetDashboardOrders
@@ -96,4 +99,18 @@ def AccountsView(request):
         )
     return RenderStaffPage(request, "back_office/accounts.html", "accounts", {
         "page": Paginator(customers, 20).get_page(request.GET.get("page")), "query": query,
+    })
+
+
+@never_cache
+@active_staff_required
+@require_http_methods(["GET", "HEAD", "POST"])
+def SettingsView(request):
+    if request.method == "POST":
+        enabled = request.POST.get("rain_enabled") == "on"
+        StorefrontSettings.objects.update_or_create(pk=1, defaults={"rain_enabled": enabled})
+        messages.success(request, "بارش باران فعال شد." if enabled else "بارش باران خاموش شد.")
+        return redirect("back_office:settings")
+    return RenderStaffPage(request, "back_office/settings.html", "settings", {
+        "rain_enabled": StorefrontSettings.rain_is_enabled(),
     })

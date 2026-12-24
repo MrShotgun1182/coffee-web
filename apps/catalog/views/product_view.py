@@ -5,6 +5,7 @@ from django.shortcuts import render
 from django.views.decorators.http import require_safe
 
 from catalog import repositories as catalog_repositories
+from catalog.models import StorefrontSettings
 from cart.repositories import ListCartLinesRepository
 from cart.services.cart_amount_service import CalculateLineAmountService
 
@@ -40,6 +41,7 @@ def CategoryDirectoryView(request: HttpRequest) -> HttpResponse:
 @require_safe
 def StorefrontHomeView(request: HttpRequest) -> HttpResponse:
     return render(request, "home.html", {
+        "rain_enabled": StorefrontSettings.rain_is_enabled(),
         "roots": _roots(),
         "products": catalog_repositories.ListHomepageProductsRepository(),
     })

@@ -3,11 +3,12 @@ from django.urls import path
 from .order_views import CoordinateOrderView, OrderDetailView, OrderOperationView, OrdersView, PaymentsView, ReviewReceiptView
 from .category_views import CategoriesView, CategoryFormView
 from .product_views import ProductFormView, ProductsView
-from .views import AccountsView, DashboardView, FeedbackView, SuggestionsView
+from .views import AccountsView, DashboardView, FeedbackView, SettingsView, SuggestionsView
 
 app_name = "back_office"
 
 urlpatterns = [
+    path("settings/", SettingsView, name="settings"),
     path("accounts/", AccountsView, name="accounts"),
     path("feedback/", FeedbackView, name="feedback"),
     path("suggestions/", SuggestionsView, name="suggestions"),

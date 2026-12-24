@@ -1,0 +1,21 @@
+{% extends "back_office/base.html" %}
+{% load static %}
+{% block title %}تنظیمات فروشگاه{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'back-office/products.css' %}">{% endblock %}
+{% block content %}
+  <div class="page-heading"><h1>تنظیمات فروشگاه</h1></div>
+  <form class="panel" method="post">
+    {% csrf_token %}
+    <h2>ظاهر صفحهٔ اصلی</h2>
+    <label class="rain-setting">
+      <input type="checkbox" name="rain_enabled" aria-describedby="rain-help" {% if rain_enabled %}checked{% endif %}>
+      نمایش بارش باران
+    </label>
+    <p id="rain-help">با هر بار بارگذاری صفحهٔ اصلی، باران به مدت ۸ ثانیه برای مهمان‌ها و مشتریان می‌بارد و به‌آرامی محو می‌شود.</p>
+    <div class="product-actions">
+      <button class="product-button" type="submit">ذخیره تنظیمات</button>
+      <a href="{% url 'home' %}">مشاهدهٔ صفحهٔ اصلی</a>
+    </div>
+    {% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+  </form>
+{% endblock %}

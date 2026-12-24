@@ -197,3 +197,6 @@ tbody tr:last-child > * { border: 0; }
 .suggestions time { margin-inline-end: auto; font-size: .9rem; }
 .suggestions p { margin-block: .6rem 0; line-height: 1.9; }
 .sidebar :focus-visible { outline-color: var(--theme-highlight); }
+
+.rain-setting { display: inline-flex; gap: .6rem; align-items: center; min-height: 44px; cursor: pointer; font-weight: 700; }
+.rain-setting input { width: 1.3rem; height: 1.3rem; margin: 0; accent-color: var(--accent); }
