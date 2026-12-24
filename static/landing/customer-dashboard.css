@@ -49,3 +49,15 @@
   .account-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 .5rem; }
   .account-tabs a { justify-content: center; }
 }
+.purchase-feedback { margin-bottom: 2rem; }
+.purchase-feedback > a { justify-self: start; color: var(--storefront-accent); }
+.purchase-photos { display: flex; gap: .6rem; overflow-x: auto; padding-block: .25rem; }
+.purchase-photos img, .purchase-placeholder {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: .75rem;
+}
+.purchase-placeholder { background: url(categories/cutouts.png) 100% 100% / 400% 300% no-repeat; }
+.purchase-feedback label { font-weight: 700; }

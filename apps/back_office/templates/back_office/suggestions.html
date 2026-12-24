@@ -1,9 +1,9 @@
 {% extends "back_office/base.html" %}
 {% load tz %}
-{% block title %}پیشنهادهای مشتریان{% endblock %}
+{% block title %}{% if feedback %}بازخورد خریدها{% else %}پیشنهادهای مشتریان{% endif %}{% endblock %}
 {% block content %}
-  <div class="page-heading"><h1>پیشنهادهای مشتریان</h1></div>
-  <section class="panel suggestions" aria-label="پیشنهادهای محصول">
+  <div class="page-heading"><h1>{% if feedback %}بازخورد خریدها{% else %}پیشنهادهای مشتریان{% endif %}</h1></div>
+  <section class="panel suggestions" aria-label="پیام‌های مشتریان">
     {% for item in page %}
       <article>
         <header>
@@ -11,13 +11,16 @@
           <bdi dir="ltr">{{ item.customer.mobile }}</bdi>
           <time dir="ltr" datetime="{{ item.created_at|date:'c' }}">{{ item.created_at|timezone:"Asia/Tehran"|date:"Y/m/d H:i" }}</time>
         </header>
+        {% if feedback %}
+          <a href="{% url 'back_office:order_detail' item.order_id %}">سفارش {{ item.order.number }}</a>
+        {% endif %}
         <p>{{ item.text|linebreaksbr }}</p>
       </article>
     {% empty %}
-      <p>هنوز پیشنهادی برای افزودن محصول دریافت نشده است.</p>
+      <p>{% if feedback %}هنوز بازخوردی برای خریدها دریافت نشده است.{% else %}هنوز پیشنهادی برای افزودن محصول دریافت نشده است.{% endif %}</p>
     {% endfor %}
     {% if page.has_other_pages %}
-      <nav aria-label="صفحه‌های پیشنهادها">
+      <nav aria-label="صفحه‌های پیام‌ها">
         {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">صفحهٔ قبل</a>{% endif %}
         {% if page.has_next %}<a href="?page={{ page.next_page_number }}">صفحهٔ بعد</a>{% endif %}
       </nav>

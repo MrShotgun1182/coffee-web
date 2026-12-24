@@ -86,3 +86,15 @@ class ProductSuggestionForm(forms.Form):
             "max_length": "پیشنهادتان را در حداکثر ۱۰۰۰ نویسه بنویسید.",
         },
     )
+
+
+class PurchaseFeedbackForm(forms.Form):
+    text = forms.CharField(
+        label="دربارهٔ این خرید پیشنهاد یا انتقادی دارید؟",
+        max_length=1000,
+        widget=forms.Textarea(attrs={"rows": 3, "placeholder": "از کیفیت محصولات، بسته‌بندی یا تحویل سفارش بنویسید…"}),
+        error_messages={
+            "required": "لطفاً نظرتان را بنویسید.",
+            "max_length": "نظرتان را در حداکثر ۱۰۰۰ نویسه بنویسید.",
+        },
+    )

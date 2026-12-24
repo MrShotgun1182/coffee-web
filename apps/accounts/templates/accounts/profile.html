@@ -49,6 +49,32 @@
       </form>
     {% else %}
       <div class="history-heading"><h1>سفارش‌های من</h1><a class="storefront-button" href="{% url 'catalog:product-list' %}">مشاهده محصولات</a></div>
+      <div id="purchase-feedback">
+        {% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+        {% if purchase %}
+          <form method="post" class="name-form suggestion-form purchase-feedback" action="{% url 'accounts:profile' %}#purchase-feedback">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="purchase_feedback">
+            <input type="hidden" name="order_id" value="{{ purchase.pk }}">
+            <a href="{% url 'orders:confirmation' purchase.pk %}">خرید {{ purchase.created_at|date:"Y/m/d" }} ←</a>
+            <div class="purchase-photos" role="group" aria-label="محصولات این خرید" tabindex="0">
+              {% for item in purchase_items %}
+                {% with photo=item.product.thumbnail.0 %}
+                  {% if photo %}
+                    <img src="{{ photo.image.url }}" alt="{{ item.product_name }}" title="{{ item.product_name }}" width="72" height="72" loading="lazy">
+                  {% else %}
+                    <span role="img" aria-label="{{ item.product_name }}" title="{{ item.product_name }}" class="purchase-placeholder"></span>
+                  {% endif %}
+                {% endwith %}
+              {% endfor %}
+            </div>
+            {{ feedback_form.text.label_tag }}
+            {{ feedback_form.text }}
+            {{ feedback_form.text.errors }}
+            <button type="submit" class="storefront-button">ارسال نظر</button>
+          </form>
+        {% endif %}
+      </div>
       {% if orders.object_list %}
         <table class="order-history" aria-label="سفارش‌های من">
           <thead><tr><th>شماره سفارش</th><th>وضعیت</th><th>مبلغ</th><th><span class="sr-label">جزئیات سفارش</span></th></tr></thead>
@@ -68,7 +94,7 @@
             {% if orders.has_next %}<a href="?page={{ orders.next_page_number }}">صفحه بعد</a>{% endif %}
           </nav>
         {% endif %}
-      {% else %}<p>هنوز سفارشی ثبت نکرده‌اید.</p>{% endif %}
+      {% elif not purchase %}<p>هنوز سفارشی ثبت نکرده‌اید.</p>{% endif %}
     {% endif %}
   </main>
 {% endblock %}

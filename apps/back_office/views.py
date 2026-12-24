@@ -2,7 +2,7 @@ from django.core.paginator import Paginator
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
-from accounts.models import ProductSuggestionModel
+from accounts.models import ProductSuggestionModel, PurchaseFeedbackModel
 from orders.services.delivery_service import TEHRAN
 
 from .selectors import GetDashboardOrders
@@ -65,3 +65,14 @@ def SuggestionsView(request):
     suggestions = ProductSuggestionModel.objects.select_related("customer")
     page = Paginator(suggestions, 20).get_page(request.GET.get("page"))
     return RenderStaffPage(request, "back_office/suggestions.html", "suggestions", {"page": page})
+
+
+@never_cache
+@active_staff_required
+@require_safe
+def FeedbackView(request):
+    feedback = PurchaseFeedbackModel.objects.select_related("order__customer")
+    page = Paginator(feedback, 20).get_page(request.GET.get("page"))
+    return RenderStaffPage(request, "back_office/suggestions.html", "feedback", {
+        "page": page, "feedback": True,
+    })
