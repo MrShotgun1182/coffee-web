@@ -34,13 +34,13 @@ class CartTests(TestCase):
         self.cart_url = reverse("cart:detail")
         self.add_url = reverse("cart:add", args=[self.product.pk])
 
-    def add(self, quantity: str = "0.5") -> cart_models.CartLineModel:
+    def add(self, quantity: str = "1") -> cart_models.CartLineModel:
         self.assertRedirects(self.client.post(self.add_url, {"quantity": quantity}), self.cart_url)
         return cart_models.CartLineModel.objects.get(product=self.product)
 
     def test_guest_login_returns_to_product_without_adding_and_retries_safely(self) -> None:
         detail = reverse("catalog:product-detail", args=[self.product.pk])
-        guest_redirect = self.client.post(self.add_url, {"quantity": "0.5"})
+        guest_redirect = self.client.post(self.add_url, {"quantity": "1"})
         login = reverse("accounts:login")
         self.assertRedirects(guest_redirect, f"{login}?next={detail}")
         invalid = self.client.post(login, {"username": self.customer.mobile, "password": "wrong", "next": detail})
@@ -64,39 +64,57 @@ class CartTests(TestCase):
         self.client.force_login(self.customer)
         line = self.add()
         other = make_product(name="Ground coffee")
-        self.client.post(reverse("cart:add", args=[other.pk]), {"quantity": "0.5"})
+        self.client.post(reverse("cart:add", args=[other.pk]), {"quantity": "1"})
         independent = Client()
         independent.force_login(self.customer)
         response = independent.get(self.cart_url)
-        self.assertEqual(response.context["cart"].total_toman, 25002)
+        self.assertEqual(response.context["cart"].total_toman, 50002)
         self.assertContains(response, "Beans")
         self.assertContains(response, "Ground coffee")
         self.product.sale_price_toman = 30001
         self.product.save(update_fields=["sale_price_toman"])
-        self.assertEqual(independent.get(self.cart_url).context["cart"].total_toman, 27502)
+        self.assertEqual(independent.get(self.cart_url).context["cart"].total_toman, 55002)
         line.refresh_from_db()
         self.assertEqual(line.confirmed_unit_price_toman, 25001)
 
-    def test_add_and_replace_reject_invalid_merged_quantity_then_allow_removal(self) -> None:
+    def test_add_and_replace_require_positive_whole_units_then_allow_removal(self) -> None:
         self.client.force_login(self.customer)
-        self.product.quantity_step = Decimal("0.3")
-        self.product.save(update_fields=["quantity_step"])
         line = self.add()
-        response = self.client.post(self.add_url, {"quantity": "0.5"}, follow=True)
-        self.assertContains(response, "حداقل و گام سفارش")
-        line.refresh_from_db()
-        self.assertEqual(line.quantity, Decimal("0.500"))
         update = reverse("cart:update", args=[line.pk])
-        self.client.post(update, {"quantity": "0"})
+        for url in (self.add_url, update):
+            for value in ("0", "-1", "0.5", "1.5"):
+                with self.subTest(url=url, value=value):
+                    self.client.post(url, {"quantity": value})
+                    line.refresh_from_db()
+                    self.assertEqual(line.quantity, Decimal("1"))
+        self.client.post(update, {"quantity": "2"})
         line.refresh_from_db()
-        self.assertEqual(line.quantity, Decimal("0.500"))
-        self.client.post(update, {"quantity": "0.8"})
-        line.refresh_from_db()
-        self.assertEqual(line.quantity, Decimal("0.800"))
+        self.assertEqual(line.quantity, Decimal("2"))
         self.product.is_orderable = False
         self.product.save(update_fields=["is_orderable"])
         self.assertRedirects(self.client.post(reverse("cart:remove", args=[line.pk])), self.cart_url)
         self.assertFalse(cart_models.CartLineModel.objects.exists())
+
+    def test_legacy_fractional_cart_moves_to_adjacent_whole_unit(self):
+        self.client.force_login(self.customer)
+        line = self.add()
+        for change, expected in (("add", 2), ("decrease", 1)):
+            line.quantity = Decimal("1.5")
+            line.save(update_fields=["quantity"])
+            self.client.post(self.add_url, {"quick": "1", "change": change})
+            line.refresh_from_db()
+            self.assertEqual(line.quantity, expected)
+
+    def test_merged_quantity_still_respects_catalog_constraints(self):
+        self.client.force_login(self.customer)
+        self.product.min_order_quantity = Decimal("1")
+        self.product.quantity_step = Decimal("2")
+        self.product.save(update_fields=["min_order_quantity", "quantity_step"])
+        line = self.add()
+        response = self.client.post(self.add_url, {"quantity": "1"}, follow=True)
+        self.assertContains(response, "حداقل و گام سفارش")
+        line.refresh_from_db()
+        self.assertEqual(line.quantity, 1)
 
     def test_both_flags_and_parent_visibility_are_enforced(self) -> None:
         self.client.force_login(self.customer)
@@ -111,10 +129,10 @@ class CartTests(TestCase):
             self.product.save(update_fields=["is_active", "is_orderable"])
             parent.is_active = parent_active
             parent.save(update_fields=["is_active"])
-            self.assertContains(self.client.post(self.add_url, {"quantity": "0.5"}, follow=True), "در دسترس نیست")
+            self.assertContains(self.client.post(self.add_url, {"quantity": "1"}, follow=True), "در دسترس نیست")
             self.assertContains(self.client.post(update, {"quantity": "1"}, follow=True), "در دسترس نیست")
             line.refresh_from_db()
-            self.assertEqual(line.quantity, Decimal("0.500"))
+            self.assertEqual(line.quantity, Decimal("1.000"))
 
     def test_mutations_require_owner_post_and_csrf(self) -> None:
         self.client.force_login(self.customer)

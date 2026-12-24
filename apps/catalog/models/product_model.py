@@ -1,4 +1,4 @@
-from decimal import Decimal
+from decimal import ROUND_CEILING, Decimal
 from uuid import uuid4
 
 from django.core.exceptions import ValidationError
@@ -75,6 +75,10 @@ class ProductModel(models.Model):
                     errors[field] = "Enter a whole quantity for pieces and packs."
             if errors:
                 raise ValidationError(errors)
+
+    @property
+    def storefront_minimum(self) -> Decimal:
+        return Decimal(self.min_order_quantity).to_integral_value(rounding=ROUND_CEILING)
 
     def accepts_quantity(self, quantity: Decimal) -> bool:
         if not quantity.is_finite() or quantity < self.min_order_quantity or self.quantity_step <= 0:

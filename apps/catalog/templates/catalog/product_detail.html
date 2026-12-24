@@ -47,7 +47,7 @@
                 <label for="quantity">مقدار سفارش</label>
                 <div class="stepper">
                   <button type="button" data-minus hidden disabled aria-label="کاهش مقدار">−</button>
-                  <input id="quantity" name="quantity" type="number" required min="{{ product.min_order_quantity|unlocalize }}" step="{{ product.quantity_step|unlocalize }}" value="{{ product.min_order_quantity|unlocalize }}">
+                  <input id="quantity" name="quantity" type="number" required min="{{ product.storefront_minimum|unlocalize }}" step="1" value="{{ product.storefront_minimum|unlocalize }}">
                   <span data-display hidden aria-live="polite"></span><span class="stepper-unit">{{ product|persian_unit }}</span>
                   <button type="button" data-plus hidden aria-label="افزایش مقدار">+</button>
                 </div>

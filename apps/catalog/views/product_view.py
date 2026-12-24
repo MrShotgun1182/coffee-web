@@ -120,5 +120,5 @@ def ProductDetailView(request: HttpRequest, product_id: UUID) -> HttpResponse:
     product = _public_product(product_id)
     return render(request, "catalog/product_detail.html", {
         "product": product,
-        "initial_amount": CalculateLineAmountService(product.sale_price_toman, product.min_order_quantity),
+        "initial_amount": CalculateLineAmountService(product.sale_price_toman, product.storefront_minimum),
     })

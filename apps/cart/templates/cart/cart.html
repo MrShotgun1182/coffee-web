@@ -23,7 +23,7 @@
                 </div>
                 <p>{{ product|persian_unit }} · {{ product.sale_price_toman|toman_price }} تومان</p>
                 {% if not row.product_orderable %}<p role="alert">در دسترس نیست</p>
-                {% elif not row.quantity_valid %}<p role="alert">حداقل {{ product.min_order_quantity|persian_quantity }} و گام سفارش {{ product.quantity_step|persian_quantity }} است.</p>{% endif %}
+                {% elif not row.quantity_valid %}<p role="alert">حداقل {{ product.storefront_minimum|persian_quantity }} و گام سفارش ۱ است.</p>{% endif %}
                 {% include "cart/price_change.html" %}
                 <div class="flex">
                   {% if row.product_orderable %}
@@ -32,9 +32,9 @@
                       <button class="save" type="submit">به‌روزرسانی</button>
                       <div class="stepper">
                         <button type="button" data-step="1" hidden aria-label="افزایش مقدار {{ product.name }}">+</button>
-                        <input aria-label="مقدار {{ product.name }}" name="quantity" type="number" dir="ltr" inputmode="decimal" required
-                               value="{{ line.quantity|unlocalize }}" min="{{ product.min_order_quantity|unlocalize }}" step="{{ product.quantity_step|unlocalize }}">
-                        <button type="button" data-step="-1" hidden {% if line.quantity <= product.min_order_quantity %}disabled{% endif %} aria-label="کاهش مقدار {{ product.name }}">−</button>
+                        <input aria-label="مقدار {{ product.name }}" name="quantity" type="number" dir="ltr" inputmode="numeric" required
+                               value="{{ line.quantity|unlocalize }}" min="{{ product.storefront_minimum|unlocalize }}" step="1">
+                        <button type="button" data-step="-1" hidden {% if line.quantity <= product.storefront_minimum %}disabled{% endif %} aria-label="کاهش مقدار {{ product.name }}">−</button>
                       </div>
                     </form>
                   {% endif %}

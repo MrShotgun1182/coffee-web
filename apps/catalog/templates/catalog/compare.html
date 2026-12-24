@@ -29,7 +29,7 @@
           <strong><bdi>{{ product.sale_price_toman|toman_price }}</bdi> تومان</strong>
           {% if product.brand %}<p>برند: {{ product.brand }}</p>{% endif %}
           <p>واحد فروش: {{ product|persian_unit }}</p>
-          <p>حداقل سفارش: {{ product.min_order_quantity|persian_quantity }} {% if product.unit_quantity == 1 %}{{ product|persian_unit }}{% else %}واحد فروش{% endif %}</p>
+          <p>حداقل سفارش: {{ product.storefront_minimum|persian_quantity }} {% if product.unit_quantity == 1 %}{{ product|persian_unit }}{% else %}واحد فروش{% endif %}</p>
           {% for label, value in product.specifications %}<p>{{ label }}: <bdi>{{ value }}</bdi></p>{% endfor %}
           {% if product.description %}<p>{{ product.description|linebreaksbr }}</p>{% endif %}
           {% if product.can_order %}

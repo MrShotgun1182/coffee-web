@@ -49,7 +49,7 @@ class ProductTests(TestCase):
         self.assertContains(response, str(self.root.pk))
         self.assertNotContains(response, str(self.category.pk))
         self.assertEqual({line.product_id: line.quantity for line in ListCartLinesRepository(customer.pk)},
-                         {beans.pk: Decimal("0.75"), milk.pk: Decimal("1")})
+                         {beans.pk: Decimal("2"), milk.pk: Decimal("1")})
 
     def test_card_changes_one_step_and_removes_only_at_minimum(self):
         from cart.repositories import ListCartLinesRepository
@@ -59,8 +59,8 @@ class ProductTests(TestCase):
         for product in (self.product(), self.product(name="Beans", min_order_quantity=Decimal("0.5"),
                                                      quantity_step=Decimal("0.25"))):
             url = reverse("cart:add", args=[product.pk])
-            minimum = product.min_order_quantity
-            for change, expected in (("add", minimum), ("add", minimum + product.quantity_step),
+            minimum = Decimal(1)
+            for change, expected in (("add", minimum), ("add", minimum + 1),
                                      ("decrease", minimum), ("decrease", 0), ("decrease", 0)):
                 response = self.client.post(url, {"quick": "1", "change": change},
                                             headers={"Accept": "application/json"})
@@ -69,6 +69,12 @@ class ProductTests(TestCase):
                 self.assertEqual(response.json()["count"], int(bool(expected)))
                 lines = ListCartLinesRepository(customer.pk)
                 self.assertEqual([line.quantity for line in lines], [expected] if expected else [])
+
+    def test_weighted_product_detail_starts_at_one_whole_unit(self):
+        product = self.product(min_order_quantity=Decimal("0.5"), quantity_step=Decimal("0.25"))
+        response = self.client.get(reverse("catalog:product-detail", args=[product.pk]))
+        self.assertContains(response, 'min="1" step="1" value="1"')
+        self.assertEqual(response.context["initial_amount"], product.sale_price_toman)
 
     def test_directory_defaults_and_hidden_branches(self):
         self.product()

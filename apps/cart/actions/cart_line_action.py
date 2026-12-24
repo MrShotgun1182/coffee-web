@@ -1,4 +1,4 @@
-from decimal import Decimal
+from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal
 from uuid import UUID
 
 from django.core.exceptions import ValidationError
@@ -20,19 +20,22 @@ def _get_orderable_product(product_id: UUID, *, for_update: bool = False) -> cat
 
 @transaction.atomic
 def AddCartLineAction(customer_id: UUID, product_id: UUID, quantity: Decimal | None) -> None:
-    """A missing quantity requests one catalog increment under the cart lock."""
+    """A missing quantity requests one whole unit under the cart lock."""
     if quantity is not None and (not quantity.is_finite() or quantity <= 0):
         raise ValidationError("مقدار باید بیشتر از صفر باشد.", code="invalid_cart_quantity")
     cart = cart_repositories.LockCartRepository(customer_id, create=True)
     product = _get_orderable_product(product_id)
     line = cart_repositories.GetLineForProductRepository(cart.pk, product.pk)
     if quantity is None:
-        quantity = product.min_order_quantity if line is None else product.quantity_step
+        quantity = product.storefront_minimum if line is None else Decimal(1)
     if line is None:
         line = cart_models.CartLineModel(
             cart=cart, product=product, quantity=quantity, confirmed_unit_price_toman=product.sale_price_toman,
         )
     else:
+        # Move legacy fractional lines to the next whole count on a whole-unit add.
+        if quantity == quantity.to_integral_value():
+            line.quantity = line.quantity.to_integral_value(rounding=ROUND_FLOOR)
         line.quantity += quantity
     cart_services.ValidateCartQuantityService(product, line.quantity)
     cart_repositories.SaveCartLineRepository(line)
@@ -48,10 +51,10 @@ def DecreaseCartLineAction(customer_id: UUID, product_id: UUID) -> None:
     if line is None:
         return
     product = _get_orderable_product(product_id)
-    if line.quantity <= product.min_order_quantity:
+    if line.quantity <= product.storefront_minimum:
         cart_repositories.RemoveCartLineRepository(line)
         return
-    line.quantity -= product.quantity_step
+    line.quantity = line.quantity.to_integral_value(rounding=ROUND_CEILING) - 1
     cart_services.ValidateCartQuantityService(product, line.quantity)
     cart_repositories.SaveCartLineRepository(line)
 
