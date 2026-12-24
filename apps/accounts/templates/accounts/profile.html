@@ -5,6 +5,8 @@
 {% block title %}حساب کاربری | {{ site_name_fa }}{% endblock %}
 {% block body_class %}storefront{% endblock %}
 {% block stylesheets %}
+  <link rel="stylesheet" href="{% static 'landing/cafe-photo.css' %}">
+  <script defer src="{% static 'landing/cafe-photo.js' %}"></script>
   <link rel="stylesheet" href="{% static 'landing/storefront.css' %}">
   <link rel="stylesheet" href="{% static 'landing/customer-dashboard.css' %}">
 {% endblock %}
@@ -12,6 +14,11 @@
   {% include "storefront/header.html" %}
   <main class="storefront-main dashboard" id="storefront-content">
     <section class="identity" aria-label="حساب کاربری">
+      <a class="photo-link" href="?tab=account#cafe-photo" aria-label="ویرایش عکس یا لوگوی کافه">
+        {% if user.cafe_photo %}
+          <img src="{% url 'accounts:cafe_photo' user.pk %}" alt="لوگوی کافه" width="72" height="72">
+        {% else %}＋ عکس کافه{% endif %}
+      </a>
       <strong>حساب کاربری</strong>
       {% if user.full_name %}<b>{{ user.full_name }}</b>{% endif %}
       <a href="?tab=account#id_full_name">ویرایش اطلاعات</a>
@@ -31,6 +38,10 @@
       </form>
     {% elif show_account %}
       <h1>اطلاعات حساب</h1>
+      <div id="cafe-photo">
+        {% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+        {% include "accounts/cafe_photo.html" with customer=user %}
+      </div>
       <p>وضعیت اطلاعات حساب <strong>{% if profile_complete %}کامل{% else %}ناقص{% endif %}</strong></p>
       {% if invitation %}
         <p>در صورت تمایل، اطلاعات تماس کافه را برای پیگیری سفارش‌ها وارد کنید.</p>

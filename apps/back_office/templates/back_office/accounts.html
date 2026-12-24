@@ -1,0 +1,33 @@
+{% extends "back_office/base.html" %}
+{% load static %}
+{% block title %}حساب‌های مشتریان{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{% static 'landing/cafe-photo.css' %}">
+  <script defer src="{% static 'landing/cafe-photo.js' %}"></script>
+{% endblock %}
+{% block content %}
+  <div class="page-heading"><h1>حساب‌های مشتریان</h1></div>
+  <form class="customer-search" role="search" method="get">
+    <input type="search" name="q" value="{{ query }}" maxlength="150" aria-label="نام مشتری، کافه یا موبایل" placeholder="نام مشتری، کافه یا موبایل">
+    <button>جست‌وجو</button>
+  </form>
+  {% for customer in page %}
+    <article class="panel customer-photo" id="customer-{{ customer.pk }}">
+      {% for message in messages %}
+        {% if message.extra_tags == customer.pk|stringformat:"s" %}<p class="photo-result" role="status">{{ message }}</p>{% endif %}
+      {% endfor %}
+      <header>
+        <strong>{{ customer.full_name|default:"مشتری" }}</strong>
+        <bdi dir="ltr">{{ customer.mobile }}</bdi>
+        {% if customer.cafe_profile.name %}<span>{{ customer.cafe_profile.name }}</span>{% endif %}
+      </header>
+      {% include "accounts/cafe_photo.html" %}
+    </article>
+  {% empty %}<p>مشتری پیدا نشد.</p>{% endfor %}
+  {% if page.has_other_pages %}
+    <nav aria-label="صفحه‌های مشتریان">
+      {% if page.has_previous %}<a href="?q={{ query|urlencode }}&amp;page={{ page.previous_page_number }}">صفحه قبل</a>{% endif %}
+      {% if page.has_next %}<a href="?q={{ query|urlencode }}&amp;page={{ page.next_page_number }}">صفحه بعد</a>{% endif %}
+    </nav>
+  {% endif %}
+{% endblock %}

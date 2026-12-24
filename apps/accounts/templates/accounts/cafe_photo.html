@@ -1,0 +1,19 @@
+<form class="photo-editor" method="post" enctype="multipart/form-data"
+      action="{% url 'accounts:cafe_photo' customer.pk %}{% if page %}?q={{ query|urlencode }}&amp;page={{ page.number }}{% endif %}">
+  {% csrf_token %}
+  <div class="photo-preview">
+    <img {% if customer.cafe_photo %}src="{% url 'accounts:cafe_photo' customer.pk %}"{% else %}hidden{% endif %}
+         alt="عکس یا لوگوی کافه" width="104" height="104" loading="lazy">
+    <span {% if customer.cafe_photo %}hidden{% endif %}>بدون تصویر</span>
+  </div>
+  <div class="photo-fields">
+    <label for="photo-{{ customer.pk }}">عکس یا لوگوی کافه</label>
+    <small id="hint-{{ customer.pk }}">JPG، PNG یا WebP تا ۵ مگابایت و ۲۰ مگاپیکسل</small>
+    <label class="photo-picker">
+      انتخاب تصویر
+      <input id="photo-{{ customer.pk }}" name="photo" type="file" required
+           accept="image/jpeg,image/png,image/webp" aria-describedby="hint-{{ customer.pk }}">
+    </label>
+    <button type="submit">ذخیره تصویر</button>
+  </div>
+</form>

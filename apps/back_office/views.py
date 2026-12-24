@@ -1,8 +1,9 @@
+from django.db.models import Q
 from django.core.paginator import Paginator
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
-from accounts.models import ProductSuggestionModel, PurchaseFeedbackModel
+from accounts.models import ProductSuggestionModel, PurchaseFeedbackModel, UserModel
 from orders.services.delivery_service import TEHRAN
 
 from .selectors import GetDashboardOrders
@@ -75,4 +76,24 @@ def FeedbackView(request):
     page = Paginator(feedback, 20).get_page(request.GET.get("page"))
     return RenderStaffPage(request, "back_office/suggestions.html", "feedback", {
         "page": page, "feedback": True,
+    })
+
+
+@never_cache
+@active_staff_required
+@require_safe
+def AccountsView(request):
+    query = request.GET.get("q", "").strip()[:150]
+    customers = UserModel.objects.filter(is_staff=False).select_related(
+        "cafe_profile", "cafe_photo",
+    ).defer("cafe_photo__webp").order_by("-created_at", "pk")
+    if query:
+        number = query.translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹", "0123456789"))
+        if number.startswith("09"):
+            number = "+98" + number[1:]
+        customers = customers.filter(
+            Q(full_name__icontains=query) | Q(cafe_profile__name__icontains=query) | Q(mobile__contains=number)
+        )
+    return RenderStaffPage(request, "back_office/accounts.html", "accounts", {
+        "page": Paginator(customers, 20).get_page(request.GET.get("page")), "query": query,
     })

@@ -39,7 +39,7 @@ def RenderStaffPage(request, template, section, context, *, status=200):
     return render(request, template, {
         "staff_name": request.user.full_name.strip() or request.user.mobile,
         "navigation": NAVIGATION,
-        "active_sections": ("dashboard", "orders", "payments", "products", "categories", "suggestions", "feedback"),
+        "active_sections": ("dashboard", "orders", "payments", "products", "categories", "suggestions", "feedback", "accounts"),
         "current_section": section,
         **context,
     }, status=status)
