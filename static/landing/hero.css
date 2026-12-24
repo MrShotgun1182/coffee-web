@@ -1,0 +1,85 @@
+.hero-gallery {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 60%;
+  overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, 83% 100%, 0 100%);
+  background: #351c10;
+}
+
+.hero-slide, .hero-slide img, .hero-slide::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-slide::after {
+  content: "";
+  background: linear-gradient(transparent 46%, rgb(24 11 4 / 82%));
+}
+
+.hero-slide span {
+  position: absolute;
+  bottom: 1rem;
+  right: 19%;
+  left: 9.5rem;
+  z-index: 1;
+  color: white;
+  font: 800 clamp(1rem, 1.65vw, 1.5rem)/1.45 Estedad, sans-serif;
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+}
+
+.hero-controls:not([hidden]) {
+  display: flex;
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 2;
+  background: rgb(25 13 6 / 75%);
+  border: 1px solid rgb(255 255 255 / 45%);
+  border-radius: 2rem;
+}
+
+.hero-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  color: white;
+  background: transparent;
+  cursor: pointer;
+}
+
+.hero-controls button:hover { background: rgb(255 255 255 / 18%); }
+.hero-controls svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hero-controls button:focus-visible, .hero-slide:focus-visible span {
+  outline: 2px solid white;
+  outline-offset: -2px;
+}
+
+@media (max-width: 700px) {
+  .hero-gallery {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2;
+    min-height: 11rem;
+    clip-path: none;
+  }
+  .hero-slide span { right: 0.75rem; bottom: 0.75rem; }
+  .hero-controls:not([hidden]) { left: 0.5rem; bottom: 0.75rem; }
+}

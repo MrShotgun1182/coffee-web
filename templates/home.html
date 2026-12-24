@@ -7,6 +7,7 @@
 {% block stylesheets %}
   <link rel="preload" href="{% static 'landing/estedad-extrabold.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'landing/storefront.css' %}">
+  <link rel="stylesheet" href="{% static 'landing/hero.css' %}">
   <link rel="stylesheet" href="{% static 'landing/catalog.css' %}">
   <link rel="stylesheet" href="{% static 'landing/categories.css' %}">
 {% endblock %}
@@ -23,7 +24,32 @@
         <p>قهوه، مواد اولیه و ملزومات کافه با تحویل صبح روز بعد برای سفارش‌های واجد شرایط</p>
         <a href="{{ product_list_url }}" class="storefront-button">مشاهدهٔ محصولات</a>
       </div>
-      <img class="storefront-hero-image" src="{% static 'landing/storefront-hero.webp' %}" alt="دستگاه اسپرسو، آسیاب و دانهٔ قهوه روی پیشخوان کافه" width="1280" height="896" fetchpriority="high">
+      <div class="hero-gallery" role="group" aria-label="تصاویر دسته‌بندی محصولات">
+        <a class="hero-slide" href="{{ product_list_url }}">
+          <img src="{% static 'landing/storefront-hero.webp' %}" alt="دستگاه اسپرسو، آسیاب و دانهٔ قهوه روی پیشخوان کافه" width="1280" height="896" fetchpriority="high">
+          <span>همهٔ محصولات ←</span>
+        </a>
+        {% for root in roots %}
+          {% if root.cover != 'landing/storefront-hero.webp' %}
+            <a class="hero-slide" href="{{ product_list_url }}?category_id={{ root.pk }}" hidden>
+              <img src="{% static root.cover %}" alt="" fetchpriority="low">
+              <span>{{ root.name }} ←</span>
+            </a>
+          {% endif %}
+        {% endfor %}
+        <div class="hero-controls" hidden>
+          <button type="button" aria-label="تصویر قبلی" data-prev>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+          </button>
+          <button type="button" aria-label="توقف پخش خودکار" data-toggle>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+          </button>
+          <button type="button" aria-label="تصویر بعدی" data-next>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+          </button>
+        </div>
+      </div>
+      <script defer src="{% static 'landing/hero.js' %}"></script>
     </section>
 
     <section class="shortcut-block">
