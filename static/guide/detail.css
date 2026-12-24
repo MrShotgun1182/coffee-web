@@ -16,12 +16,12 @@
 .drink h1 { font-size: clamp(2rem, 4vw, 3.25rem); }
 .drink bdi, .drink small, .drink figcaption {
   font: 400 .9rem/1.6 Vazirmatn, sans-serif;
-  color: #76503a;
+  color: var(--theme-muted);
 }
 .drink h1 bdi { font-size: 1.3rem; }
 .drink .overview, .drink .recipe, .drink .related a {
   border: var(--line);
-  background: #fcf3e8;
+  background: var(--theme-panel);
   border-radius: 1rem;
 }
 .drink .overview {
@@ -72,7 +72,7 @@
   margin: 1rem auto;
   position: relative;
   background: #fffaf0;
-  border: 3px solid #aa8064;
+  border: 3px solid var(--theme-mocha);
   border-radius: .35rem .35rem 2.4rem 2.4rem;
   padding: .25rem;
   box-shadow: 0 12px 10px -10px #351c1055;
@@ -84,7 +84,7 @@
   top: 16%;
   width: 1.6rem;
   height: 44%;
-  border: 5px solid #aa8064;
+  border: 5px solid var(--theme-mocha);
   border-left: none;
   border-radius: 0 2rem 2rem 0;
 }
@@ -123,7 +123,7 @@
 .drink .cup [data-layer="کارامل"] { background: #e8ad66; color: var(--storefront-ink); }
 .drink .cup [data-layer="یخ"],
 .drink .cup [data-layer="آب سرد"] { background: #d7e8eb; }
-.drink .cup [data-layer*="فوم"] { background: #fffcf5; }
+.drink .cup [data-layer*="فوم"] { background: var(--theme-panel); }
 .drink .cup-double-espresso span:last-child,
 .drink .cup-cold-brew span:last-child { padding-block: 2rem; }
 .drink .overview img[src$="/iced-caramel.webp"] { aspect-ratio: 1.15; }
@@ -137,7 +137,7 @@
   text-align: center;
 }
 .drink .serving div + div { border-inline-start: var(--line); }
-.drink .serving dt { color: #76503a; font-size: .9rem; }
+.drink .serving dt { color: var(--theme-muted); font-size: .9rem; }
 .drink .serving dd { font-weight: 800; }
 .drink .estimates summary {
   cursor: pointer;
@@ -155,7 +155,7 @@
 .drink .cup [data-layer="شکلات"] { background: #35180e; }
 .drink .cup [data-layer="اسپرسو"] { background: #743b20; }
 .drink .cup [data-layer*="فوم"] {
-  background: radial-gradient(circle, #dfc7a6 1px, transparent 1.5px) 0 0 / 9px 7px repeat-x, #fffdf6;
+  background: radial-gradient(circle, #dfc7a6 1px, transparent 1.5px) 0 0 / 9px 7px repeat-x, var(--theme-panel);
 }
 .drink .cup.glass {
   width: 8rem;

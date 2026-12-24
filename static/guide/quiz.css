@@ -1,7 +1,7 @@
 .quiz { max-width: 46rem; margin-block: 1.5rem; }
 .quiz h1, .quiz legend { font: 800 clamp(1.3rem, 3vw, 1.8rem)/1.6 Estedad, Vazirmatn, sans-serif; }
 .quiz form {
-  background: #fcf3e8;
+  background: var(--theme-panel);
   border: 1px solid var(--storefront-border);
   border-radius: 1rem;
   padding: clamp(1rem, 4vw, 2rem);
@@ -59,7 +59,7 @@
   padding: .8rem;
   border: 1px solid #d5b08e;
   border-radius: 1rem;
-  background: #fcf3e8;
+  background: var(--theme-panel);
 }
 .alternatives img { width: clamp(5rem, 10vw, 8rem); height: auto; aspect-ratio: 1.12; object-fit: cover; border-radius: .65rem; }
 .alternatives b { font-size: 1.15rem; }

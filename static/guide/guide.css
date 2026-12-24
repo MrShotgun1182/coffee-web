@@ -24,7 +24,7 @@
 .guide-heading small {
   margin-inline-start: .5rem;
   padding-inline-start: .5rem;
-  color: #78543f;
+  color: var(--theme-muted);
   border-inline-start: 1px solid var(--storefront-border);
 }
 
@@ -33,12 +33,12 @@
   padding: .8rem 2.8rem .8rem 1rem;
   font: inherit;
   color: inherit;
-  background: #fcf3e8 url("search.svg") right .9rem center no-repeat;
-  border: 1px solid #aa846c;
+  background: var(--theme-panel) url("search.svg") right .9rem center no-repeat;
+  border: 1px solid var(--theme-mocha);
   border-radius: .75rem;
 }
 
-.guide input::placeholder { color: #78543f; }
+.guide input::placeholder { color: var(--theme-muted); }
 .guide :is(input, button):focus-visible {
   outline: 3px solid var(--storefront-accent);
   outline-offset: 3px;
@@ -57,7 +57,7 @@
   object-position: center 12%;
 }
 .guide h2 { margin: .45rem .45rem 0; font-size: 1.15rem; }
-.guide bdi { display: block; text-align: right; color: #78543f; margin: 0 .45rem .35rem; }
+.guide bdi { display: block; text-align: right; color: var(--theme-muted); margin: 0 .45rem .35rem; }
 
 @media (max-width: 800px) {
   .guide .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -94,9 +94,9 @@
   padding: .5rem .85rem;
   min-height: 2.75rem;
   min-width: 8rem;
-  border: 1px solid #aa846c;
+  border: 1px solid var(--theme-mocha);
   border-radius: .65rem;
-  background: #fcf3e8;
+  background: var(--theme-panel);
 }
 .guide-filters select:focus-visible {
   outline: 3px solid var(--storefront-accent);

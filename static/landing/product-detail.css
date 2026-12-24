@@ -8,7 +8,7 @@
 .detail-brand { margin: .6rem 0 0; }
 .detail-gallery { grid-area: gallery; min-width: 0; }
 .primary-photo { display: block; width: 100%; aspect-ratio: 1.7; object-fit: cover; border-radius: .9rem; background: var(--storefront-cream); }
-.placeholder { display: grid; place-items: center; color: #675447; }
+.placeholder { display: grid; place-items: center; color: var(--theme-muted); }
 .detail-thumbnails { display: flex; gap: .6rem; overflow-x: auto; padding: .8rem .15rem .3rem; scroll-snap-type: x proximity; }
 .detail-thumbnail { flex: 0 0 clamp(4.5rem, 10vw, 7rem); padding: .15rem; border: 2px solid transparent; border-radius: .65rem; background: transparent; cursor: pointer; scroll-snap-align: start; }
 .detail-thumbnail[aria-pressed='true'] { border-color: var(--storefront-accent); }
@@ -28,7 +28,7 @@
 .stepper-unit { font-size: .8rem; white-space: nowrap; }
 .subtotal { flex-wrap: wrap; border-inline-start: 1px solid var(--storefront-border); }
 .buy { justify-content: center; min-height: 3.25rem; border: 0; font: 700 .95rem Vazirmatn, sans-serif; white-space: nowrap; cursor: pointer; }
-.detail-unavailable { color: #675447; font-weight: 700; }
+.detail-unavailable { color: var(--theme-muted); font-weight: 700; }
 .detail-description { margin-top: clamp(2rem, 4vw, 3.5rem); padding-top: 1rem; border-top: 1px solid var(--storefront-border); }
 .detail-description h2 { margin: 0 0 .75rem; font: 800 clamp(1.3rem, 2vw, 1.9rem) Estedad, Vazirmatn, sans-serif; }
 .detail-description p { margin: 0; max-width: 72ch; white-space: pre-line; line-height: 1.9; }

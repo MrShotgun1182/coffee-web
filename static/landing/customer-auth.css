@@ -1,5 +1,6 @@
 .account-auth-header {
-  background: #fcf3e8;
+  background: var(--theme-espresso);
+  color: var(--theme-on-dark);
   border-block-end: 1px solid var(--storefront-border);
 }
 
@@ -18,7 +19,7 @@
 }
 
 .account-auth-back:hover {
-  color: var(--storefront-accent);
+  color: var(--theme-highlight);
 }
 
 .account-auth-main {
@@ -55,13 +56,13 @@
   padding: 0.625rem 0.875rem;
   border: 1px solid #aa8268;
   border-radius: 0.625rem;
-  background: #fcf5ec;
+  background: var(--theme-panel);
   color: inherit;
   font: inherit;
 }
 
 .account-auth-control input::placeholder {
-  color: #746154;
+  color: var(--theme-muted);
   opacity: 1;
 }
 
@@ -140,3 +141,4 @@
     min-height: 3.75rem;
   }
 }
+.account-auth-back img { filter: brightness(0) invert(1); }

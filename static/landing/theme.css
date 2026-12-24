@@ -1,0 +1,15 @@
+/* Shared storefront and staff palette. Mocha Mousse is the midtone. */
+:root {
+  --theme-mocha: #a47764;
+  --theme-espresso: #32211e;
+  --theme-primary: #694339;
+  --theme-primary-hover: #4b302a;
+  --theme-ink: #30201d;
+  --theme-muted: #634b43;
+  --theme-canvas: #e9dcd3;
+  --theme-panel: #faf4ef;
+  --theme-latte: #dbc5b7;
+  --theme-line: #b89a8c;
+  --theme-on-dark: #fff7f1;
+  --theme-highlight: #f0cbb4;
+}

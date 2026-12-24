@@ -33,7 +33,7 @@
   height: 1rem;
   border-radius: 50%;
   border: 2px solid #fff4d7;
-  background: linear-gradient(90deg, #64290e 43%, #ffcf95 44% 55%, #64290e 56%);
+  background: linear-gradient(90deg, var(--theme-primary) 43%, #ffcf95 44% 55%, var(--theme-primary) 56%);
   transform: rotate(35deg);
   box-shadow: 0 1px 5px #60260666;
 }
@@ -57,7 +57,7 @@
 .zoom { position: absolute; bottom: .45rem; right: .45rem; }
 .zoom button { font: bold 1.3rem sans-serif; width: 2.5rem; height: 2.5rem; border-radius: .7rem; background: #fff8ed; color: #61260c; border: 1px solid #bd8856; cursor: pointer; }
 .zoom button:hover { background: #ffdfad; }
-.explorer article { direction: rtl; text-align: right; padding: 1rem; border: 1px solid #dfc5a5; background: #fff9f1; border-radius: 1.3rem; overflow-wrap: anywhere; }
+.explorer article { direction: rtl; text-align: right; padding: 1rem; border: 1px solid #dfc5a5; background: var(--theme-panel); border-radius: 1.3rem; overflow-wrap: anywhere; }
 .photo { background: url(../landing/demo-catalog-beans.webp) center/cover; border-radius: .8rem; overflow: hidden; aspect-ratio: 2.55; }
 .photo img { width: 100%; height: 100%; object-fit: cover; }
 .explorer h2, .explorer dl div { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
@@ -107,7 +107,7 @@
   padding: .75rem 1rem;
   border: 1px solid var(--storefront-border);
   border-radius: 1rem;
-  background: #fff9f1;
+  background: var(--theme-panel);
   font-weight: bold;
   min-height: 4.5rem;
 }
@@ -143,4 +143,4 @@
 }
 .regions { position: absolute; inset: 0; width: 100%; pointer-events: none; }
 .regions path { pointer-events: fill; fill: transparent; }
-.regions a:is(:hover, [aria-current]) path { fill: #a63e0e; stroke: #793212; }
+.regions a:is(:hover, [aria-current]) path { fill: var(--theme-primary); stroke: #793212; }

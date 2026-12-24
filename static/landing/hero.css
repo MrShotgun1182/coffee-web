@@ -4,7 +4,7 @@
   width: 60%;
   overflow: hidden;
   clip-path: polygon(0 0, 100% 0, 83% 100%, 0 100%);
-  background: #351c10;
+  background: var(--theme-ink);
 }
 
 .hero-slide, .hero-slide img, .hero-slide::after {

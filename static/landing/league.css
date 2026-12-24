@@ -11,7 +11,7 @@
   margin: 30px 0 20px;
 }
 .season {
-  border: 1px solid #cba98c;
+  border: 1px solid var(--theme-mocha);
   padding: 9px 16px;
   border-radius: 9px;
   font-weight: 600;
@@ -29,7 +29,7 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(to left, #40200f 6%, #40200fef 41%, transparent 86%),
+    linear-gradient(to left, var(--theme-ink) 6%, #40200fef 41%, transparent 86%),
     url(storefront-hero.webp) left 48% / 78% auto no-repeat;
 }
 .banner > * {
@@ -51,7 +51,7 @@
   font: 800 22px Estedad;
 }
 .title a {
-  color: #a63e0e;
+  color: var(--theme-primary);
   text-decoration: underline;
 }
 .medals {
@@ -65,8 +65,8 @@
   gap: 14px;
   padding: 18px 15px;
   flex: 1;
-  background: #fff8ef;
-  border: 1px solid #e8d5c3;
+  background: var(--theme-panel);
+  border: 1px solid var(--theme-line);
   border-radius: 13px;
 }
 .medal strong {
@@ -75,11 +75,11 @@
 }
 .medal small {
   font-size: 14px;
-  color: #78543f;
+  color: var(--theme-muted);
 }
 .mine {
   background: #f3dcc3;
-  color: #82310c;
+  color: var(--theme-primary-hover);
   font-weight: bold;
 }
 @media (max-width: 760px) {
@@ -111,7 +111,7 @@
   }
   .banner:before {
     background:
-      linear-gradient(to left, #40200f 0%, #40200fc9 72%, #40200f60),
+      linear-gradient(to left, var(--theme-ink) 0%, #40200fc9 72%, #40200f60),
       url(storefront-hero.webp) left center / cover;
   }
   .banner h2 {
@@ -156,7 +156,7 @@
   width: 175px;
   max-height: 250px;
   overflow: auto;
-  background: #fff8ef;
+  background: var(--theme-panel);
   border: 1px solid var(--storefront-border);
   border-radius: 9px;
 }
@@ -221,7 +221,7 @@
   }
 }
 .club-box {
-  background: #fff8ef;
+  background: var(--theme-panel);
   border: 1px solid var(--storefront-border);
   border-radius: 14px;
   padding: 20px;
@@ -270,13 +270,13 @@
   height: 8px;
   border: 0;
   margin: 12px 0;
-  background: #eddccb;
+  background: var(--theme-line);
   border-radius: 6px;
   overflow: hidden;
   accent-color: var(--storefront-accent);
 }
 .club-box progress::-webkit-progress-bar {
-  background: #eddccb;
+  background: var(--theme-line);
 }
 .club-box progress::-webkit-progress-value {
   background: var(--storefront-accent);

@@ -83,7 +83,7 @@
   padding: 0.3rem;
   border: 1px solid var(--storefront-border);
   border-radius: 0.75rem;
-  background: #fcf3e8;
+  background: var(--theme-panel);
 }
 
 .catalog-card a {
@@ -108,7 +108,7 @@
   aspect-ratio: 1.55;
   max-height: 11.5rem;
   border-radius: 0.5rem;
-  background: #eee1d4;
+  background: var(--theme-latte);
 }
 
 .catalog-photo img {
@@ -124,7 +124,7 @@
 
 .catalog-no-photo {
   padding: 0.25rem;
-  color: #675447;
+  color: var(--theme-muted);
   font-size: 0.8125rem;
   font-weight: 650;
   text-align: center;
@@ -172,14 +172,14 @@
 }
 
 .catalog-card-unavailable .catalog-card-body p {
-  color: #675447;
+  color: var(--theme-muted);
 }
 
 .catalog-empty {
   padding: 1rem;
   border: 1px solid var(--storefront-border);
   border-radius: 0.75rem;
-  background: #fcf3e8;
+  background: var(--theme-panel);
 }
 
 .catalog-empty p {
