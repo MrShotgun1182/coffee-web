@@ -1,6 +1,16 @@
-    <nav class="account-tabs" aria-label="بخش‌های حساب کاربری">
-      <a href="{% url 'accounts:profile' %}" {% if not show_account and not league and not suggestion %}aria-current="page"{% endif %}>سفارش‌های من</a>
-      <a href="?tab=league" {% if league %}aria-current="page"{% endif %}>باشگاه کافه‌ها</a>
-      <a href="?tab=suggestions" {% if suggestion %}aria-current="page"{% endif %}>پیشنهاد محصول</a>
-      <a href="?tab=account" {% if show_account %}aria-current="page"{% endif %}>اطلاعات حساب</a>
-    </nav>
+{% load panel %}
+<a class="nav" href="{{ profile_url }}" {% if not history and not league and not show_account and not suggestion %}aria-current="page"{% endif %}>
+  {% icon "layout-dashboard" %}پیشخوان
+</a>
+<a class="nav" href="{{ profile_url }}?tab=orders" {% if history %}aria-current="page"{% endif %}>
+  {% icon "package" %}{% if compact %}سفارش‌ها{% else %}سفارش‌های من{% endif %}
+</a>
+<a class="nav" href="{{ profile_url }}?tab=league" {% if league %}aria-current="page"{% endif %}>
+  {% icon "trophy" %}{% if compact %}باشگاه{% else %}باشگاه کافه‌ها{% endif %}
+</a>
+<a class="nav" href="{{ profile_url }}?tab=suggestions" {% if suggestion %}aria-current="page"{% endif %}>
+  {% icon "message-square-plus" %}{% if compact %}پیشنهاد{% else %}پیشنهاد محصول{% endif %}
+</a>
+<a class="nav" href="{{ profile_url }}?tab=account" {% if show_account %}aria-current="page"{% endif %}>
+  {% icon "user-round" %}{% if compact %}حساب من{% else %}اطلاعات حساب{% endif %}
+</a>

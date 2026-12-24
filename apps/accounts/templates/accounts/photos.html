@@ -1,0 +1,9 @@
+{% load panel %}
+<div class="photos" tabindex="0" role="group" aria-label="محصولات سفارش">
+  {% for item in items %}
+    {% with photo=item.product.thumbnail.0 %}
+      {% if photo %}<img src="{{ photo.image.url }}" alt="{{ item.product_name }}" title="{{ item.product_name }}" loading="lazy">
+      {% else %}<i title="{{ item.product_name }}" aria-label="{{ item.product_name }}" role="img">{% icon "package" %}</i>{% endif %}
+    {% endwith %}
+  {% endfor %}
+</div>

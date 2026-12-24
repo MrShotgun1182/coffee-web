@@ -4,7 +4,6 @@ from uuid import UUID
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
-from django.core.paginator import Paginator
 from django.core.exceptions import ValidationError
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
@@ -16,7 +15,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 from django.views.decorators.http import require_http_methods
 
-from .purchase_feedback import feedback_context, purchases, submit_feedback
+from .dashboard import dashboard_context, submit_feedback
 from accounts import actions as accounts_actions
 from accounts import models as accounts_models
 from accounts.forms import CafeProfileForm, LoginForm, ProductSuggestionForm, ProfileForm, RegistrationForm
@@ -156,13 +155,8 @@ def ProfileView(request: HttpRequest) -> HttpResponse:
         )
         invitation = bool(shown and not cafe.is_complete)
     show_account = invitation or request.method == "POST" or request.GET.get("tab") == "account"
-    orders = None
-    feedback = {}
-    if not show_account:
-        feedback = feedback_context(purchases(user).filter(purchase_feedback__isnull=True).first())
-        history = user.orders.with_shortage_outcome().order_by("-created_at", "-pk")
-        orders = Paginator(history, 20).get_page(request.GET.get("page"))
     return render(request, "accounts/profile.html", {
-        **feedback, "form": form, "show_account": show_account, "orders": orders,
+        **({} if show_account else dashboard_context(request)),
+        "form": form, "show_account": show_account,
         "invitation": invitation, "profile_complete": bool(cafe and cafe.is_complete),
     })

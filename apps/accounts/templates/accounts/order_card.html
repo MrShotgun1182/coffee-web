@@ -1,0 +1,33 @@
+{% load panel club catalog_display %}
+<section class="card order-card">
+  <div class="row">
+    <div><b title="{{ order.number }}">سفارش شماره <bdi>{{ order.number|slice:"-8:" }}</bdi></b><small>{{ order.created_at|local_day }}</small></div>
+    <span class="status">{% icon "package" %}{{ order.outcome_label }}</span>
+  </div>
+  {% if order.shortage_outcome %}
+    <p>{% if order.shortage_outcome != "cancelled" %}اقلام به‌روزرسانی شد · {% endif %}مبلغ برگشتی {{ order.confirmed_return_toman|toman_price }} تومان</p>
+  {% endif %}
+  {% with step=order|order_step delivery=order.current_delivery %}
+    {% if step and not history %}
+      <div class="track step-{{ step }}">
+        <div><i>{% icon "check" %}</i>ثبت سفارش</div>
+        <div><i>{% if step > 2 %}{% icon "check" %}{% else %}{% icon "package" %}{% endif %}</i>تأمین کالا</div>
+        <div><i>{% icon "truck" %}</i>ارسال</div>
+        <div><i>{% icon "package-check" %}</i>تحویل</div>
+      </div>
+      {% if step < 4 %}
+        <div class="note">{% icon "clock-3" %}تحویل {{ delivery.delivery_date|local_day }}، ساعت {{ delivery.delivery_window_start|time:"H:i"|digits }} تا {{ delivery.delivery_window_end|time:"H:i"|digits }}</div>
+      {% endif %}
+    {% endif %}
+  {% endwith %}
+  <hr>
+  <div class="summary">
+    {% include "accounts/photos.html" with items=order.items.all %}
+    <span>{{ order.items.all|length|digits }} محصول</span>
+    <strong>{{ order.total_toman|toman_price }} <small>تومان</small></strong>
+    <a class="btn" aria-label="جزئیات سفارش {{ order.number }}" href="{% url 'orders:confirmation' order.pk %}">جزئیات سفارش {% icon "chevron-left" %}</a>
+  </div>
+  {% if order.status == 'delivered' and order.shortage_outcome != 'cancelled' %}
+    {% include "accounts/reorder.html" %}
+  {% endif %}
+</section>

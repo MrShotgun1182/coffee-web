@@ -1,18 +1,9 @@
-{% extends "base.html" %}
+{% extends "accounts/shell.html" %}
 {% load static catalog_display club %}
-{% block language %}fa{% endblock %}
-{% block direction %}rtl{% endblock %}
 {% block title %}باشگاه کافه‌ها | {{ site_name_fa }}{% endblock %}
-{% block body_class %}storefront{% endblock %}
-{% block stylesheets %}
-  <link rel="stylesheet" href="{% static 'landing/storefront.css' %}">
-  <link rel="stylesheet" href="{% static 'landing/customer-dashboard.css' %}">
-  <link rel="stylesheet" href="{% static 'landing/league.css' %}">
-{% endblock %}
-{% block content %}
-{% include "storefront/header.html" %}
-<main class="storefront-main dashboard league" id="storefront-content">
-  {% include "accounts/tabs.html" %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'landing/league.css' %}">{% endblock %}
+{% block panel_content %}
+<div class="dashboard league">
   <div class="top">
     <h1>{% if final %}نتایج لیگ کافه‌ها{% else %}باشگاه کافه‌ها{% endif %}</h1>
     {% if seasons %}
@@ -94,5 +85,5 @@
     {% if not eligibility.season %}<p>هنوز فصلی با عضویت تأییدشده برای نمایش نداری.</p>{% endif %}
     {% include "loyalty/rewards.html" %}
   {% endif %}
-</main>
+</div>
 {% endblock %}

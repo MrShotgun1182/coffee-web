@@ -1,0 +1,49 @@
+{% load panel club catalog_display %}
+<section class="hero">
+  <div class="intro">
+    {% include "accounts/avatar.html" %}
+    <div><h2>سلام{% if user.full_name %}، {{ user.full_name.split.0 }} جان{% endif %}!</h2><div>{{ user.cafe_profile.name|default:"به کافه هاوس خوش آمدید" }}</div></div>
+  </div>
+  <a class="level" href="?tab=league">{% icon "crown" %}باشگاه کافه‌ها <b>{{ club.points|default:0|toman_price }} امتیاز</b></a>
+  {% if club.limit %}
+    <progress value="{{ club.weeks }}" max="{{ club.limit }}" aria-label="هفته‌های فعال"></progress>
+    <small>{{ club.weeks|digits }} از {{ club.limit|digits }} هفتهٔ فعال امتیازی</small>
+  {% else %}<a class="club-link" href="?tab=league">مشاهدهٔ وضعیت عضویت {% icon "arrow-left" %}</a>{% endif %}
+</section>
+<div class="stats">
+  <div><i>{% icon "package" %}</i><div><strong>{{ stats.total|default:0|toman_price }}</strong><small>کل سفارش‌ها</small></div></div>
+  <div><i>{% icon "truck" %}</i><div><strong>{{ stats.shipping|default:0|toman_price }}</strong><small>در حال ارسال</small></div></div>
+  <div><i>{% icon "circle-check" %}</i><div><strong>{{ stats.delivered|default:0|toman_price }}</strong><small>تحویل‌شده</small></div></div>
+  <div><i>{% icon "star" %}</i><div><strong>{{ club.points|default:0|toman_price }}</strong><small>امتیاز باشگاه</small></div></div>
+</div>
+<div class="title">
+  <h2>{% if current %}سفارش در جریان{% else %}سفارش‌های من{% endif %}</h2>
+  <a href="?tab=orders">همه سفارش‌ها {% icon "arrow-left" %}</a>
+</div>
+{% if current %}
+  {% include "accounts/order_card.html" with order=current %}
+{% elif recent %}
+  {% include "accounts/order_card.html" with order=recent %}
+{% elif not purchase %}
+  <section class="card"><p>هنوز سفارشی ثبت نکرده‌اید.</p><a href="{% url 'catalog:product-list' %}">مشاهده محصولات {% icon "arrow-left" %}</a></section>
+{% endif %}
+{% if purchase %}
+  {% if current or recent %}<div class="title"><h2>نظر شما دربارهٔ خرید</h2></div>{% endif %}
+  <section class="card" id="purchase-feedback">
+    <div class="summary purchase-photos">
+      {% include "accounts/photos.html" with items=purchase_items %}
+      <div><a href="{% url 'orders:confirmation' purchase.pk %}" title="{{ purchase.number }}">سفارش <bdi>{{ purchase.number|slice:"-8:" }}</bdi></a><small>{{ purchase.created_at|local_day }}</small></div>
+      {% include "accounts/reorder.html" with order=purchase %}
+    </div>
+    {% if purchase.shortage_outcome %}<p>مبلغ برگشتی {{ purchase.confirmed_return_toman|toman_price }} تومان</p>{% endif %}
+    <hr>
+    <form class="purchase-feedback" action="{{ profile_url }}#purchase-feedback" method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="purchase_feedback">
+      <input type="hidden" name="order_id" value="{{ purchase.pk }}">
+      {{ feedback_form.text.label_tag }}
+      <div class="review">{{ feedback_form.text }}<button>{% icon "send" %}ارسال نظر</button></div>
+      {{ feedback_form.text.errors }}
+    </form>
+  </section>
+{% endif %}

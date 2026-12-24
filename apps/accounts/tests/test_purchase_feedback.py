@@ -60,3 +60,33 @@ class FeedbackTests(TestCase):
         self.assertNotContains(self.client.get(self.url), "purchase-photos")
         self.assertEqual(self.client.post(self.url, self.data).status_code, 404)
         self.assertFalse(PurchaseFeedbackModel.objects.exists())
+
+    def test_dashboard_history_and_reorder(self):
+        from cart.models import CartLineModel
+
+        self.client.force_login(self.customer)
+        dashboard = self.client.get(self.url)
+        self.assertContains(dashboard, self.order.number[-8:])
+        self.assertEqual(dashboard.context["stats"]["total"], 1)
+        self.assertContains(self.client.get(self.url, {"tab": "orders"}), self.order.number)
+        url = reverse("accounts:reorder", args=[self.order.pk])
+        self.assertEqual(self.client.get(url).status_code, 405)
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.post(url).status_code, 404)
+        self.client.force_login(self.customer)
+        CartLineModel.objects.all().delete()
+        self.assertRedirects(self.client.post(url), reverse("cart:detail"))
+        self.assertEqual(CartLineModel.objects.get().quantity, 1)
+        self.order.payment_status = OrderModel.PaymentStatus.PENDING
+        self.order.save()
+        self.assertEqual(self.client.post(url).status_code, 404)
+
+    def test_reorder_rolls_back_if_an_item_is_missing(self):
+        from cart.models import CartLineModel
+
+        self.client.force_login(self.customer)
+        self.order.items.create(product_name="یافت نشد", unit="kg", unit_quantity=1, quantity=1,
+                                unit_price_toman=12, amount_toman=12)
+        CartLineModel.objects.all().delete()
+        self.client.post(reverse("accounts:reorder", args=[self.order.pk]))
+        self.assertFalse(CartLineModel.objects.exists())

@@ -1,0 +1,5 @@
+{% load panel %}
+<form method="post" action="{% url 'accounts:reorder' order.pk %}">
+  {% csrf_token %}
+  <button class="outline" title="افزودن اقلام به سبد با قیمت فعلی">{% icon "rotate-ccw" %}سفارش مجدد</button>
+</form>

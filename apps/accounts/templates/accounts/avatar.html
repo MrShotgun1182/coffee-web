@@ -1,0 +1,5 @@
+{% load static panel %}
+<a class="avatar" href="{{ profile_url }}?tab=account#cafe-photo" aria-label="ویرایش عکس کافه">
+  <img src="{% if user.cafe_photo %}{% url 'accounts:cafe_photo' user.pk %}{% else %}{% static 'branding/logo.webp' %}{% endif %}" alt="">
+  <i>{% icon "camera" %}</i>
+</a>

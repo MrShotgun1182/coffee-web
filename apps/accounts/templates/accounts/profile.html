@@ -1,111 +1,52 @@
-{% extends "base.html" %}
-{% load static catalog_display %}
-{% block language %}fa{% endblock %}
-{% block direction %}rtl{% endblock %}
-{% block title %}حساب کاربری | {{ site_name_fa }}{% endblock %}
-{% block body_class %}storefront{% endblock %}
-{% block stylesheets %}
-  <link rel="stylesheet" href="{% static 'landing/cafe-photo.css' %}">
-  <script defer src="{% static 'landing/cafe-photo.js' %}"></script>
-  <link rel="stylesheet" href="{% static 'landing/storefront.css' %}">
-  <link rel="stylesheet" href="{% static 'landing/customer-dashboard.css' %}">
-{% endblock %}
-{% block content %}
-  {% include "storefront/header.html" %}
-  <main class="storefront-main dashboard" id="storefront-content">
-    <section class="identity" aria-label="حساب کاربری">
-      <a class="photo-link" href="?tab=account#cafe-photo" aria-label="ویرایش عکس یا لوگوی کافه">
-        {% if user.cafe_photo %}
-          <img src="{% url 'accounts:cafe_photo' user.pk %}" alt="لوگوی کافه" width="72" height="72">
-        {% else %}＋ عکس کافه{% endif %}
-      </a>
-      <strong>حساب کاربری</strong>
-      {% if user.full_name %}<b>{{ user.full_name }}</b>{% endif %}
-      <a href="?tab=account#id_full_name">ویرایش اطلاعات</a>
-      <bdi dir="ltr">{{ user.mobile }}</bdi>
-      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button>خروج از حساب</button></form>
-    </section>
-    {% include "accounts/tabs.html" %}
-    {% if suggestion %}
-      <h1>پیشنهاد محصول</h1>
-      {% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
-      <form class="name-form suggestion-form" method="post" action="?tab=suggestions">
-        {% csrf_token %}
-        {{ suggestion.text.label_tag }}
-        {{ suggestion.text }}
-        {{ suggestion.text.errors }}
-        <button type="submit" class="storefront-button">ارسال پیشنهاد</button>
-      </form>
-    {% elif show_account %}
-      <h1>اطلاعات حساب</h1>
-      <div id="cafe-photo">
-        {% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
-        {% include "accounts/cafe_photo.html" with customer=user %}
-      </div>
-      <p>وضعیت اطلاعات حساب <strong>{% if profile_complete %}کامل{% else %}ناقص{% endif %}</strong></p>
-      {% if invitation %}
-        <p>در صورت تمایل، اطلاعات تماس کافه را برای پیگیری سفارش‌ها وارد کنید.</p>
-        <form class="name-form" method="post">
-          {% csrf_token %}
-          <button class="storefront-button" name="action" value="skip_cafe">فعلاً رد می‌کنم</button>
-        </form>
-      {% endif %}
-      <form class="name-form cafe-form" method="post">
-        {% csrf_token %}
-        {{ form.non_field_errors }}
-        {% for field in form %}
-          <div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
-        {% endfor %}
-        <button class="storefront-button">ذخیره اطلاعات</button>
-      </form>
-    {% else %}
-      <div class="history-heading"><h1>سفارش‌های من</h1><a class="storefront-button" href="{% url 'catalog:product-list' %}">مشاهده محصولات</a></div>
-      <div id="purchase-feedback">
-        {% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
-        {% if purchase %}
-          <form method="post" class="name-form suggestion-form purchase-feedback" action="{% url 'accounts:profile' %}#purchase-feedback">
-            {% csrf_token %}
-            <input type="hidden" name="action" value="purchase_feedback">
-            <input type="hidden" name="order_id" value="{{ purchase.pk }}">
-            <a href="{% url 'orders:confirmation' purchase.pk %}">خرید {{ purchase.created_at|date:"Y/m/d" }} ←</a>
-            <div class="purchase-photos" role="group" aria-label="محصولات این خرید" tabindex="0">
-              {% for item in purchase_items %}
-                {% with photo=item.product.thumbnail.0 %}
-                  {% if photo %}
-                    <img src="{{ photo.image.url }}" alt="{{ item.product_name }}" title="{{ item.product_name }}" width="72" height="72" loading="lazy">
-                  {% else %}
-                    <span role="img" aria-label="{{ item.product_name }}" title="{{ item.product_name }}" class="purchase-placeholder"></span>
-                  {% endif %}
-                {% endwith %}
-              {% endfor %}
-            </div>
-            {{ feedback_form.text.label_tag }}
-            {{ feedback_form.text }}
-            {{ feedback_form.text.errors }}
-            <button type="submit" class="storefront-button">ارسال نظر</button>
-          </form>
-        {% endif %}
-      </div>
-      {% if orders.object_list %}
-        <table class="order-history" aria-label="سفارش‌های من">
-          <thead><tr><th>شماره سفارش</th><th>وضعیت</th><th>مبلغ</th><th><span class="sr-label">جزئیات سفارش</span></th></tr></thead>
-          <tbody>{% for order in orders %}
-            <tr><td><bdi dir="ltr">{{ order.number }}</bdi></td><td>{{ order.outcome_label }}
-              {% if order.shortage_outcome %}
-                <br>{% if order.shortage_outcome != "cancelled" %}اقلام به‌روزرسانی شد<br>{% endif %}
-                مبلغ برگشتی <bdi>{{ order.confirmed_return_toman|toman_price }}</bdi> تومان
-              {% endif %}</td>
-              <td><bdi>{{ order.total_toman|toman_price }}</bdi> تومان</td>
-              <td><a href="{% url 'orders:confirmation' order.pk %}" aria-label="جزئیات سفارش {{ order.number }}">جزئیات</a></td></tr>
-          {% endfor %}</tbody>
-        </table>
-        {% if orders.has_other_pages %}
-          <nav class="pages" aria-label="صفحه‌های سفارش‌ها">
-            {% if orders.has_previous %}<a href="?page={{ orders.previous_page_number }}">صفحه قبل</a>{% endif %}
-            {% if orders.has_next %}<a href="?page={{ orders.next_page_number }}">صفحه بعد</a>{% endif %}
-          </nav>
-        {% endif %}
-      {% elif not purchase %}<p>هنوز سفارشی ثبت نکرده‌اید.</p>{% endif %}
+{% extends "accounts/shell.html" %}
+{% load static panel catalog_display club %}
+{% block panel_content %}
+<div class="panel-top">
+  <h1>{% if show_account %}اطلاعات حساب{% elif suggestion %}پیشنهاد محصول{% elif history %}سفارش‌های من{% else %}پیشخوان{% endif %}</h1>
+  <small>{% today %}</small>
+</div>
+{% if show_account %}
+  <section class="card" id="cafe-photo">
+    {% include "accounts/cafe_photo.html" with customer=user %}
+    <script defer src="{% static 'landing/cafe-photo.js' %}"></script>
+    <hr>
+    <div class="row"><h2>مشخصات حساب</h2><small>{% if profile_complete %}کامل{% else %}ناقص{% endif %}</small></div>
+    {% if invitation %}
+      <p>در صورت تمایل، اطلاعات تماس کافه را برای پیگیری سفارش‌ها وارد کنید.</p>
+      <form method="post">{% csrf_token %}<button class="outline" name="action" value="skip_cafe">فعلاً رد می‌کنم</button></form>
     {% endif %}
-  </main>
+    <form method="post" class="cafe-form">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      <div class="fields">
+        {% for field in form %}
+          <div>{{ field.label_tag }}
+            <div class="input">
+              {% if field.name == "full_name" %}{% icon "user-round" %}{% elif field.name == "cafe_name" %}{% icon "store" %}{% elif field.name == "cafe_landline" %}{% icon "phone" %}{% else %}{% icon "smartphone" %}{% endif %}
+              {{ field }}
+            </div>{{ field.errors }}
+          </div>
+        {% endfor %}
+      </div>
+      <hr>
+      <div class="row"><button>ذخیره تغییرات {% icon "check" %}</button><a href="{{ profile_url }}">انصراف</a></div>
+    </form>
+  </section>
+  <form class="mobile-logout" method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<bdi>{{ user.mobile }}</bdi><button class="outline">{% icon "log-out" %}خروج از حساب</button></form>
+{% elif suggestion %}
+  <form class="card suggestion-form" method="post">
+    {% csrf_token %}{{ suggestion.text.label_tag }}{{ suggestion.text }}{{ suggestion.text.errors }}
+    <button>{% icon "send" %}ارسال پیشنهاد</button>
+  </form>
+{% elif history %}
+  {% for order in orders %}
+    {% include "accounts/order_card.html" %}
+  {% empty %}<p>هنوز سفارشی ثبت نکرده‌اید.</p>{% endfor %}
+  <nav class="row">
+    {% if orders.has_previous %}<a href="?tab=orders&amp;page={{ orders.previous_page_number }}">صفحه قبل</a>{% endif %}
+    {% if orders.has_next %}<a href="?tab=orders&amp;page={{ orders.next_page_number }}">صفحه بعد</a>{% endif %}
+  </nav>
+{% else %}
+  {% include "accounts/overview.html" %}
+{% endif %}
 {% endblock %}

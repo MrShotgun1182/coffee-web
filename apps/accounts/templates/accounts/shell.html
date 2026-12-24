@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load static panel %}
+{% block language %}fa{% endblock %}
+{% block direction %}rtl{% endblock %}
+{% block title %}حساب کاربری | {{ site_name_fa }}{% endblock %}
+{% block stylesheets %}
+  <link rel="stylesheet" href="{% static 'landing/storefront.css' %}">
+  <link rel="stylesheet" href="{% static 'landing/cafe-photo.css' %}">
+  <link rel="stylesheet" href="{% static 'landing/customer-dashboard.css' %}">
+  {% block extra_styles %}{% endblock %}
+{% endblock %}
+{% block content %}
+{% url 'accounts:profile' as profile_url %}
+<header>
+  <div class="wrap">
+    <a class="brand" href="{% url 'home' %}"><img src="{% static 'branding/logo.webp' %}" alt="">{{ site_name_fa }}</a>
+    <nav class="links"><a href="{% url 'catalog:product-list' %}">فروشگاه</a><a href="{% url 'catalog:categories' %}">دسته‌بندی‌ها</a><a href="{% url 'coffee-guide' %}">راهنمای قهوه</a></nav>
+    <div class="tools">
+      <a href="{{ profile_url }}?tab=orders" aria-label="پیگیری سفارش‌ها">{% icon "bell" %}</a>
+      <em></em><a class="btn" href="{% url 'cart:detail' %}">{% icon "shopping-cart" %}سبد خرید</a>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <aside>
+    {% include "accounts/avatar.html" %}
+    <strong>{{ user.cafe_profile.name|default:"حساب کاربری" }}</strong>
+    <small>{{ user.full_name }}</small><small><bdi>{{ user.mobile }}</bdi></small>
+    <hr>
+    <nav aria-label="پنل مشتری">{% include "accounts/tabs.html" %}</nav>
+    <hr>
+    <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="nav">{% icon "log-out" %}خروج از حساب</button></form>
+  </aside>
+  <article>
+    {% for message in messages %}<p role="status" class="notice">{{ message }}</p>{% endfor %}
+    {% block panel_content %}{% endblock %}
+  </article>
+</main>
+<footer>{% include "accounts/tabs.html" with compact=True %}</footer>
+{% endblock %}
