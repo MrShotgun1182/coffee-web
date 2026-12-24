@@ -5,10 +5,13 @@
 {% block title %}مقایسه محصولات | {{ site_name_fa }}{% endblock %}
 {% block body_class %}storefront{% endblock %}
 {% block stylesheets %}
+  <link rel="stylesheet" href="{% static 'landing/cart-control.css' %}">
   <link rel="stylesheet" href="{% static 'landing/storefront.css' %}">
   <link rel="stylesheet" href="{% static 'landing/compare.css' %}">
 {% endblock %}
 {% block content %}
+  <div role="status" class="cart-notice"></div>
+  <script defer src="{% static 'landing/cart-control.js' %}"></script>
   {% include "storefront/header.html" with catalog_current=True %}
   <main class="storefront-main comparison" id="storefront-content" tabindex="-1">
     <nav aria-label="مسیر صفحه"><a href="{% url 'catalog:product-list' %}">محصولات</a> ‹ مقایسه محصولات</nav>
@@ -30,13 +33,7 @@
           {% for label, value in product.specifications %}<p>{{ label }}: <bdi>{{ value }}</bdi></p>{% endfor %}
           {% if product.description %}<p>{{ product.description|linebreaksbr }}</p>{% endif %}
           {% if product.can_order %}
-            <form method="post" action="{% url 'cart:add' product.pk %}">
-              {% csrf_token %}
-              <input type="hidden" name="quick" value="1">
-              <button class="storefront-button" aria-label="افزودن به سبد خرید، {{ product.name }}">
-                <img src="{% static 'landing/storefront-cart.svg' %}" width="19" height="19" alt="">افزودن به سبد
-              </button>
-            </form>
+            {% include "catalog/cart_control.html" %}
           {% else %}<p>ناموجود</p>{% endif %}
         </article>
       {% endfor %}

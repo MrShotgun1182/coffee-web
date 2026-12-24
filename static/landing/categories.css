@@ -414,7 +414,6 @@
   border-bottom-color: var(--storefront-accent);
 }
 .switch-row,
-.quick-add,
 .root-picker form {
   display: flex;
   align-items: center;
@@ -429,8 +428,7 @@
   padding: 6px 0;
 }
 .switch-row button,
-.root-picker button,
-.quick-add button {
+.root-picker button {
   font: inherit;
   cursor: pointer;
   background: none;
@@ -470,32 +468,6 @@
 .browse .catalog-card > a {
   height: auto;
   flex: 1;
-}
-.quick-add {
-  padding: 0 6px 5px;
-  font-size: 0.86rem;
-}
-.quick-add button {
-  background: var(--storefront-accent);
-  color: white;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  font-size: 1.5rem;
-}
-.quick-add button:disabled {
-  opacity: 0.55;
-}
-.cart-notice:not(:empty) {
-  position: fixed;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #351c10;
-  color: white;
-  padding: 10px 20px;
-  border-radius: 12px;
-  z-index: 4;
 }
 @media (max-width: 1100px) {
   .picker:not([hidden]) {

@@ -1,0 +1,19 @@
+{% load l10n %}
+<form class="quick-add" method="post" action="{% url 'cart:add' product.pk %}"
+      data-product="{{ product.name }}" data-minimum="{{ product.min_order_quantity|unlocalize }}"
+      data-initial="{{ product.cart_quantity|default:0|unlocalize }}">
+  {% csrf_token %}
+  <input type="hidden" name="quick" value="1">
+  <input type="hidden" name="card" value="1">
+  <button aria-label="افزودن {{ product.name }} به سبد خرید">+</button>
+  <span data-quantity>{% if product.cart_quantity %}{{ product.cart_quantity|floatformat:"-3" }}{% endif %}</span>
+  <button data-decrease name="change" value="decrease" {% if not product.cart_quantity %}hidden{% endif %}
+          aria-label="{% if product.cart_quantity > product.min_order_quantity %}کاهش تعداد{% else %}حذف{% endif %} {{ product.name }}">
+    <span aria-hidden="true" {% if product.cart_quantity <= product.min_order_quantity %}hidden{% endif %}>−</span>
+    <svg aria-hidden="true" {% if product.cart_quantity > product.min_order_quantity %}hidden{% endif %}
+         width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>
+    </svg>
+  </button>
+</form>

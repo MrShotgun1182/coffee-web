@@ -79,16 +79,10 @@ def ProductListView(request: HttpRequest) -> HttpResponse:
         legacy, category_id=selected.pk if selected else None, query=query,
     )
     products.sort(key=lambda product: not product.can_order)
-    lines = ListCartLinesRepository(request.user.pk) if request.user.is_authenticated else []
-    amounts = {line.product_id: line.quantity for line in lines}
-    for product in products:
-        product.cart_quantity = amounts.get(product.pk)
     return render(request, "catalog/product_list.html", {
-        "cart_count": len(lines),
+        **_card_context(request, products),
         "roots": roots,
-        "quick_add": True,
         "first": first,
-        "products": products,
         "parent": parent,
         "selected": selected,
         "query": query,
@@ -105,13 +99,20 @@ def _public_product(product_id: UUID):
     return product
 
 
+def _card_context(request, products):
+    lines = ListCartLinesRepository(request.user.pk) if request.user.is_authenticated else []
+    amounts = {line.product_id: line.quantity for line in lines}
+    for product in products:
+        product.cart_quantity = amounts.get(product.pk)
+    return {"products": products, "cart_count": len(lines), "quick_add": True}
+
+
 @require_safe
 def ProductComparisonView(request: HttpRequest, first: UUID, second: UUID) -> HttpResponse:
     if first == second:
         raise Http404
-    return render(request, "catalog/compare.html", {
-        "products": [_public_product(first), _public_product(second)],
-    })
+    products = [_public_product(first), _public_product(second)]
+    return render(request, "catalog/compare.html", _card_context(request, products))
 
 
 @require_safe

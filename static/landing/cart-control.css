@@ -1,0 +1,46 @@
+.quick-add {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  padding: 0 4px 5px;
+  font-size: 0.86rem;
+}
+.quick-add button {
+  display: grid;
+  place-items: center;
+  font: inherit;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  background: var(--storefront-accent);
+  color: white;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  font-size: 1.5rem;
+}
+.quick-add button:disabled {
+  opacity: 0.55;
+}
+.cart-notice:not(:empty) {
+  pointer-events: none;
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #351c10;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 12px;
+  z-index: 4;
+}
+.quick-add [hidden] { display: none; }
+.quick-add [data-decrease] {
+  background: var(--storefront-cream);
+  color: var(--storefront-accent);
+}
+.quick-add [data-quantity] {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}

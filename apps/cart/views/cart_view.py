@@ -43,7 +43,10 @@ def AddCartLineView(request: HttpRequest, product_id: UUID) -> HttpResponse:
         return redirect_to_login(product_url)
     if request.POST.get("quick") == "1":
         try:
-            cart_actions.AddCartLineAction(request.user.pk, product_id, None)
+            if request.POST.get("change") == "decrease":
+                cart_actions.DecreaseCartLineAction(request.user.pk, product_id)
+            else:
+                cart_actions.AddCartLineAction(request.user.pk, product_id, None)
         except ValidationError as error:
             if request.headers.get("Accept") == "application/json":
                 return JsonResponse({"error": error.messages[0]}, status=400)
@@ -53,6 +56,8 @@ def AddCartLineView(request: HttpRequest, product_id: UUID) -> HttpResponse:
                 lines = ListCartLinesRepository(request.user.pk)
                 quantity = next((line.quantity for line in lines if line.product_id == product_id), 0)
                 return JsonResponse({"count": len(lines), "quantity": str(quantity)})
+        if request.POST.get("card"):
+            return redirect("catalog:product-list")
         return redirect("cart:detail")
     form = CartQuantityForm(request.POST)
     if not form.is_valid():

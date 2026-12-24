@@ -39,6 +39,24 @@ def AddCartLineAction(customer_id: UUID, product_id: UUID, quantity: Decimal | N
 
 
 @transaction.atomic
+def DecreaseCartLineAction(customer_id: UUID, product_id: UUID) -> None:
+    try:
+        cart = cart_repositories.LockCartRepository(customer_id)
+    except cart_models.CartModel.DoesNotExist:
+        return
+    line = cart_repositories.GetLineForProductRepository(cart.pk, product_id)
+    if line is None:
+        return
+    product = _get_orderable_product(product_id)
+    if line.quantity <= product.min_order_quantity:
+        cart_repositories.RemoveCartLineRepository(line)
+        return
+    line.quantity -= product.quantity_step
+    cart_services.ValidateCartQuantityService(product, line.quantity)
+    cart_repositories.SaveCartLineRepository(line)
+
+
+@transaction.atomic
 def UpdateCartLineAction(customer_id: UUID, line_id: UUID, quantity: Decimal) -> None:
     cart = cart_repositories.LockCartRepository(customer_id)
     line = cart_repositories.GetCartLineRepository(cart.pk, line_id)

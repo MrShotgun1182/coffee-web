@@ -51,6 +51,25 @@ class ProductTests(TestCase):
         self.assertEqual({line.product_id: line.quantity for line in ListCartLinesRepository(customer.pk)},
                          {beans.pk: Decimal("0.75"), milk.pk: Decimal("1")})
 
+    def test_card_changes_one_step_and_removes_only_at_minimum(self):
+        from cart.repositories import ListCartLinesRepository
+
+        customer = accounts_models.UserModel.objects.create_user("09121112233", "Sample-pass-24!")
+        self.client.force_login(customer)
+        for product in (self.product(), self.product(name="Beans", min_order_quantity=Decimal("0.5"),
+                                                     quantity_step=Decimal("0.25"))):
+            url = reverse("cart:add", args=[product.pk])
+            minimum = product.min_order_quantity
+            for change, expected in (("add", minimum), ("add", minimum + product.quantity_step),
+                                     ("decrease", minimum), ("decrease", 0), ("decrease", 0)):
+                response = self.client.post(url, {"quick": "1", "change": change},
+                                            headers={"Accept": "application/json"})
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(Decimal(response.json()["quantity"]), expected)
+                self.assertEqual(response.json()["count"], int(bool(expected)))
+                lines = ListCartLinesRepository(customer.pk)
+                self.assertEqual([line.quantity for line in lines], [expected] if expected else [])
+
     def test_directory_defaults_and_hidden_branches(self):
         self.product()
         empty = create_category("Empty", self.root)

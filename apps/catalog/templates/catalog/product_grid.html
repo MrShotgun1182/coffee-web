@@ -25,12 +25,7 @@
         </div>
       </a>
       {% if quick_add and product.can_order %}
-        <form class="quick-add" method="post" action="{% url 'cart:add' product.pk %}">
-          {% csrf_token %}
-          <input type="hidden" name="quick" value="1">
-          <span data-quantity>{% if product.cart_quantity %}در سبد {{ product.cart_quantity|floatformat:"-3" }}{% endif %}</span>
-          <button aria-label="افزودن {{ product.name }} به سبد خرید">+</button>
-        </form>
+        {% include "catalog/cart_control.html" %}
       {% endif %}
       {% if quick_add %}
         {% if first == product %}
