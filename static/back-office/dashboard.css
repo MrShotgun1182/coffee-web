@@ -187,3 +187,9 @@ tbody tr:last-child > * { border: 0; }
   .summary dd { margin: 0; text-align: end; }
   .day { font-size: .75rem; }
 }
+
+.suggestions article { overflow-wrap: anywhere; padding-block: 1rem; }
+.suggestions article + article { border-top: 1px solid #e8d6c3; }
+.suggestions header, .suggestions nav { display: flex; gap: .5rem 1rem; flex-wrap: wrap; }
+.suggestions time { margin-inline-end: auto; font-size: .9rem; }
+.suggestions p { margin-block: .6rem 0; line-height: 1.9; }

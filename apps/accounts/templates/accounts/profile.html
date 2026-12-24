@@ -19,7 +19,17 @@
       <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button>خروج از حساب</button></form>
     </section>
     {% include "accounts/tabs.html" %}
-    {% if show_account %}
+    {% if suggestion %}
+      <h1>پیشنهاد محصول</h1>
+      {% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+      <form class="name-form suggestion-form" method="post" action="?tab=suggestions">
+        {% csrf_token %}
+        {{ suggestion.text.label_tag }}
+        {{ suggestion.text }}
+        {{ suggestion.text.errors }}
+        <button type="submit" class="storefront-button">ارسال پیشنهاد</button>
+      </form>
+    {% elif show_account %}
       <h1>اطلاعات حساب</h1>
       <p>وضعیت اطلاعات حساب <strong>{% if profile_complete %}کامل{% else %}ناقص{% endif %}</strong></p>
       {% if invitation %}

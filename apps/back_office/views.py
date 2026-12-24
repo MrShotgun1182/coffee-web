@@ -1,6 +1,8 @@
+from django.core.paginator import Paginator
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
+from accounts.models import ProductSuggestionModel
 from orders.services.delivery_service import TEHRAN
 
 from .selectors import GetDashboardOrders
@@ -54,3 +56,12 @@ def DashboardView(request):
             for order in recent
         ],
     })
+
+
+@never_cache
+@active_staff_required
+@require_safe
+def SuggestionsView(request):
+    suggestions = ProductSuggestionModel.objects.select_related("customer")
+    page = Paginator(suggestions, 20).get_page(request.GET.get("page"))
+    return RenderStaffPage(request, "back_office/suggestions.html", "suggestions", {"page": page})

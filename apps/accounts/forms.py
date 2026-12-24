@@ -71,3 +71,18 @@ class CafeProfileForm(ProfileForm):
             return normalize_mobile_number(self.normalize_phone(self.cleaned_data["cafe_mobile"]))
         except forms.ValidationError as error:
             raise forms.ValidationError("شمارهٔ موبایل معتبر ایران را وارد کنید.") from error
+
+
+class ProductSuggestionForm(forms.Form):
+    text = forms.CharField(
+        label="چه محصولی به فروشگاه اضافه کنیم؟",
+        max_length=1000,
+        widget=forms.Textarea(attrs={
+            "rows": 4,
+            "placeholder": "مثلاً شیر جو دوسر مخصوص باریستا، بستهٔ یک لیتری",
+        }),
+        error_messages={
+            "required": "لطفاً نام محصول پیشنهادی را بنویسید.",
+            "max_length": "پیشنهادتان را در حداکثر ۱۰۰۰ نویسه بنویسید.",
+        },
+    )

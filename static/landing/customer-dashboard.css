@@ -32,3 +32,20 @@
 .cafe-form > div { display: grid; gap: .3rem; min-width: 0; }
 .cafe-form input { width: 100%; min-width: 0; box-sizing: border-box; }
 .cafe-form .errorlist { margin: 0; color: #a11b1b; }
+
+.suggestion-form { max-width: 38rem; grid-template-columns: minmax(0, 1fr); }
+.suggestion-form textarea {
+  padding: .85rem;
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--storefront-border);
+  border-radius: .6rem;
+  resize: vertical;
+  min-height: 7rem;
+}
+.suggestion-form button { justify-self: start; min-height: 44px; }
+.suggestion-form .errorlist { color: #a11b1b; margin: 0; }
+@media (max-width: 540px) {
+  .account-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 .5rem; }
+  .account-tabs a { justify-content: center; }
+}

@@ -12,6 +12,7 @@ NAVIGATION = (
     ("payments", "پرداخت‌ها و رسیدها"),
     ("products", "محصولات"),
     ("categories", "دسته‌بندی‌ها"),
+    ("suggestions", "پیشنهادهای مشتریان"),
     ("accounts", "حساب‌ها"),
     ("settings", "تنظیمات"),
 )
@@ -37,7 +38,7 @@ def RenderStaffPage(request, template, section, context, *, status=200):
     return render(request, template, {
         "staff_name": request.user.full_name.strip() or request.user.mobile,
         "navigation": NAVIGATION,
-        "active_sections": ("dashboard", "orders", "payments", "products", "categories"),
+        "active_sections": ("dashboard", "orders", "payments", "products", "categories", "suggestions"),
         "current_section": section,
         **context,
     }, status=status)

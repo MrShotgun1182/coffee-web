@@ -17,7 +17,7 @@ from django.views.decorators.http import require_http_methods
 
 from accounts import actions as accounts_actions
 from accounts import models as accounts_models
-from accounts.forms import CafeProfileForm, LoginForm, ProfileForm, RegistrationForm
+from accounts.forms import CafeProfileForm, LoginForm, ProductSuggestionForm, ProfileForm, RegistrationForm
 
 
 @require_http_methods(["GET", "HEAD", "POST"])
@@ -98,6 +98,14 @@ def LogoutView(request: HttpRequest) -> HttpResponse:
 @require_http_methods(["GET", "HEAD", "POST"])
 def ProfileView(request: HttpRequest) -> HttpResponse:
     user = cast(accounts_models.UserModel, request.user)
+    if request.GET.get("tab") == "suggestions":
+        suggestion = ProductSuggestionForm(request.POST if request.method == "POST" else None)
+        if suggestion.is_valid():
+            accounts_models.ProductSuggestionModel.objects.create(customer=user, text=suggestion.cleaned_data["text"])
+            messages.success(request, "ممنون! پیشنهاد شما برای تیم فروشگاه ارسال شد.")
+            return redirect(f'{reverse("accounts:profile")}?tab=suggestions')
+        return render(request, "accounts/profile.html", {"suggestion": suggestion})
+
     if request.method == "POST" and request.GET.get("tab") == "league":
         from loyalty.member_details import update_membership
 

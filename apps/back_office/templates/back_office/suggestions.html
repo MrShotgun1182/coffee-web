@@ -1,0 +1,26 @@
+{% extends "back_office/base.html" %}
+{% load tz %}
+{% block title %}پیشنهادهای مشتریان{% endblock %}
+{% block content %}
+  <div class="page-heading"><h1>پیشنهادهای مشتریان</h1></div>
+  <section class="panel suggestions" aria-label="پیشنهادهای محصول">
+    {% for item in page %}
+      <article>
+        <header>
+          <strong>{{ item.customer.full_name|default:"مشتری" }}</strong>
+          <bdi dir="ltr">{{ item.customer.mobile }}</bdi>
+          <time dir="ltr" datetime="{{ item.created_at|date:'c' }}">{{ item.created_at|timezone:"Asia/Tehran"|date:"Y/m/d H:i" }}</time>
+        </header>
+        <p>{{ item.text|linebreaksbr }}</p>
+      </article>
+    {% empty %}
+      <p>هنوز پیشنهادی برای افزودن محصول دریافت نشده است.</p>
+    {% endfor %}
+    {% if page.has_other_pages %}
+      <nav aria-label="صفحه‌های پیشنهادها">
+        {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">صفحهٔ قبل</a>{% endif %}
+        {% if page.has_next %}<a href="?page={{ page.next_page_number }}">صفحهٔ بعد</a>{% endif %}
+      </nav>
+    {% endif %}
+  </section>
+{% endblock %}
