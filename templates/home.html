@@ -60,7 +60,7 @@
       <div class="shortcuts">
         {% for root in roots %}
           <a class="shortcut" href="{{ product_list_url }}?category_id={{ root.pk }}">
-            <img src="{% static 'landing/categories/' %}{{ root.icon }}.svg" alt="" width="38" height="38">
+            <span class="category-photo photo-{{ root.icon }}" aria-hidden="true"></span>
             {{ root.name }}
           </a>
         {% endfor %}

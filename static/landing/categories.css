@@ -189,16 +189,40 @@
   gap: 14px;
 }
 .shortcut {
-  background: #fffaf4;
-  border: 1px solid #e8d6c3;
-  border-radius: 16px;
   flex-direction: column;
-  padding: 17px 3px;
+  padding: 8px 0;
   text-align: center;
-  justify-content: center;
+  justify-content: start;
 }
-.shortcut:hover {
-  border-color: var(--storefront-accent);
+.shortcut-block .shortcut:hover,
+.shortcut-block .shortcut:focus-visible {
+  color: var(--storefront-accent);
+}
+
+/* Four columns, three rows. The grocery bag is the fallback for new categories. */
+.category-photo {
+  display: block;
+  flex: none;
+  width: min(100%, clamp(86px, 11vw, 138px));
+  aspect-ratio: 9 / 8;
+  background: url(categories/cutouts.png) 66.6667% 100% / 400% 300% no-repeat;
+}
+.photo-coffee { background-position: 0 0; }
+.photo-milk { background-position: 33.3333% 0; }
+.photo-martini { background-position: 66.6667% 0; }
+.photo-croissant { background-position: 100% 0; }
+.photo-cherry, .photo-beef, .photo-nut, .photo-cooking-pot { clip-path: inset(1% 0 3%); }
+.photo-cherry { background-position: 0 50%; }
+.photo-beef { background-position: 33.3333% 50%; }
+.photo-nut { background-position: 66.6667% 50%; }
+.photo-cooking-pot { background-position: 100% 50%; }
+.photo-cup-soda { background-position: 0 100%; }
+.photo-spray-can { background-position: 33.3333% 100%; }
+.photo-all { background-position: 100% 100%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .category-photo { transition: transform 180ms ease-out; }
+  a:is(:hover, :focus-visible) .category-photo { transform: translateY(-3px); }
 }
 .lookup {
   margin-block: 12px 20px;
@@ -238,10 +262,7 @@
   .shortcut {
     font-size: 0.8rem;
   }
-  .shortcut:last-child:nth-child(3n + 1) {
-    grid-column: 1/-1;
-    flex-direction: row;
-  }
+  .shortcut:last-child:nth-child(3n + 1) { grid-column: 2; }
   .shortcut-block h2 {
     font-size: 1.05rem;
   }
@@ -318,27 +339,10 @@
   text-align: center;
   overflow-wrap: anywhere;
 }
-.visual-filters img {
-  width: 72px;
-  height: 72px;
-  border: 3px solid #fffaf4;
-  box-shadow: 0 0 0 1px #e6ceba;
-  object-fit: cover;
-  border-radius: 50%;
-  transition: transform 0.2s;
-}
-.visual-filters a:first-child img {
-  padding: 16px;
-  background: #fffaf4;
-}
-.visual-filters a:hover img {
-  transform: translateY(-3px);
-}
-.visual-filters:not(.children) a[aria-current] img {
-  box-shadow: 0 0 0 2px #a63e0e;
-  background: #ffddbe;
-}
+.visual-filters .category-photo { width: 72px; }
 .visual-filters:not(.children) a[aria-current] {
+  text-decoration: underline;
+  text-underline-offset: 5px;
   color: #a63e0e !important;
 }
 .visual-filters.children {
@@ -380,9 +384,8 @@
   .catalog-banner button {
     padding-inline: 14px;
   }
-  .visual-filters img {
+  .visual-filters .category-photo {
     width: 58px;
-    height: 58px;
   }
   .visual-filters:not(.children) {
     margin-top: 10px;
@@ -453,10 +456,7 @@
   padding: 10px;
   border-bottom: 1px solid var(--storefront-border);
 }
-.root-picker img {
-  border-radius: 50%;
-  object-fit: cover;
-}
+.root-picker .category-photo { width: 42px; }
 .browse .result-summary {
   border: none;
   padding: 0;
@@ -480,9 +480,8 @@
   .switch-row .children a {
     padding: 8px 11px;
   }
-  .category-switch .visual-filters img {
+  .category-switch .visual-filters .category-photo {
     width: 53px;
-    height: 53px;
   }
   .category-switch .visual-filters:not(.children) a {
     white-space: nowrap;

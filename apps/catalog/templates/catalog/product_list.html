@@ -32,11 +32,11 @@
       <div class="category-switch">
         <div class="filters visual-filters" role="group" aria-label="دسته‌های اصلی">
           <a href="{{ product_list_url }}{% if first %}?compare={{ first.pk }}{% endif %}"{% if not parent %} aria-current="page"{% endif %}>
-            <img src="{% static 'landing/categories/layout-grid.svg' %}" alt="">همه
+            <span class="category-photo photo-all" aria-hidden="true"></span>همه
           </a>
           {% for node in filters %}
             <a href="{{ product_list_url }}?{% if first %}compare={{ first.pk }}&amp;{% endif %}category_id={{ node.pk }}"{% if parent == node %} aria-current="page"{% endif %}>
-              <img src="{% static node.cover %}" alt="">{{ node.name }}
+              <span class="category-photo photo-{{ node.icon }}" aria-hidden="true"></span>{{ node.name }}
             </a>
           {% endfor %}
         </div>
@@ -57,7 +57,7 @@
         <a href="{{ product_list_url }}{% if first %}?compare={{ first.pk }}{% endif %}">همهٔ محصولات</a>
         {% for node in roots %}
           <a href="{{ product_list_url }}?{% if first %}compare={{ first.pk }}&amp;{% endif %}category_id={{ node.pk }}">
-            <img src="{% static node.cover %}" alt="" width="34" height="34">{{ node.name }}
+            <span class="category-photo photo-{{ node.icon }}" aria-hidden="true"></span>{{ node.name }}
           </a>
         {% endfor %}
       </dialog>
