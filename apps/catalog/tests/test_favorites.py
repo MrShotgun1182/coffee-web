@@ -1,5 +1,6 @@
 from django.db import IntegrityError, transaction
-from django.test import TestCase
+from django.test import Client, TestCase
+from django.urls import reverse
 
 from accounts.models import UserModel
 from catalog.models import CategoryModel, Favorite, ProductModel
@@ -19,4 +20,35 @@ class FavoriteTests(TestCase):
         with self.assertRaises(IntegrityError), transaction.atomic():
             Favorite.objects.create(owner=self.owner, product=self.product)
         self.product.delete()
+        self.assertFalse(Favorite.objects.exists())
+
+    def test_owner_only_retries_and_return(self):
+        save = reverse("catalog:favorite-save", args=[self.product.pk])
+        remove = reverse("catalog:favorite-remove", args=[self.product.pk])
+        target = "/products/?page=2&q=coffee"
+        self.assertTrue(self.client.post(save).url.startswith(reverse("accounts:login")))
+        self.assertFalse(Favorite.objects.exists())
+        self.client.force_login(self.owner)
+        self.assertEqual(self.client.get(save).status_code, 405)
+        for _ in range(2):
+            self.assertEqual(self.client.post(save, {"next": target}).url, target)
+        self.assertEqual(Favorite.objects.count(), 1)
+        other = UserModel.objects.create_user("09121112234", "Sample-pass-24!")
+        self.client.force_login(other)
+        self.assertEqual(self.client.post(remove, {"next": "//example.org"}).url,
+                         reverse("catalog:product-list"))
+        self.assertTrue(Favorite.objects.filter(owner=self.owner).exists())
+        self.client.force_login(self.owner)
+        for _ in range(2):
+            self.client.post(remove)
+        self.assertFalse(Favorite.objects.exists())
+
+    def test_visibility_and_csrf(self):
+        url = reverse("catalog:favorite-save", args=[self.product.pk])
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.owner)
+        self.assertEqual(client.post(url).status_code, 403)
+        self.client.force_login(self.owner)
+        CategoryModel.objects.update(is_active=False)
+        self.assertEqual(self.client.post(url).status_code, 404)
         self.assertFalse(Favorite.objects.exists())
