@@ -52,3 +52,22 @@ class FavoriteTests(TestCase):
         CategoryModel.objects.update(is_active=False)
         self.assertEqual(self.client.post(url).status_code, 404)
         self.assertFalse(Favorite.objects.exists())
+
+    def test_scoped_batched_membership_and_newest_first(self):
+        from catalog.repositories.product_repository import favorite_page, mark_favorites
+
+        other = UserModel.objects.create_user("09121112234", "Sample-pass-24!")
+        products = [self.product]
+        for i in range(12):
+            products.append(ProductModel.objects.create(
+                category=self.product.category, sku=str(i), name=str(i), unit="kg", sale_price_toman=72000,
+            ))
+        for product in products:
+            Favorite.objects.create(owner=self.owner, product=product)
+        with self.assertNumQueries(1):
+            self.assertFalse(any(p.is_favorite for p in mark_favorites(other, products)))
+        with self.assertNumQueries(3):
+            self.assertEqual(list(favorite_page(self.owner, 1)), products[:0:-1])
+        self.assertEqual(list(favorite_page(self.owner, 2)), [self.product])
+        CategoryModel.objects.update(is_active=False)
+        self.assertFalse(list(favorite_page(self.owner, 1)))

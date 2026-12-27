@@ -83,3 +83,24 @@ def ListOriginProductsRepository(origin: catalog_models.OriginModel):
     return _public_products_with_images().filter(
         origins=origin, is_active=True, is_orderable=True,
     ).distinct()
+
+
+def mark_favorites(user, products):
+    """Mark already materialized product lists in one owner-scoped query."""
+    saved = set()
+    if user.is_authenticated:
+        saved = set(catalog_models.Favorite.objects.filter(
+            owner=user, product_id__in=[product.pk for product in products],
+        ).values_list("product_id", flat=True))
+    for product in products:
+        product.is_favorite = product.pk in saved
+    return products
+
+
+def favorite_page(user, number):
+    from django.core.paginator import Paginator
+
+    products = _public_products_with_images().filter(favorites__owner=user).order_by(
+        "-favorites__created_at", "-favorites__id",
+    )
+    return Paginator(products, 12).get_page(number)
