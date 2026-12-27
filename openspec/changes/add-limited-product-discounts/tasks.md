@@ -2,13 +2,13 @@
 
 ## 1. Offer data and accounting
 
-- [ ] 1.1 Add migrations for offers, immutable item portions and uniquely keyed allocation events with quantity checks and indexes. Test legacy reads.
+- [x] 1.1 Add migrations for offers, immutable item portions and uniquely keyed allocation events with quantity checks and indexes. Test legacy reads.
 - [ ] 1.2 Implement schedule locking, overlap checks, step validation, customer and shared balances, pause, resume and copy. Test fractional quantities and boundary times.
 - [ ] 1.3 Add staff permissions, audit history and transactional edit guards for rate, cap and end date.
 
 ## 2. Pricing and checkout
 
-- [ ] 2.1 Build the shared Decimal quote service. Test five-box totals, changed base prices, partial personal allowances and rounding.
+- [x] 2.1 Build the shared Decimal quote service. Test five-box totals, changed base prices, partial personal allowances and rounding.
 - [ ] 2.2 Integrate opt-in reward comparison. Test equal savings, insufficient points, minimum spend, mixed winners and no double debit.
 - [ ] 2.3 Extend signed checkout review, lock inputs, reserve and persist portions atomically. Test stale confirmation, simultaneous checkouts, retry and rollback on PostgreSQL.
 - [ ] 2.4 Render frozen amounts consistently on order, bank payment, staff detail and invoice views.
