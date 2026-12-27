@@ -6,9 +6,9 @@
 
 ## 2. Persistence and access
 
-- [ ] 2.1 Add the membership model, uniqueness constraint, index and migration. Test duplicate saves and deletion.
-- [ ] 2.2 Implement authenticated CSRF-protected save and remove actions with safe return paths. Test repeat submissions, expired sessions, hidden products and account isolation.
-- [ ] 2.3 Add owner-specific membership queries and a paginated favorites query. Test visibility, ordering and bounded query counts.
+- [x] 2.1 Add the membership model, uniqueness constraint, index and migration. Test duplicate saves and deletion.
+- [x] 2.2 Implement authenticated CSRF-protected save and remove actions with safe return paths. Test repeat submissions, expired sessions, hidden products and account isolation.
+- [x] 2.3 Add owner-specific membership queries and a paginated favorites query. Test visibility, ordering and bounded query counts.
 
 ## 3. Storefront and profile
 
