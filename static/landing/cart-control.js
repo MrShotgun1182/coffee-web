@@ -7,6 +7,13 @@
   function render(form, quantity) {
     const decrease = form.querySelector("[data-decrease]");
     const remove = quantity <= Number(form.dataset.minimum);
+    if (form.dataset.limit) {
+      const next = quantity ? Math.floor(quantity) + 1 : Number(form.dataset.minimum);
+      const limited = Math.round(next * 1000) > Number(form.dataset.limit);
+      form.classList.toggle("limited", limited);
+      form.classList.toggle("empty", !quantity);
+      form.querySelector("button").disabled = limited;
+    }
     form.querySelector("[data-quantity]").textContent = quantity ? number.format(quantity) : "";
     decrease.hidden = !quantity;
     decrease.querySelector("svg").toggleAttribute("hidden", !remove);
@@ -44,6 +51,7 @@
         count.textContent = number.format(data.count);
         const quantity = Number(data.quantity);
         render(form, quantity);
+        form.dispatchEvent(new Event("cart-updated"));
         notice.textContent = quantity
           ? form.dataset.product + " در سبد خرید: " + number.format(quantity)
           : form.dataset.product + " از سبد خرید حذف شد";
@@ -51,10 +59,10 @@
     } catch {
       notice.textContent = "ارتباط برقرار نشد. سبد خرید را بررسی کنید.";
     } finally {
-      buttons.forEach((button) => (button.disabled = false));
+      buttons.forEach((button) => (button.disabled = button.matches(".limited button:first-of-type")));
       form.removeAttribute("aria-busy");
       if (event.submitter) {
-        (event.submitter.hidden ? form.querySelector("button") : event.submitter).focus({preventScroll: true});
+        (event.submitter.hidden || event.submitter.disabled ? form.querySelector("button:enabled") : event.submitter)?.focus({preventScroll: true});
       }
       clearTimeout(timer);
       timer = setTimeout(() => (notice.textContent = ""), 3500);

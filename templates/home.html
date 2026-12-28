@@ -11,13 +11,19 @@
   <link rel="stylesheet" href="{% static 'landing/hero.css' %}">
   <link rel="stylesheet" href="{% static 'landing/catalog.css' %}">
   <link rel="stylesheet" href="{% static 'landing/categories.css' %}">
+  {% if deals %}
+    <link rel="stylesheet" href="{% static 'landing/cart-control.css' %}">
+    <link rel="stylesheet" href="{% static 'landing/home-offers.css' %}">
+    <script defer src="{% static 'landing/cart-control.js' %}"></script>
+    <script defer src="{% static 'landing/home-offers.js' %}"></script>
+  {% endif %}
 {% endblock %}
 {% block body_class %}storefront{% endblock %}
 
 {% block content %}
   {% if rain_enabled %}<script defer src="{% static 'landing/rain.js' %}"></script>{% endif %}
   {% url 'catalog:product-list' as product_list_url %}
-  {% include "storefront/header.html" %}
+  {% include "storefront/header.html" with quick_add=deals %}
 
   <main id="storefront-content" tabindex="-1" class="storefront-main">
     {% for message in messages %}<p role="alert">{{ message }}</p>{% endfor %}
@@ -75,7 +81,7 @@
           <h2 id="homepage-deals">پیشنهادهای ویژه</h2>
           <a href="{% url 'catalog:product-list' %}?discounted=1">همه تخفیف‌ها ←</a>
         </div>
-        {% include "catalog/product_grid.html" with products=deals card_heading="h3" %}
+        {% include "catalog/home_offers.html" %}
       </section>
     {% endif %}
     {% if products %}

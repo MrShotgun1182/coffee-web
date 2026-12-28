@@ -3,6 +3,7 @@ from decimal import Decimal
 
 from django.core.exceptions import ValidationError
 from django.test import TestCase
+from django.urls import reverse
 from django.utils import timezone
 
 from catalog.models import CategoryModel, ProductModel, ProductOffer
@@ -17,6 +18,13 @@ class OfferTests(TestCase):
 
     def offer(self, **fields):
         return ProductOffer.objects.create(product=self.product, percent=Decimal("12.5"), quota=20, **fields)
+
+    def test_home_offer_links_and_cart_limit(self):
+        self.offer(customer_limit=2)
+        response = self.client.get("/")
+        self.assertContains(response, f'href="{reverse("catalog:product-detail", args=[self.product.pk])}"')
+        self.assertContains(response, 'data-limit="2000"')
+        self.assertNotContains(response, "سهم شما")
 
     def test_adjacent_windows_and_resume(self):
         now = timezone.now()

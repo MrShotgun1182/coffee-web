@@ -55,6 +55,7 @@ def StorefrontHomeView(request: HttpRequest) -> HttpResponse:
         "roots": _roots(),
         "products": mark_offers(request.user, products),
         "deals": deals,
+        "cart_count": _card_context(request, deals)["cart_count"] if deals else 0,
     })
 
 

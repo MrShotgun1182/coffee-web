@@ -1,3 +1,4 @@
+from django.http import JsonResponse
 from django.contrib import messages
 from django.contrib.auth.views import redirect_to_login
 from django.db import DatabaseError, transaction
@@ -26,5 +27,10 @@ def change_favorite(request, product_id, *, save):
             else:
                 Favorite.objects.filter(owner=request.user, product_id=product_id).delete()
     except DatabaseError:
+        if request.headers.get("Accept") == "application/json":
+            return JsonResponse({"error": "تغییر علاقه‌مندی‌ها انجام نشد."}, status=503)
         messages.error(request, "تغییر علاقه‌مندی‌ها انجام نشد. دوباره تلاش کنید.")
+    if request.headers.get("Accept") == "application/json":
+        action = "catalog:favorite-remove" if save else "catalog:favorite-save"
+        return JsonResponse({"saved": save, "action": reverse(action, args=[product_id])})
     return redirect(target)

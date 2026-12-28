@@ -1,12 +1,16 @@
-{% load l10n %}
-<form class="quick-add" method="post" action="{% url 'cart:add' product.pk %}"
+{% load l10n catalog_display %}
+<form class="quick-add{% if special and not product.cart_quantity %} empty{% endif %}" method="post" action="{% url 'cart:add' product.pk %}"
+      {% if special %}data-limit="{{ product.deal.milli|unlocalize }}"{% endif %}
       data-product="{{ product.name }}" data-minimum="{{ product.storefront_minimum|unlocalize }}"
       data-initial="{{ product.cart_quantity|default:0|unlocalize }}">
   {% csrf_token %}
   <input type="hidden" name="quick" value="1">
   <input type="hidden" name="card" value="1">
-  <button aria-label="افزودن {{ product.name }} به سبد خرید">+</button>
-  <span data-quantity>{% if product.cart_quantity %}{{ product.cart_quantity|floatformat:"-3" }}{% endif %}</span>
+  <button aria-label="افزودن {{ product.name }} به سبد خرید">+{% if special %}<span class="add-label">افزودن به سبد خرید</span>{% endif %}</button>
+  {% if special %}<div class="offer-amount" aria-live="polite">
+  {% endif %}<span data-quantity>{% if product.cart_quantity %}{{ product.cart_quantity|floatformat:"-3" }}{% endif %}</span>
+  {% if special %} {{ product|persian_unit }}<small>به سقف خرید با تخفیف رسیدید</small>
+  </div>{% endif %}
   <button data-decrease name="change" value="decrease" {% if not product.cart_quantity %}hidden{% endif %}
           aria-label="{% if product.cart_quantity > product.storefront_minimum %}کاهش تعداد{% else %}حذف{% endif %} {{ product.name }}">
     <span aria-hidden="true" {% if product.cart_quantity <= product.storefront_minimum %}hidden{% endif %}>−</span>
