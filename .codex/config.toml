@@ -1,2 +1,9 @@
 # Use cached web search for Codex sessions in this project.
 web_search = "cached"
+
+# Project policy is also referenced by AGENTS.md for clients without project config.
+developer_instructions = """
+Follow .codex/deployment.md for all repository changes and server updates.
+Refresh deploy.md after each development task. For authorized deployments pull
+main first, follow the updated deploy.md and write deployment-status.md in English.
+"""

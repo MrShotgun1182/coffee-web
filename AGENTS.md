@@ -24,11 +24,7 @@
 
 ## Deployment handoff
 
-- The repository-root `deploy.yaml` is the release prompt for Codex running on the server. It is separate from the development `compose.yaml`. Do not execute it as a shell script, CI workflow or infrastructure manifest.
-- Always write and maintain `deploy.yaml` entirely in English, including comments, release notes, instructions, checks and rollback steps. Write deployment reports in English too, regardless of the conversation language.
-- When preparing a release, review the actual Git range and migration files. Update the base, full application commit, ordered change list, migrations, build steps, verification and recovery instructions together. Keep credentials, private data and server-specific secrets out of the file.
-- Pin the last application commit before committing the handoff so the file never needs to reference its own commit hash. Parse the YAML, verify the release metadata against Git and check the diff before pushing. If application changes follow the pin, refresh the handoff before deploying them.
-- On the server, read the full handoff and use its release metadata and prompt together. Deploy only on an explicit deployment request. A request to prepare or review the handoff does not authorize server changes. Preserve the existing production setup and user data. Report blockers and verification results accurately.
+Read and follow [.codex/deployment.md](.codex/deployment.md) for every change or deployment. Update [deploy.md](deploy.md) after each development task before pushing. On an explicitly authorized server update pull main first, follow the refreshed deploy.md and record the actual outcome in deployment-status.md even if blocked. Keep all handoff files and reports in English. Protect production data and secrets. The server workflow overrides the development commit and push rule.
 
 ## Git workflow
 

@@ -11,3 +11,7 @@ node_modules/
 /media/
 
 private_receipts/
+
+# Local production reports
+/deployment-status.md
+/.deployment-status.*
