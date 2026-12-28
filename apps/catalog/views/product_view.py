@@ -5,6 +5,7 @@ from django.shortcuts import render
 from django.views.decorators.http import require_safe
 
 from catalog import repositories as catalog_repositories
+from catalog.repositories.product_repository import mark_favorites
 from catalog.models import StorefrontSettings
 from cart.repositories import ListCartLinesRepository
 from cart.services.cart_amount_service import CalculateLineAmountService
@@ -43,7 +44,7 @@ def StorefrontHomeView(request: HttpRequest) -> HttpResponse:
     return render(request, "home.html", {
         "rain_enabled": StorefrontSettings.rain_is_enabled(),
         "roots": _roots(),
-        "products": catalog_repositories.ListHomepageProductsRepository(),
+        "products": mark_favorites(request.user, catalog_repositories.ListHomepageProductsRepository()),
     })
 
 
@@ -80,6 +81,7 @@ def ProductListView(request: HttpRequest) -> HttpResponse:
     products = catalog_repositories.ListPublicProductsRepository(
         legacy, category_id=selected.pk if selected else None, query=query,
     )
+    mark_favorites(request.user, products)
     products.sort(key=lambda product: not product.can_order)
     return render(request, "catalog/product_list.html", {
         **_card_context(request, products),
@@ -120,6 +122,7 @@ def ProductComparisonView(request: HttpRequest, first: UUID, second: UUID) -> Ht
 @require_safe
 def ProductDetailView(request: HttpRequest, product_id: UUID) -> HttpResponse:
     product = _public_product(product_id)
+    mark_favorites(request.user, [product])
     return render(request, "catalog/product_detail.html", {
         "product": product,
         "initial_amount": CalculateLineAmountService(product.sale_price_toman, product.storefront_minimum),

@@ -1,0 +1,42 @@
+{% extends "accounts/shell.html" %}
+{% load catalog_display panel %}
+{% block panel_content %}
+<div class="panel-top">
+  <h1>علاقه‌مندی‌ها</h1>
+  <small>{{ page.paginator.count|digits }} محصول ذخیره‌شده</small>
+</div>
+{% if page %}
+  <div class="favorite-gallery">
+    {% for product in page %}
+      <section class="favorite-tile">
+        <a href="{% url 'catalog:product-detail' product.pk %}">
+          {% with image=product.primary_images.0 %}
+            {% if image %}<img src="{{ image.image.url }}" alt="{{ image.alt_text }}" loading="lazy">
+            {% else %}<span class="favorite-placeholder">تصویری ثبت نشده</span>{% endif %}
+          {% endwith %}
+          <div>
+            <b>{{ product.name }}</b>
+            <p><bdi>{{ product.sale_price_toman|toman_price }}</bdi> تومان / {{ product|persian_unit }}{% if not product.can_order %} · ناموجود{% endif %}</p>
+            <strong>مشاهده محصول <span aria-hidden="true">←</span></strong>
+          </div>
+        </a>
+        {% include "catalog/favorite.html" with saved=True %}
+      </section>
+    {% endfor %}
+  </div>
+  {% if page.has_other_pages %}
+    <nav class="favorite-pages" aria-label="صفحات علاقه‌مندی‌ها">
+      {% if page.has_previous %}<a href="?tab=favorites&page={{ page.previous_page_number }}">قبلی</a>{% endif %}
+      {{ page.number|digits }} از {{ page.paginator.num_pages|digits }}
+      {% if page.has_next %}<a href="?tab=favorites&page={{ page.next_page_number }}">بعدی</a>{% endif %}
+    </nav>
+  {% endif %}
+{% else %}
+  <section class="card favorite-empty">
+    {% include "catalog/heart.html" %}
+    <h2>هنوز محصولی ذخیره نکردی</h2>
+    <p>برای ذخیره، روی قلب کنار محصول بزن.</p>
+    <a class="btn" href="{% url 'catalog:product-list' %}">رفتن به فروشگاه</a>
+  </section>
+{% endif %}
+{% endblock %}

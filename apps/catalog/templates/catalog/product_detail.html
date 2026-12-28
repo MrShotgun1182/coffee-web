@@ -17,6 +17,7 @@
     <div class="detail-grid">
       <header class="detail-heading">
         <h1>{{ product.name }}</h1>
+        {% include "catalog/favorite.html" with detail=True %}
       </header>
       <div class="detail-gallery" aria-label="تصاویر محصول">
         {% if product.gallery %}

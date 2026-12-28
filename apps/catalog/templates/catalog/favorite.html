@@ -1,0 +1,15 @@
+{% if user.is_authenticated %}
+  <form method="post" class="favorite-form" action="{% if saved or product.is_favorite %}{% url 'catalog:favorite-remove' product.pk %}{% else %}{% url 'catalog:favorite-save' product.pk %}{% endif %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button class="favorite-control" aria-pressed="{% if saved or product.is_favorite %}true{% else %}false{% endif %}"
+            aria-label="{% if saved or product.is_favorite %}حذف از علاقه‌مندی‌ها{% else %}افزودن به علاقه‌مندی‌ها{% endif %}، {{ product.name }}">
+      {% include "catalog/heart.html" %}
+      {% if detail %}{% if product.is_favorite %}ذخیره شد{% else %}افزودن به علاقه‌مندی‌ها{% endif %}{% endif %}
+    </button>
+  </form>
+{% else %}
+  <a class="favorite-control" href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode:'' }}" aria-label="ورود برای ذخیره {{ product.name }}">
+    {% include "catalog/heart.html" %}{% if detail %}ورود برای ذخیره{% endif %}
+  </a>
+{% endif %}

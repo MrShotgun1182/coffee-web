@@ -1,9 +1,12 @@
 {% load panel %}
-<a class="nav" href="{{ profile_url }}" {% if not history and not league and not show_account and not suggestion %}aria-current="page"{% endif %}>
+<a class="nav" href="{{ profile_url }}" {% if not favorites and not history and not league and not show_account and not suggestion %}aria-current="page"{% endif %}>
   {% icon "layout-dashboard" %}پیشخوان
 </a>
 <a class="nav" href="{{ profile_url }}?tab=orders" {% if history %}aria-current="page"{% endif %}>
   {% icon "package" %}{% if compact %}سفارش‌ها{% else %}سفارش‌های من{% endif %}
+</a>
+<a class="nav" href="{{ profile_url }}?tab=favorites" {% if favorites %}aria-current="page"{% endif %}>
+  {% include "catalog/heart.html" %}{% if compact %}ذخیره‌ها{% else %}علاقه‌مندی‌ها{% endif %}
 </a>
 <a class="nav" href="{{ profile_url }}?tab=league" {% if league %}aria-current="page"{% endif %}>
   {% icon "trophy" %}{% if compact %}باشگاه{% else %}باشگاه کافه‌ها{% endif %}

@@ -19,6 +19,7 @@
   {% include "storefront/header.html" %}
 
   <main id="storefront-content" tabindex="-1" class="storefront-main">
+    {% for message in messages %}<p role="alert">{{ message }}</p>{% endfor %}
     <section class="storefront-hero" aria-labelledby="landing-title">
       <div class="storefront-hero-copy">
         <h1 id="landing-title">تأمین روزانهٔ کافه‌ها</h1>

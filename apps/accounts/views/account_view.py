@@ -106,6 +106,14 @@ def ProfileView(request: HttpRequest) -> HttpResponse:
             raise Http404 from error
         return submit_feedback(request, order_id)
 
+    if request.method in ("GET", "HEAD") and request.GET.get("tab") == "favorites":
+        from catalog.repositories.product_repository import favorite_page
+
+        return render(request, "accounts/favorites.html", {
+            "favorites": True,
+            "page": favorite_page(user, request.GET.get("page")),
+        })
+
     if request.GET.get("tab") == "suggestions":
         suggestion = ProductSuggestionForm(request.POST if request.method == "POST" else None)
         if suggestion.is_valid():

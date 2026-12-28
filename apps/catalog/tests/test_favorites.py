@@ -71,3 +71,48 @@ class FavoriteTests(TestCase):
         self.assertEqual(list(favorite_page(self.owner, 2)), [self.product])
         CategoryModel.objects.update(is_active=False)
         self.assertFalse(list(favorite_page(self.owner, 1)))
+
+    def test_guest_login_returns_without_saving(self):
+        from urllib.parse import quote
+
+        login = reverse("accounts:login")
+        for target in (
+            reverse("catalog:product-list") + "?q=Beans&page=1",
+            reverse("catalog:product-detail", args=[self.product.pk]),
+        ):
+            self.client.logout()
+            link = login + "?next=" + quote(target, safe="")
+            self.assertContains(self.client.get(target), link)
+            self.assertEqual(self.client.get(link).context["return_to"], target)
+            self.assertFalse(Favorite.objects.exists())
+            response = self.client.post(login, {
+                "username": "09121112233", "password": "Sample-pass-24!", "next": target,
+            })
+            self.assertEqual(response.url, target)
+            self.assertFalse(Favorite.objects.exists())
+        self.client.logout()
+        self.assertEqual(self.client.get(login, {"next": "https://example.org"}).context["return_to"], "")
+
+    def test_gallery_and_controls_across_sessions(self):
+        listing = reverse("catalog:product-list") + "?q=Beans&page=1"
+        detail = reverse("catalog:product-detail", args=[self.product.pk])
+        gallery = reverse("accounts:profile") + "?tab=favorites"
+        save = reverse("catalog:favorite-save", args=[self.product.pk])
+        remove = reverse("catalog:favorite-remove", args=[self.product.pk])
+        self.assertEqual(self.client.get(gallery).status_code, 302)
+        self.client.force_login(self.owner)
+        self.assertContains(self.client.get(gallery), "favorite-empty")
+        self.product.is_orderable = False
+        self.product.save()
+        self.assertRedirects(self.client.post(save, {"next": listing}), listing)
+        self.client.logout()
+        self.client.force_login(self.owner)
+        for url in (listing, detail, gallery):
+            self.assertContains(self.client.get(url), 'aria-pressed="true"')
+        self.assertContains(self.client.get(gallery), "ناموجود")
+        self.assertRedirects(self.client.post(remove, {"next": detail}), detail)
+        self.assertContains(self.client.get(listing), 'aria-pressed="false"')
+        self.client.post(save, {"next": detail})
+        self.assertContains(self.client.get(listing), 'aria-pressed="true"')
+        self.assertRedirects(self.client.post(remove, {"next": gallery}), gallery)
+        self.assertContains(self.client.get(gallery), "favorite-empty")

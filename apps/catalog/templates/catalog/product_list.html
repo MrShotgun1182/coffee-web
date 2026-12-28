@@ -19,6 +19,7 @@
   {% url 'catalog:product-list' as product_list_url %}
   {% include "storefront/header.html" with catalog_current=True %}
   <main id="storefront-content" tabindex="-1" class="storefront-main browse">
+    {% for message in messages %}<p role="alert">{{ message }}</p>{% endfor %}
     <nav aria-label="مسیر صفحه">
       <a href="{% url 'home' %}">خانه</a> ‹
       <a href="{% url 'catalog:categories' %}">همهٔ دسته‌ها</a>
