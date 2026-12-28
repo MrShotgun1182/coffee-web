@@ -1,0 +1,26 @@
+{% extends "back_office/offers.html" %}
+{% load catalog_display %}
+{% block title %}گزارش فروش{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>گزارش تخفیف {{ source.product }} · {{ source.percent|persian_quantity }}٪</h1>
+<a class="product-button" href="{% url 'back_office:offer_edit' source.pk %}">ویرایش تخفیف</a></div>
+<section class="panel offer-panel"><h2>{{ status }}</h2>
+<div class="offer-metrics">
+<div>فروش خالص<b>{{ sales|toman_price }} تومان</b></div>
+<div>تخفیف استفاده‌شده<b>{{ savings|toman_price }} تومان</b></div>
+<div>مشتریان<b>{{ customers|toman_price }} نفر</b></div>
+<div>فروخته‌شده<b>{{ sold|persian_quantity }} {{ source.product|persian_unit }}</b></div>
+<div>رزرو پرداخت<b>{{ held|persian_quantity }} {{ source.product|persian_unit }}</b></div>
+<div>باقی‌مانده<b>{{ available|persian_quantity }} {{ source.product|persian_unit }}</b></div>
+</div></section>
+<section class="panel offer-panel"><h2>سفارش‌های مرتبط</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead><tr><th>سفارش</th><th>وضعیت</th><th>مقدار</th><th>برگشتی</th><th>تخفیف (تومان)</th><th>خالص (تومان)</th></tr></thead>
+<tbody>{% for row in rows %}<tr>
+<td><a href="{% url 'back_office:order_detail' row.order.pk %}">{{ row.order.number }} ←</a></td>
+<td>{% if row.order.offer_expired %}منقضی{% else %}{{ row.order.get_payment_status_display }}{% endif %}</td>
+<td>{{ row.sold|default:row.held|persian_quantity }}</td><td>{{ row.reversed|persian_quantity }}</td>
+<td>{{ row.savings|toman_price }}</td><td>{{ row.sales|toman_price }}</td>
+</tr>{% empty %}<tr><td colspan="6">سفارشی ثبت نشده است.</td></tr>{% endfor %}</tbody>
+</table></div></section>
+{% endblock %}

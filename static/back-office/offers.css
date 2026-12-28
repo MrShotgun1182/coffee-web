@@ -1,0 +1,15 @@
+.offer-panel { margin-block: 20px; overflow-wrap: anywhere; min-width: 0; }
+.offer-panel h2 { margin-bottom: 16px; }
+.offer-fields,.offer-metrics { display:grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap:18px; }
+.offer-fields input:not([type=checkbox]),.offer-fields select { width:100%; min-width:0; }
+.offer-fields input[type=text] { direction:ltr; }
+.offer-fields input[type=checkbox] { width:22px; height:22px; }
+.offer-buttons { display:flex; flex-wrap:wrap; gap:20px; align-items:center; padding:8px 0; }
+.offer-panel a { color:var(--theme-primary); text-decoration:underline; text-underline-offset:4px; }
+.offer-panel summary { cursor:pointer; padding:12px 0; }
+.offer-panel .errorlist { color:#a01624; }
+.offer-metrics div { background:var(--theme-panel); padding:18px; border-radius:14px; }
+.offer-metrics b { display:block; font-size:1.2rem; margin-top:8px; }
+.offer-panel .table-scroll { overflow-x:auto; }
+@media(max-width:1000px){.offer-fields,.offer-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }}
+@media(max-width:600px){.offer-fields { grid-template-columns:1fr; }.offer-metrics {gap:8px}.offer-metrics div {padding:10px}.offer-metrics b{font-size:1rem}}

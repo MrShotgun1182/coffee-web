@@ -354,3 +354,6 @@ main [hidden] {
     min-width: 26px;
   }
 }
+.cart-split { background:var(--theme-panel); padding:12px; border-radius:12px; font-size:14px; line-height:2; margin-block:12px; }
+.cart-split div { display:flex; justify-content:space-between; gap:4px; flex-wrap:wrap; }
+.cart-split div:first-child { color:#a41425; }

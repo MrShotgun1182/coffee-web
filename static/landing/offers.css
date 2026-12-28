@@ -47,3 +47,5 @@
 .sale-filter i::after { content: ''; display: block; width: 15px; height: 15px; border-radius: 50%; background: white; }
 .sale-filter[aria-checked=true] i { background: #a80016; }
 .sale-filter[aria-checked=true] i::after { margin-inline-start: auto; }
+.promo-head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.promo-head a { color:var(--theme-primary); font-weight:700; }

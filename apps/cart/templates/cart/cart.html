@@ -21,7 +21,17 @@
                     </button>
                   </form>
                 </div>
+                {% if line.breakdown %}
+                  <div class="cart-split">
+                    {% for part in line.breakdown %}
+                      <div><span>{{ part.quantity|persian_quantity }} {{ product|persian_unit }}
+                        {% if part.percent %}با {{ part.percent|persian_quantity }}٪ تخفیف{% else %}با قیمت عادی{% endif %}</span>
+                        <b>{{ part.net|toman_price }} تومان</b></div>
+                    {% endfor %}
+                  </div>
+                {% else %}
                 <p>{{ product|persian_unit }} · {{ product.sale_price_toman|toman_price }} تومان</p>
+                {% endif %}
                 {% if not row.product_orderable %}<p role="alert">در دسترس نیست</p>
                 {% elif not row.quantity_valid %}<p role="alert">حداقل {{ product.storefront_minimum|persian_quantity }} و گام سفارش ۱ است.</p>{% endif %}
                 {% include "cart/price_change.html" %}
@@ -38,7 +48,7 @@
                       </div>
                     </form>
                   {% endif %}
-                  {% if row.amount_toman != None %}<strong>{{ row.amount_toman|toman_price }} تومان</strong>{% endif %}
+                  {% if row.amount_toman != None %}<strong>{% if line.breakdown %}{{ line.payable|toman_price }}{% else %}{{ row.amount_toman|toman_price }}{% endif %} تومان</strong>{% endif %}
                 </div>
               </div>
             </article>
@@ -60,7 +70,8 @@
             <div><b>{{ quote.points|toman_price }} امتیاز قابل استفاده داری</b><small>در مرحله بعد می‌تونی {{ quote.discount|toman_price }} تومان تخفیف بگیری.</small></div>
           </div>
         {% endif %}
-        <div class="flex sum"><span>مبلغ سبد خرید</span><strong>{{ cart.total_toman|toman_price }} تومان</strong></div>
+        {% if standard %}<div class="flex line off"><span>تخفیف کالاها</span><b>{{ standard.discount|toman_price }}− تومان</b></div>{% endif %}
+        <div class="flex sum"><span>مبلغ سبد خرید</span><strong>{% if standard %}{{ standard.payable|toman_price }}{% else %}{{ cart.total_toman|toman_price }}{% endif %} تومان</strong></div>
         {% if cart.is_ready %}
           <a class="storefront-button next" href="{% url 'orders:checkout' %}">ادامه و ثبت سفارش <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4M10 6L4 12L10 18"/></svg></a>
           <p class="foot">نشانی و زمان تحویل رو در مرحله بعد انتخاب کن.</p>

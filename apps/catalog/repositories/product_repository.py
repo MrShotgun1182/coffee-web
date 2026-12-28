@@ -104,3 +104,12 @@ def favorite_page(user, number):
         "-favorites__created_at", "-favorites__id",
     )
     return Paginator(products, 12).get_page(number)
+
+
+def homepage_offer_candidates():
+    from catalog.models import ProductOffer
+
+    return list(_public_products_with_images().filter(
+        is_active=True, is_orderable=True,
+        pk__in=ProductOffer.objects.filter(paused=False).values("product_id"),
+    ))

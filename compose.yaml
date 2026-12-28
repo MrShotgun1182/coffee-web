@@ -29,7 +29,6 @@ services:
         condition: service_healthy
 
   offer-expiry:
-    profiles: ["offers"]
     build: .
     env_file: .env
     restart: unless-stopped
@@ -40,6 +39,7 @@ services:
       - sh
       - -c
       - |
+        until python manage.py migrate --check; do sleep 5; done
         while true; do
           python manage.py expire_offers
           sleep 60

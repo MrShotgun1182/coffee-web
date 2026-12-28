@@ -6,7 +6,7 @@ from django.shortcuts import render
 from django.views.decorators.http import require_safe
 
 from catalog import repositories as catalog_repositories
-from catalog.repositories.product_repository import mark_favorites
+from catalog.repositories.product_repository import homepage_offer_candidates, mark_favorites
 from catalog.services.storefront_offers import mark_offers
 from catalog.models import StorefrontSettings
 from cart.repositories import ListCartLinesRepository
@@ -43,11 +43,18 @@ def CategoryDirectoryView(request: HttpRequest) -> HttpResponse:
 
 @require_safe
 def StorefrontHomeView(request: HttpRequest) -> HttpResponse:
-    products = mark_favorites(request.user, catalog_repositories.ListHomepageProductsRepository())
+    deals = []
+    if settings.STOREFRONT_OFFERS:
+        candidates = mark_offers(request.user, homepage_offer_candidates())
+        deals = [p for p in candidates if getattr(p, "deal", None)][:4]
+    featured = {p.pk for p in deals}
+    products = [p for p in catalog_repositories.ListHomepageProductsRepository() if p.pk not in featured]
+    mark_favorites(request.user, products + deals)
     return render(request, "home.html", {
         "rain_enabled": StorefrontSettings.rain_is_enabled(),
         "roots": _roots(),
         "products": mark_offers(request.user, products),
+        "deals": deals,
     })
 
 

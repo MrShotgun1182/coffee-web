@@ -19,6 +19,7 @@
         {% endwith %}
         <div><dt>وضعیت پرداخت</dt><dd>{{ order.get_payment_status_display }}</dd></div>
         <div><dt>وضعیت سفارش</dt><dd>{{ order.outcome_label }}</dd></div>
+        {% if order.discount_toman %}<div><dt>تخفیف سفارش</dt><dd>{{ order.discount_toman|toman_price }} تومان</dd></div>{% endif %}
         <div><dt>مبلغ کل</dt><dd><bdi>{{ order.total_toman|toman_price }}</bdi> تومان</dd></div>
         <div><dt>فاکتور</dt><dd>{% if order.invoice %}<bdi>{{ order.invoice.number }}</bdi><br><bdi>{{ order.invoice.issued_at|date:"Y/m/d، H:i" }}</bdi>{% else %}صادر نشده{% endif %}</dd></div>
         <div><dt>بازهٔ اولیهٔ تحویل</dt><dd>{% include "back_office/order_window.html" with delivery=order %}</dd></div>
@@ -95,7 +96,7 @@
                 <th scope="row">{{ item.product_name }}<br><bdi>{{ item.sku }}</bdi></th>
                 <td>{{ item|persian_unit }}</td><td><bdi>{{ item.quantity }}</bdi></td>
                 <td><bdi>{{ item.unit_price_toman|toman_price }}</bdi></td>
-                <td><bdi>{{ item.amount_toman|toman_price }}</bdi></td>
+                <td><bdi>{{ item.amount_toman|toman_price }}</bdi>{% if item.discount_toman %}<br>تخفیف {{ item.discount_toman|toman_price }}{% endif %}</td>
               </tr>
             {% endfor %}
           </tbody>

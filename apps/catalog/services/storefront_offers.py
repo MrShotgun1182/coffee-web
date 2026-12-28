@@ -12,6 +12,8 @@ from loyalty.checkout import jalali
 
 def mark_offers(user, products):
     """Fetch active offers and both usage totals in one query."""
+    for product in products:
+        product.deal = None
     if not settings.STOREFRONT_OFFERS:
         return products
     now = timezone.now()

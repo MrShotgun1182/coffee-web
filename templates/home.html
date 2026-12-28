@@ -69,6 +69,15 @@
         {% endfor %}
       </div>
     </section>
+    {% if deals %}
+      <section class="storefront-products" aria-labelledby="homepage-deals">
+        <div class="promo-head">
+          <h2 id="homepage-deals">پیشنهادهای ویژه</h2>
+          <a href="{% url 'catalog:product-list' %}?discounted=1">همه تخفیف‌ها ←</a>
+        </div>
+        {% include "catalog/product_grid.html" with products=deals card_heading="h3" %}
+      </section>
+    {% endif %}
     {% if products %}
       <section class="storefront-products" aria-labelledby="homepage-products">
         <h2 id="homepage-products">محصولات</h2>

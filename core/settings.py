@@ -140,5 +140,5 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 RECEIPT_ROOT = BASE_DIR / "private_receipts"
 
-# Opt into limited discounts after migrating and scheduling reservation expiry.
-STOREFRONT_OFFERS = os.environ.get("STOREFRONT_OFFERS") == "1"
+# Disable new promotional quotes without interrupting existing reservations.
+STOREFRONT_OFFERS = os.environ.get("STOREFRONT_OFFERS", "1") == "1"

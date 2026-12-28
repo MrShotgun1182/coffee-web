@@ -9,6 +9,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from accounts.models import UserModel
+from back_office.offer_reports import offer_report
 from cart.models import CartLineModel
 from catalog.models import ProductOffer
 from orders.actions.receipt_actions import ReviewReceiptAction
@@ -42,6 +43,9 @@ class PromotionalPaymentTests(TestCase):
         self.assertEqual(first.status_code, 302)
         self.assertEqual(self.client.post(self.url, payload).url, first.url)
         order = OrderModel.objects.get()
+        report = offer_report(self.staff, self.offer)
+        self.assertEqual((report["held"], report["sales"], report["customers"]), (2, 0, 0))
+        self.assertEqual(report["rows"][0]["order"], order)
         self.assertEqual(order.total_toman, 1092000)
         self.assertEqual(order.discount_toman, 168000)
         self.assertEqual(balances(self.offer.events), (2, 0))
@@ -122,3 +126,58 @@ class PromotionalPaymentTests(TestCase):
             revision = result.pk
             self.assertEqual(result.final_total_toman, kept * 420000 - sold * 84000)
             self.assertEqual(balances(self.offer.events), (0, sold))
+            report = offer_report(self.staff, self.offer)
+            self.assertEqual(report["sold"], sold)
+            self.assertEqual(report["available"], 8 - sold)
+            self.assertEqual(report["sales"], 336000 * sold)
+            self.assertEqual(report["savings"], 84000 * sold)
+            self.assertEqual(report["customers"], int(bool(sold)))
+
+    def test_denied_report_and_resumed_capacity(self):
+        from django.core.exceptions import PermissionDenied
+        from catalog.services.storefront_offers import mark_offers
+
+        with self.assertRaises(PermissionDenied):
+            offer_report(self.user, self.offer)
+        order, _ = self.place()
+        product = self.offer.product
+        mark_offers(self.user, [product])
+        self.assertIsNone(product.deal)
+        self.clock.return_value = order.offer_deadline
+        mark_offers(self.user, [product])
+        self.assertEqual(product.deal.available, 2)
+        self.assertEqual(offer_report(self.staff, self.offer)["held"], 0)
+
+    def test_storefront_split_and_private_allowance(self):
+        self.assertContains(self.client.get("/"), "پیشنهادهای ویژه")
+        page = self.client.get(reverse("cart:detail"))
+        for text in ("۶۷۲٬۰۰۰", "۴۲۰٬۰۰۰", "۱٬۰۹۲٬۰۰۰", "۱۶۸٬۰۰۰", "قیمت عادی"):
+            self.assertContains(page, text)
+        order, _ = self.place()
+        self.assertNotContains(self.client.get("/"), "پیشنهادهای ویژه")
+        self.client.force_login(self.staff)
+        self.assertContains(self.client.get("/"), "پیشنهادهای ویژه")
+        report = self.client.get(reverse("back_office:offer_report", args=[self.offer.pk]))
+        self.assertContains(report, reverse("back_office:order_detail", args=[order.pk]))
+        self.offer.quota = 2
+        self.offer.save()
+        self.assertNotContains(self.client.get("/"), "پیشنهادهای ویژه")
+        self.clock.return_value = order.offer_deadline
+        self.assertContains(self.client.get("/"), "پیشنهادهای ویژه")
+        self.offer.product.category.is_active = False
+        self.offer.product.category.save()
+        self.assertNotContains(self.client.get("/"), "پیشنهادهای ویژه")
+
+    def test_staff_and_invoice_show_original_net_after_catalog_changes(self):
+        order, url = self.place()
+        self.client.post(url, {"image": ReceiptImage()})
+        ReviewReceiptAction(order.pk, ReceiptModel.objects.get().pk, self.staff, "approved")
+        product = self.offer.product
+        product.sale_price_toman = 610000
+        product.save()
+        self.assertContains(self.client.get(url), "۱٬۰۹۲٬۰۰۰")
+        self.client.force_login(self.staff)
+        detail = self.client.get(reverse("back_office:order_detail", args=[order.pk]))
+        self.assertContains(detail, "۱٬۰۹۲٬۰۰۰")
+        self.assertContains(detail, "۱۶۸٬۰۰۰")
+        self.assertNotContains(detail, "۶۱۰٬۰۰۰")

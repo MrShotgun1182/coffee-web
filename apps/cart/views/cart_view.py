@@ -1,3 +1,4 @@
+from decimal import Decimal
 from uuid import UUID
 
 from django.contrib import messages
@@ -12,6 +13,7 @@ from django.views.decorators.http import require_POST, require_safe
 
 from catalog.models import ProductImageModel
 from loyalty.checkout import offer
+from orders.services.promotional_checkout import price_plan
 from cart import actions as cart_actions
 from cart.repositories import ListCartLinesRepository
 from cart.forms import CartQuantityForm, ConfirmCartPriceForm
@@ -31,8 +33,28 @@ def CartView(request: HttpRequest) -> HttpResponse:
         Prefetch("images", queryset=ProductImageModel.objects.order_by("-is_primary", "sort_order", "pk"),
                  to_attr="gallery"),
     )
+    priced = cart.rows and all(row.amount_toman is not None and not row.price_changed for row in cart.rows)
+    standard = price_plan(request.user, cart, False) if priced else None
+    quote = offer(request.user, cart) if cart.is_ready else None
+    if standard:
+        if quote:
+            alternative = price_plan(request.user, cart, True)
+            quote = alternative and alternative["reward"]
+            if quote:
+                quote = dict(quote, discount=standard["payable"] - alternative["payable"])
+        by_sku = {}
+        for part in standard["parts"]:
+            by_sku.setdefault(part["sku"], []).append(dict(
+                quantity=Decimal(part["quantity"]), percent=Decimal(part["percent"]),
+                net=part["gross"] - part["discount"],
+            ))
+        for row in cart.rows:
+            parts = by_sku[row.line.product.sku]
+            if any(part["percent"] for part in parts):
+                row.line.breakdown = parts
+                row.line.payable = sum(part["net"] for part in parts)
     return render(request, "cart/cart.html", {
-        "cart": cart, "quote": offer(request.user, cart) if cart.is_ready else None,
+        "cart": cart, "quote": quote, "standard": standard,
     })
 
 

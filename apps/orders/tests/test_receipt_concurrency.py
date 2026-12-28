@@ -63,3 +63,39 @@ class ReceiptConcurrencyTests(TransactionTestCase):
 
         self.assertCountEqual(self.simultaneously(approve), [True, False])
         self.assertEqual(InvoiceModel.objects.count(), 1)
+
+
+class OfferCutoffTests(TransactionTestCase):
+    def test_expiry_racing_late_upload_releases_once(self):
+        from datetime import timedelta
+        from decimal import Decimal
+        from catalog.models import ProductOffer
+        from orders.services.promotional_checkout import expire_order, price_plan
+
+        self.enterContext(self.settings(STOREFRONT_OFFERS=True))
+        clock = self.enterContext(patch("django.utils.timezone.now", return_value=NOW))
+        user, product, _, slot = CreateCheckoutFixture()
+        offer = ProductOffer.objects.create(product=product, quota=Decimal(".5"), percent=20)
+        cart = ViewCartAction(user.pk)
+        token = SignCheckoutReviewService(user.pk, cart, GetDeliveryOptionsService(NOW),
+                                          standard=price_plan(user, cart, False))
+        order = SubmitCheckoutAction(user.pk, token, slot.pk, ADDRESS)
+        clock.return_value = NOW + timedelta(minutes=1)
+        self.assertEqual(order.offer_deadline, clock.return_value)
+        barrier = Barrier(3)
+
+        def compete(upload):
+            try:
+                barrier.wait(timeout=5)
+                if upload:
+                    with self.assertRaises(ValidationError):
+                        SubmitReceiptAction(order.pk, user.pk, ReceiptImage(), ".png")
+                    return "late"
+                return expire_order(order.pk)
+            finally:
+                connections.close_all()
+
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            self.assertCountEqual(list(pool.map(compete, [True, False, False])), ["late", True, False])
+        self.assertFalse(ReceiptModel.objects.exists())
+        self.assertEqual(offer.events.filter(transition="release").count(), 1)

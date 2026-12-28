@@ -1,0 +1,49 @@
+{% extends "back_office/base.html" %}
+{% load static catalog_display tz %}
+{% block title %}مدیریت تخفیف‌ها{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{% static 'back-office/products.css' %}">
+<link rel="stylesheet" href="{% static 'back-office/offers.css' %}">
+{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>مدیریت تخفیف‌ها</h1><a class="product-button" href="{% url 'back_office:offers' %}">تخفیف جدید +</a></div>
+<section class="panel offer-panel">
+  <h2>{% if copying %}کپی تخفیف {{ source.product }}{% elif source %}{{ source.product }} · {{ source.product|persian_unit }}{% else %}تخفیف جدید{% endif %}</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.version }}{{ form.version.errors }}{{ form.non_field_errors }}
+    <div class="offer-fields">
+      {% for field in form.visible_fields %}
+        <div class="product-field">{{ field.label_tag }} {{ field }} {{ field.errors }}</div>
+      {% endfor %}
+    </div>
+    <p>نمونهٔ تاریخ و ساعت شمسی <bdi>۱۴۰۵/۱۰/۱۲ ۲۳:۰۰</bdi> · زمان خالی یعنی بدون محدودیت در آن سمت بازه.</p>
+    <div class="offer-buttons">
+      <button class="product-button">{% if copying %}ثبت کپی{% elif source %}ذخیره تغییرات{% else %}ثبت تخفیف{% endif %}</button>
+      {% if source and not copying %}
+        <a href="{% url 'back_office:offer_copy' source.pk %}">ایجاد کپی</a>
+        <a href="{% url 'back_office:offer_report' source.pk %}">گزارش فروش ←</a>
+      {% endif %}
+    </div>
+  </form>
+</section>
+{% if history %}
+<section class="panel offer-panel"><h2>تاریخچه تغییرات</h2>
+{% timezone "Asia/Tehran" %}
+{% for revision in history %}
+<details><summary>نسخه {{ revision.version|toman_price }} · {% firstof revision.actor.full_name revision.actor.mobile "سیستم" %} · <bdi>{{ revision.created_at|date:"Y/m/d H:i" }}</bdi></summary>
+<p>تخفیف {{ revision.terms.percent }}٪ · سقف {{ revision.terms.quota }} · سهم هر نفر {{ revision.terms.customer_limit|default:"بدون سقف" }} · {{ revision.terms.paused|yesno:"متوقف,فعال" }}</p>
+<p>شروع <bdi>{{ revision.terms.starts_at|default:"بدون محدودیت" }}</bdi> · پایان <bdi>{{ revision.terms.ends_at|default:"بدون محدودیت" }}</bdi></p></details>
+{% endfor %}
+{% endtimezone %}
+</section>
+{% endif %}
+<section class="panel offer-panel"><h2>تخفیف‌های ثبت‌شده</h2>
+{% for item in offers %}
+<div class="offer-buttons">
+<a href="{% url 'back_office:offer_edit' item.pk %}">{{ item.product }} · {{ item.percent|persian_quantity }}٪ · شماره {{ item.pk|toman_price }}</a>
+<a href="{% url 'back_office:offer_report' item.pk %}">گزارش فروش ←</a>
+</div>
+{% empty %}<p>تخفیفی ثبت نشده است.</p>{% endfor %}
+</section>
+{% endblock %}
