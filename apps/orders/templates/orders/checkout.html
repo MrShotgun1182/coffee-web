@@ -77,11 +77,14 @@
         </label>
       {% endif %}
       <div class="flex line"><span>جمع کالاها</span><span>{{ cart.total_toman|toman_price }} تومان</span></div>
+      {% if standard %}
+        <div class="flex line off"><span>تخفیف کالاها</span><b><span data-regular="{{ standard.discount|toman_price }}" data-discounted="{{ product_with_points|toman_price }}">{{ standard.discount|toman_price }}</span>− تومان</b></div>
+      {% endif %}
       {% if quote %}
         <div class="flex line off" id="discount" hidden><span>تخفیف امتیاز خرید</span><b>{{ quote.discount|toman_price }}− تومان</b></div>
       {% endif %}
       <div class="flex sum"><span>مبلغ قابل پرداخت</span>
-        <strong aria-live="polite"><span id="price" data-regular="{{ cart.total_toman|toman_price }}" data-discounted="{{ payable|toman_price }}">{{ cart.total_toman|toman_price }}</span> تومان</strong>
+        <strong aria-live="polite"><span id="price" data-regular="{{ standard_total|toman_price }}" data-discounted="{{ payable|toman_price }}">{{ standard_total|toman_price }}</span> تومان</strong>
       </div>
       {% if ready %}<button class="pay" type="submit">ثبت سفارش و ادامه <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4M10 6L4 12L10 18"/></svg></button>{% endif %}
       {% if estimate %}

@@ -131,3 +131,25 @@ class ConcurrentCheckout(CheckoutFixture, TransactionTestCase):
         self.assertEqual(orders[0], orders[1])
         self.assertEqual(RewardEntry.objects.filter(kind="redeem").count(), 1)
         self.assertEqual(balance(self.campaign, self.user), 0)
+
+
+class MixedPaymentTests(CheckoutFixture, TestCase):
+    def test_product_and_points_share_a_single_bank_total(self):
+        from catalog.models import ProductOffer
+        from orders.services.promotional_checkout import expire_order
+        from orders.services.allocation import balances
+
+        with self.settings(STOREFRONT_OFFERS=True):
+            promo = ProductOffer.objects.create(product_id=self.product, percent=20, quota=1)
+            page = self.client.get(self.url)
+            self.payload["review"] = page.context["form"].initial["review"]
+            order = self.checkout()
+            self.assertEqual(order.total_toman, 8975000)
+            self.assertEqual(sum(p.net for p in order.items.get().portions.all()), order.total_toman)
+            self.assertEqual(balance(self.campaign, self.user), 0)
+            self.assertEqual(balances(promo.events), (1, 0))
+            self.now.return_value = order.offer_deadline
+            self.assertTrue(expire_order(order.pk))
+            self.assertFalse(expire_order(order.pk))
+            self.assertEqual(balance(self.campaign, self.user), 50)
+            self.assertEqual(balances(promo.events), (0, 0))

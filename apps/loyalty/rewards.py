@@ -157,10 +157,15 @@ def redeem(order_id):
     hold = RewardHold.objects.select_for_update().get(customer=order.customer, attempt=order.checkout_attempt)
     if hold.redeemed_order_id == order.pk:
         return hold
+    from orders.models import PriceAllocation
+
+    product_discount = sum(PriceAllocation.objects.filter(
+        item__order=order, source="offer",
+    ).values_list("discount", flat=True))
     if (hold.released_at or hold.redeemed_order_id or timezone.now() >= hold.expires_at
             or order.payment_status != OrderModel.PaymentStatus.PENDING
             or order.status != OrderModel.Status.AWAITING_PAYMENT
-            or order.total_toman != hold.subtotal - hold.discount
+            or order.total_toman != hold.subtotal - hold.discount - product_discount
             or sum(int(i.amount_toman) for i in order.items.all()) != hold.subtotal):
         raise ValidationError("Invalid or expired reservation.")
     RewardEntry.objects.create(campaign=hold.campaign, customer=order.customer, order=order,

@@ -21,6 +21,7 @@ from orders.actions.submit_checkout_action import SubmitCheckoutAction
 from orders.forms import CheckoutForm, ReceiptUploadForm
 from orders.models import OrderModel, ReceiptModel
 from orders.receipt_storage import ReceiptImageResponse
+from orders.services.promotional_checkout import expire_order, price_plan
 from orders.services.checkout_review_service import SignCheckoutReviewService
 from orders.services.delivery_service import GetDeliveryOptionsService
 from orders.services.payment_service import (
@@ -58,9 +59,16 @@ def CheckoutView(request: HttpRequest) -> HttpResponse:
     payment_error = PaymentPrerequisiteError(cart.total_toman, bank_settings)
     ready = bool(options.slots and not payment_error)
     quote = offer(request.user, cart) if ready else None
+    standard = price_plan(request.user, cart, False) if ready else None
+    with_points = price_plan(request.user, cart, True) if standard and quote else None
+    if standard:
+        quote = with_points["reward"] if with_points else None
+    standard_total = standard["payable"] if standard else int(cart.total_toman)
+    payable = with_points["payable"] if with_points and quote else standard_total - (quote["discount"] if quote else 0)
     if ready:
         # A fresh signed quote also replaces stale form data after validation errors.
-        token = SignCheckoutReviewService(request.user.pk, cart, options, reward=quote)
+        token = SignCheckoutReviewService(request.user.pk, cart, options, reward=quote,
+                                          standard=standard, with_points=with_points)
         form.initial["review"] = token
         if form.is_bound:
             form.data = form.data.copy()
@@ -74,8 +82,13 @@ def CheckoutView(request: HttpRequest) -> HttpResponse:
     slots = [(str(slot.pk), slot.start_time.strftime("%H:%M").translate(PERSIAN_DIGITS),
               slot.end_time.strftime("%H:%M").translate(PERSIAN_DIGITS)) for slot in options.slots]
     return render(request, "orders/checkout.html", {
-        "ready": ready, "quote": quote, "estimate": estimates(request.user, cart, options, quote) if ready else None,
-        "payable": int(cart.total_toman) - (quote["discount"] if quote else 0),
+        "ready": ready, "quote": quote,
+        "estimate": estimates(request.user, cart, options, quote,
+                              standard=standard, with_points=with_points) if ready else None,
+        "standard": standard,
+        "standard_total": standard_total,
+        "product_with_points": with_points["discount"] - quote["discount"] if with_points and quote else 0,
+        "payable": payable,
         "delivery_day": f"{weekdays[options.date.weekday()]} {jalali(options.date)}",
         "slots": slots, "selected": form["slot"].value(),
         "cart": cart, "form": form, "options": options, "payment_error": payment_error,
@@ -114,6 +127,8 @@ def OrderConfirmationView(request: HttpRequest, order_id: UUID) -> HttpResponse:
     expired = now >= deadline and order.payment_status in {
         OrderModel.PaymentStatus.PENDING, OrderModel.PaymentStatus.REJECTED,
     }
+    if expired and order.offer_deadline:
+        expire_order(order.pk)
     bank_settings = GetBankSettings()
     receipt_status = {
         OrderModel.PaymentStatus.UNDER_REVIEW: ReceiptModel.Status.UNDER_REVIEW,

@@ -1,10 +1,12 @@
 from dataclasses import dataclass
+from decimal import ROUND_HALF_UP, localcontext
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Sum
 
 from loyalty.checkout import restore_points
+from orders.services.allocation import balances, record_transition
 from cart.services.cart_amount_service import CalculateLineAmountService
 from orders.models import ManualReturnModel, OrderModel, ShortageLineModel, ShortageResolutionModel
 
@@ -91,6 +93,30 @@ def _BuildLine(item, data, outcome):
     )
 
 
+def _retained_benefits(line, revision):
+    """Use frozen portions, retaining the largest savings per unit first."""
+    left = line.final_quantity
+    retained_points = retained_offer = 0
+    with localcontext() as context:
+        context.prec = 48
+        parts = sorted(line.original_item.portions.all(), key=lambda p: (-p.discount / p.quantity, p.pk))
+        for part in parts:
+            keep = min(left, part.quantity)
+            left -= keep
+            saving = int((part.discount * keep / part.quantity).to_integral_value(rounding=ROUND_HALF_UP))
+            if part.source == "offer":
+                _, sold = balances(part.events)
+                if keep > sold:
+                    raise ValidationError("سهمیه برگشت‌داده‌شده قابل مصرف مجدد در این سفارش نیست.")
+                if sold > keep:
+                    record_transition(part, f"shortage:{revision}", "reverse", sold - keep)
+                retained_offer += saving
+            elif part.source == "points":
+                retained_points += saving
+    line.discount_toman = min(int(line.final_amount_toman), retained_offer + retained_points)
+    return min(retained_points, line.discount_toman)
+
+
 @transaction.atomic
 def ResolveShortageAction(order_id, actor, *, revision, return_revision, outcome, phone_agreement, lines):
     order, summary = _LockPaidOrder(order_id, actor, revision, return_revision)
@@ -111,9 +137,11 @@ def ResolveShortageAction(order_id, actor, *, revision, return_revision, outcome
     for line in snapshots:
         original = line.original_item
         value = int(line.final_amount_toman) + int(line.substitute_total_toman)
-        if original.amount_toman:
+        if order.offer_deadline:
+            retained += _retained_benefits(line, revision)
+        elif original.amount_toman:
             line.discount_toman = original.discount_toman * value // int(original.amount_toman)
-        retained += line.discount_toman
+            retained += line.discount_toman
         final_total += value - line.discount_toman
     if final_total > summary.paid:
         raise ValidationError("بهای اقلام نهایی نمی‌تواند از مبلغ پرداخت‌شده بیشتر باشد.")

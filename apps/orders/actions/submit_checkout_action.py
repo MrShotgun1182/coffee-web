@@ -9,6 +9,7 @@ from cart import services as cart_services
 from cart.models import CartLineModel, CartModel
 from loyalty.checkout import apply_discount, reserve_quote
 from loyalty.rewards import redeem
+from orders.services.promotional_checkout import confirm_plan, freeze_plan, payment_window
 from orders.models import OrderItemModel, OrderModel
 from orders.repositories.checkout_repository import LockCheckoutInputsRepository
 from orders.services.checkout_review_service import (
@@ -60,8 +61,11 @@ def SubmitCheckoutAction(customer_id: UUID, token: str, slot_id: UUID, address: 
             code="delivery_changed",
         )
 
-    hold = reserve_quote(customer_id, review, summary) if use_rewards else None
-    discount = hold.discount if hold else 0
+    plan, hold = confirm_plan(customer_id, summary, review, use_rewards)
+    if not plan and use_rewards:
+        hold = reserve_quote(customer_id, review, summary)
+    discount = plan["discount"] if plan else hold.discount if hold else 0
+    promotional = plan and any(p["offer_id"] for p in plan["parts"])
     payable = int(summary.total_toman) - discount
     bank_settings = GetBankSettings()
     payment_error = PaymentPrerequisiteError(payable, bank_settings)
@@ -70,6 +74,7 @@ def SubmitCheckoutAction(customer_id: UUID, token: str, slot_id: UUID, address: 
 
     order = OrderModel.objects.create(
         customer_id=customer_id,
+        offer_deadline=payment_window(options.date, timezone.now()) if promotional else None,
         checkout_attempt=review["attempt"],
         delivery_address=address,
         delivery_date=options.date,
@@ -97,8 +102,18 @@ def SubmitCheckoutAction(customer_id: UUID, token: str, slot_id: UUID, address: 
             unit_price_toman=product.sale_price_toman,
             amount_toman=row.amount_toman,
         ))
-    apply_discount(order, items)
+    if plan:
+        for item in items:
+            item.discount_toman = sum(p["discount"] for p in plan["parts"] if p["sku"] == item.sku)
+    else:
+        apply_discount(order, items)
     OrderItemModel.objects.bulk_create(items)
+    if plan:
+        try:
+            freeze_plan(items, plan)
+        except ValidationError as error:
+            raise ValidationError("شرایط تخفیف تغییر کرده است. مبلغ جدید را بررسی کنید.",
+                                  code="quote_changed") from error
     if hold:
         redeem(order.pk)
     CartLineModel.objects.filter(cart=cart).delete()

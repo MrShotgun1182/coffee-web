@@ -50,7 +50,7 @@
       </details>
       <div class="rule"></div>
       <div class="flex line"><span>جمع کالاها</span><span>{{ subtotal|toman_price }} تومان</span></div>
-      {% if order.discount_toman %}<div class="flex line off"><span>تخفیف امتیاز خرید</span><b>{{ order.discount_toman|toman_price }}− تومان</b></div>{% endif %}
+      {% if order.discount_toman %}<div class="flex line off"><span>{% if order.offer_deadline %}تخفیف سفارش{% else %}تخفیف امتیاز خرید{% endif %}</span><b>{{ order.discount_toman|toman_price }}− تومان</b></div>{% endif %}
       <div class="flex sum">
         <span>{% if order.invoice %}مبلغ فاکتور{% else %}مبلغ قابل پرداخت{% endif %}</span>
           {% if order.invoice %}<strong data-toman="{{ order.invoice.total_toman }}">{{ order.invoice.total_toman|toman_price }} تومان</strong>

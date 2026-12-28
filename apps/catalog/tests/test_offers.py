@@ -74,3 +74,22 @@ class OfferTests(TestCase):
         with self.assertRaises(ValidationError):
             resumed.save()
         self.assertEqual(original.revisions.count(), 3)
+
+    def test_storefront_filter_and_price(self):
+        from django.urls import reverse
+
+        offer = self.offer(customer_limit=Decimal("2.5"), ends_at=timezone.now() + timedelta(days=1))
+        listing = reverse("catalog:product-list") + "?discounted=1"
+        detail = reverse("catalog:product-detail", args=[self.product.pk])
+        with self.settings(STOREFRONT_OFFERS=False):
+            self.assertNotContains(self.client.get(listing), 'class="sale"')
+        with self.settings(STOREFRONT_OFFERS=True):
+            for url in (listing, detail):
+                page = self.client.get(url)
+                self.assertContains(page, "۱۲٫۵٪ تخفیف")
+                self.assertContains(page, "۶۳٬۰۰۰")
+                self.assertContains(page, "۲٫۵ کیلوگرم")
+            offer.paused = True
+            offer.save()
+            self.assertNotContains(self.client.get(listing), 'class="catalog-card"')
+            self.assertNotContains(self.client.get(detail), 'class="sale"')

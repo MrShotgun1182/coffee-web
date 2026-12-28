@@ -30,6 +30,8 @@ class OrderQuerySet(models.QuerySet):
 
 
 class OrderModel(models.Model):
+    offer_deadline = models.DateTimeField(null=True, blank=True)
+    offer_expired = models.BooleanField(default=False)
     discount_toman = models.PositiveBigIntegerField(default=0)
     class Status(models.TextChoices):
         AWAITING_PAYMENT = "awaiting_payment", "در انتظار پرداخت"

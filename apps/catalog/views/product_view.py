@@ -1,11 +1,13 @@
 from uuid import UUID
 
+from django.conf import settings
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_safe
 
 from catalog import repositories as catalog_repositories
 from catalog.repositories.product_repository import mark_favorites
+from catalog.services.storefront_offers import mark_offers
 from catalog.models import StorefrontSettings
 from cart.repositories import ListCartLinesRepository
 from cart.services.cart_amount_service import CalculateLineAmountService
@@ -41,10 +43,11 @@ def CategoryDirectoryView(request: HttpRequest) -> HttpResponse:
 
 @require_safe
 def StorefrontHomeView(request: HttpRequest) -> HttpResponse:
+    products = mark_favorites(request.user, catalog_repositories.ListHomepageProductsRepository())
     return render(request, "home.html", {
         "rain_enabled": StorefrontSettings.rain_is_enabled(),
         "roots": _roots(),
-        "products": mark_favorites(request.user, catalog_repositories.ListHomepageProductsRepository()),
+        "products": mark_offers(request.user, products),
     })
 
 
@@ -82,9 +85,15 @@ def ProductListView(request: HttpRequest) -> HttpResponse:
         legacy, category_id=selected.pk if selected else None, query=query,
     )
     mark_favorites(request.user, products)
+    mark_offers(request.user, products)
+    discounted = settings.STOREFRONT_OFFERS and request.GET.get("discounted") == "1"
+    if discounted:
+        products = [p for p in products if getattr(p, "deal", None)]
     products.sort(key=lambda product: not product.can_order)
     return render(request, "catalog/product_list.html", {
         **_card_context(request, products),
+        "show_offers": settings.STOREFRONT_OFFERS,
+        "discounted": discounted,
         "roots": roots,
         "first": first,
         "parent": parent,
@@ -123,6 +132,7 @@ def ProductComparisonView(request: HttpRequest, first: UUID, second: UUID) -> Ht
 def ProductDetailView(request: HttpRequest, product_id: UUID) -> HttpResponse:
     product = _public_product(product_id)
     mark_favorites(request.user, [product])
+    mark_offers(request.user, [product])
     return render(request, "catalog/product_detail.html", {
         "product": product,
         "initial_amount": CalculateLineAmountService(product.sale_price_toman, product.storefront_minimum),

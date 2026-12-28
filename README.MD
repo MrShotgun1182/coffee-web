@@ -283,3 +283,26 @@ Farvardin 1404. The test replays deliveries on either side of Tehran midnight,
 including a late payment, retries settlement, checks that historical scores and
 badges remain stable, and verifies that no paid awards, campaigns, holds or
 purchase ledger entries exist. No live accounts or funding are required.
+
+## Limited discounts and bank transfers
+
+Apply migrations before starting the updated web service. Run
+`python manage.py expire_offers` every minute with the same database and
+settings as the web service. For Docker Compose, start the worker after migrations
+with `docker compose --profile offers up -d --build offer-expiry`. The command prints the number of expired
+orders. Repeating it is safe. Monitor the job for failures and overdue
+pending or rejected orders. Set `STOREFRONT_OFFERS=1` to enable new
+promotional quotes after testing checkout and receipt uploads.
+
+Compare the transferred amount with the stored order total in toman.
+Verify the transfer against bank records before approving a receipt.
+An uploaded image alone is not proof of settlement. Approval issues
+the invoice using the stored total. A valid upload protects the hold
+during review. Pending or rejected promotional orders have 30 minutes,
+limited by 20:00 Tehran time on the day before delivery.
+
+To stop new promotional quotes, unset `STOREFRONT_OFFERS` and restart
+the web service. Keep the expiry job and receipt processing running.
+Preserve existing reservations, order portions and invoices. Reconcile
+the sum of frozen net amounts against each original order and invoice,
+and compare outstanding holds plus net consumption to the offer quota.

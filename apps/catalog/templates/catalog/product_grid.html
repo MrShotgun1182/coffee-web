@@ -11,6 +11,7 @@
           {% else %}
             <span class="catalog-no-photo">تصویری ثبت نشده</span>
           {% endif %}
+          {% if product.deal %}{% include "catalog/offer_badge.html" %}{% endif %}
           {% if not product.can_order %}
             <span class="catalog-unavailable">ناموجود</span>
           {% endif %}
@@ -21,7 +22,9 @@
           {% else %}
             <h2>{{ product.name }}</h2>
           {% endif %}
+          {% if product.deal %}{% include "catalog/offer_price.html" %}{% else %}
           <p><bdi>{{ product.sale_price_toman|toman_price }}</bdi> تومان / {{ product|persian_unit }}</p>
+          {% endif %}
         </div>
       </a>
       {% if quick_add and product.can_order %}

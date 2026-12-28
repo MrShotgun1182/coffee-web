@@ -24,7 +24,11 @@ if (form) {
   function update() {
     input.value = String(quantity);
     display.textContent = digits.format(quantity);
-    total.textContent = digits.format(quantity * price);
+    const limit = BigInt(form.dataset.limit || 0);
+    const eligible = quantity * 1000n < limit ? quantity * 1000n : limit;
+    const gross = (eligible * price + 500n) / 1000n;
+    const saving = (gross * BigInt(form.dataset.rate || 0) + 5000n) / 10000n;
+    total.textContent = digits.format(quantity * price - saving);
     minus.disabled = quantity <= minimum;
     plus.disabled = quantity >= 999999999999999n;
   }

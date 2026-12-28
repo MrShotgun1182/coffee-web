@@ -16,13 +16,17 @@ def PaymentPrerequisiteError(total_toman, bank_settings):
     return ""
 
 
+def delivery_cutoff(delivery_date):
+    return datetime.combine(delivery_date - timedelta(days=1), CUTOFF, tzinfo=TEHRAN)
+
+
 def ReceiptDeadline(order):
-    return datetime.combine(order.delivery_date - timedelta(days=1), CUTOFF, tzinfo=TEHRAN)
+    return order.offer_deadline or delivery_cutoff(order.delivery_date)
 
 
 def ReceiptSubmissionOpen(order, now):
     return (
-        now < ReceiptDeadline(order)
+        not order.offer_expired and now < ReceiptDeadline(order)
         and order.total_toman > 0
         and order.payment_status in {OrderModel.PaymentStatus.PENDING, OrderModel.PaymentStatus.REJECTED}
     )

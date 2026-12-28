@@ -1,0 +1,49 @@
+.sale {
+  display: inline-flex;
+  background: #dc1025;
+  color: white;
+  font-size: 14px;
+  font-weight: 800;
+  border-radius: 10px;
+  padding: 5px 10px;
+  z-index: 2;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sale { animation: offer-pulse 1.4s ease-in-out infinite; }
+}
+@keyframes offer-pulse {
+  0%, 100% { background: #dc1025; box-shadow: 0 0 0 0 #ff152566; }
+  50% { background: #a80016; box-shadow: 0 0 0 7px #ff152500; }
+}
+.catalog-photo .sale { position: absolute; top: 10px; right: 10px; }
+.catalog-photo { position: relative; }
+.deal { color: #743729; line-height: 1.9; font-size: 14px; }
+.deal del { color: #7a635c; font-size: 14px; }
+.deal b { font-size: 17px; }
+.deal .stock {
+  border-top: 1px solid #d5beb0;
+  padding-top: 7px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: #513832;
+}
+.deal .stock div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; }
+.deal .stock em { font-style: normal; color: #804431; }
+.dealbox { border: 1px solid #d4b8a8; background: #fff8f1; border-radius: 16px; padding: 16px; }
+.dealbox b { font-size: 24px; }
+.dealbox .stock { font-size: 15px; }
+.dealbox .sale { float: left; }
+.result-summary { flex-wrap: wrap; }
+.result-summary .sale-filter {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  color: #633f33;
+  margin-inline-start: auto;
+  min-height: 44px;
+}
+.sale-filter i { width: 34px; background: #b9a499; border-radius: 30px; padding: 3px; }
+.sale-filter i::after { content: ''; display: block; width: 15px; height: 15px; border-radius: 50%; background: white; }
+.sale-filter[aria-checked=true] i { background: #a80016; }
+.sale-filter[aria-checked=true] i::after { margin-inline-start: auto; }

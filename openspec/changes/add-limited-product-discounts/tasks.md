@@ -10,14 +10,14 @@
 
 - [x] 2.1 Build the shared Decimal quote service. Test five-box totals, changed base prices, partial personal allowances and rounding.
 - [x] 2.2 Integrate opt-in reward comparison. Test equal savings, insufficient points, minimum spend, mixed winners and no double debit.
-- [ ] 2.3 Extend signed checkout review, lock inputs, reserve and persist portions atomically. Test stale confirmation, simultaneous checkouts, retry and rollback on PostgreSQL.
+- [x] 2.3 Extend signed checkout review, lock inputs, reserve and persist portions atomically. Test stale confirmation, simultaneous checkouts, retry and rollback on PostgreSQL.
 - [ ] 2.4 Render frozen amounts consistently on order, bank payment, staff detail and invoice views.
 
 ## 3. Settlement
 
-- [ ] 3.1 Implement initial and rejection deadlines, review protection, approval, cancellation, synchronous expiry and a scheduled idempotent worker.
+- [x] 3.1 Implement initial and rejection deadlines, review protection, approval, cancellation, synchronous expiry and a scheduled idempotent worker.
 - [ ] 3.2 Test cutoff races, late approval, duplicate events, missing receipts, resumed availability and point restoration.
-- [ ] 3.3 Integrate cumulative shortages, replacements and refund accounting. Test reductions from ten to seven to four and repeated corrections.
+- [x] 3.3 Integrate cumulative shortages, replacements and refund accounting. Test reductions from ten to seven to four and repeated corrections.
 
 ## 4. Customer and staff interfaces
 
@@ -28,5 +28,5 @@
 ## 5. Release checks
 
 - [ ] 5.1 Build Tailwind and verify RTL pages at mobile, tablet and desktop widths.
-- [ ] 5.2 Run Django checks, migration checks and catalog, cart, orders, loyalty, back-office and promotion tests with PostgreSQL.
-- [ ] 5.3 Document expiry scheduling, reconciliation, rollout and rollback in README.MD. Verify ordinary orders with no active offers and run strict OpenSpec validation.
+- [x] 5.2 Run Django checks, migration checks and catalog, cart, orders, loyalty, back-office and promotion tests with PostgreSQL.
+- [x] 5.3 Document expiry scheduling, reconciliation, rollout and rollback in README.MD. Verify ordinary orders with no active offers and run strict OpenSpec validation.

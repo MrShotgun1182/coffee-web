@@ -1,0 +1,14 @@
+{% load catalog_display %}
+{% with deal=product.deal %}
+<div class="deal">
+  <del>{{ product.sale_price_toman|toman_price }}</del><br>
+  <b>{{ deal.price|toman_price }}</b> تومان / {{ product|persian_unit }}
+  <div class="stock">
+    <div>
+      <strong>{{ deal.shared|persian_quantity }} {{ product|persian_unit }} باقی‌مانده</strong>
+      {% if deal.customer_limit %}<em>{% if user.is_authenticated %}سهم شما{% else %}سقف هر نفر{% endif %} {{ deal.available|persian_quantity }} {{ product|persian_unit }}</em>{% endif %}
+    </div>
+    {% if deal.deadline %}تا {{ deal.deadline }}{% endif %}
+  </div>
+</div>
+{% endwith %}

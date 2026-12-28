@@ -9,6 +9,7 @@ from django.utils import timezone
 from orders.models import InvoiceModel, OrderModel, ReceiptModel
 from orders.receipt_storage import GetReceiptStorage
 from orders.services.delivery_service import TEHRAN
+from orders.services.promotional_checkout import expire_order, payment_window, settle_holds
 from orders.services.payment_service import GetBankSettings, ReceiptSubmissionOpen
 
 
@@ -74,6 +75,8 @@ def ReviewReceiptAction(order_id, receipt_id, reviewer, decision, reason=""):
 
     if approved:
         original_start = datetime.combine(order.delivery_date, order.delivery_window_start, tzinfo=TEHRAN)
+        if order.offer_deadline:
+            settle_holds(order, "consume")
         order.payment_status = OrderModel.PaymentStatus.PAID
         order.status = (
             OrderModel.Status.READY_FOR_SOURCING
@@ -84,5 +87,9 @@ def ReviewReceiptAction(order_id, receipt_id, reviewer, decision, reason=""):
                                     discount_toman=order.discount_toman)
     else:
         order.payment_status = OrderModel.PaymentStatus.REJECTED
-    order.save(update_fields=["status", "payment_status"])
+        if order.offer_deadline:
+            order.offer_deadline = payment_window(order.delivery_date, reviewed_at)
+    order.save(update_fields=["status", "payment_status", "offer_deadline"])
+    if not approved and order.offer_deadline and reviewed_at >= order.offer_deadline:
+        expire_order(order.pk)
     return receipt, True

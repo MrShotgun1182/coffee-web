@@ -7,6 +7,7 @@
 {% block stylesheets %}
   <link rel="stylesheet" href="{% static 'landing/compare.css' %}">
   <link rel="stylesheet" href="{% static 'landing/storefront.css' %}">
+  <link rel="stylesheet" href="{% static 'landing/offers.css' %}">
   <link rel="stylesheet" href="{% static 'landing/product-detail.css' %}">
   <script defer src="{% static 'landing/product-detail.js' %}"></script>
 {% endblock %}
@@ -37,12 +38,20 @@
       </div>
       <div class="detail-purchase">
         {% if product.brand %}<p class="detail-brand">برند: {{ product.brand }}</p>{% endif %}
+        {% if product.deal %}
+          <div class="dealbox">
+            {% include "catalog/offer_badge.html" %}
+            {% include "catalog/offer_price.html" %}
+            <small>برای مقدار بیشتر، هر {{ product|persian_unit }} {{ product.sale_price_toman|toman_price }} تومان حساب می‌شود.</small>
+          </div>
+        {% else %}
         <p class="detail-price"><span>قیمت هر {{ product|persian_unit }}</span><strong><bdi>{{ product.sale_price_toman|toman_price }}</bdi> تومان</strong></p>
+        {% endif %}
         <a class="compare-link" href="{% url 'catalog:product-list' %}?compare={{ product.pk }}">مقایسه با محصول دیگر</a>
         <section class="ordering" aria-label="سفارش محصول">
           {% for message in messages %}<p role="alert">{{ message }}</p>{% endfor %}
           {% if product.can_order %}
-            <form method="post" action="{% url 'cart:add' product.pk %}" data-price="{{ product.sale_price_toman|unlocalize }}">
+            <form method="post" action="{% url 'cart:add' product.pk %}" {% if product.deal %}data-rate="{{ product.deal.rate|unlocalize }}" data-limit="{{ product.deal.milli|unlocalize }}"{% endif %} data-price="{{ product.sale_price_toman|unlocalize }}">
               {% csrf_token %}
               <div class="quantity-row">
                 <label for="quantity">مقدار سفارش</label>

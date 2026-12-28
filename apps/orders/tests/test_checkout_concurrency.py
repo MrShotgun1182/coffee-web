@@ -74,3 +74,35 @@ class CheckoutConcurrencyTests(TransactionTestCase):
                 self.assertEqual(submission.result(timeout=10), "cart_changed")
         self.assertFalse(OrderModel.objects.exists())
         self.assertTrue(CartLineModel.objects.exists())
+
+    def test_last_offer_can_only_be_held_once(self):
+        from decimal import Decimal
+        from accounts.models import UserModel
+        from cart.actions import AddCartLineAction
+        from catalog.models import ProductOffer
+        from orders.services.promotional_checkout import price_plan
+
+        with self.settings(STOREFRONT_OFFERS=True):
+            other = UserModel.objects.create_user("09121112345")
+            AddCartLineAction(other.pk, self.product.pk, Decimal(".5"))
+            offer = ProductOffer.objects.create(product=self.product, percent=20, quota=Decimal(".5"))
+            barrier = Barrier(2)
+
+            def compete(user):
+                try:
+                    cart = ViewCartAction(user.pk)
+                    token = SignCheckoutReviewService(
+                        user.pk, cart, GetDeliveryOptionsService(NOW), standard=price_plan(user, cart, False),
+                    )
+                    barrier.wait(timeout=5)
+                    SubmitCheckoutAction(user.pk, token, self.slot.pk, ADDRESS)
+                    return "ordered"
+                except ValidationError as error:
+                    return error.code
+                finally:
+                    connections.close_all()
+
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                self.assertCountEqual(list(pool.map(compete, [other, self.customer])), ["ordered", "quote_changed"])
+            self.assertEqual(offer.events.count(), 1)
+            self.assertEqual(OrderModel.objects.count(), 1)

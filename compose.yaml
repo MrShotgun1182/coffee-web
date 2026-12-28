@@ -28,6 +28,23 @@ services:
       db:
         condition: service_healthy
 
+  offer-expiry:
+    profiles: ["offers"]
+    build: .
+    env_file: .env
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    command:
+      - sh
+      - -c
+      - |
+        while true; do
+          python manage.py expire_offers
+          sleep 60
+        done
+
   db:
     image: postgres:17-alpine
     environment:
