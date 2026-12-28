@@ -57,6 +57,43 @@ Target revision: `f3f24247372c776fff8a61920f267c2188984c4b`
 - `apps/orders/migrations/0007_promotional_payment_window.py`
 <!-- end inventory -->
 
+### How to apply this session's changes
+
+The implementation is already on main. Deploy the complete candidate once. Do not replay individual commits, edit application code on the server, run OpenSpec tasks or recreate existing campaigns. The favorites specification was archived and the release instructions moved from deploy.yaml to deploy.md. These documentation changes alone require no migration or restart.
+
+After the pull, run these checks in the release checkout. The inventory target includes the Codex policy commit. The live application SHA must come from the running deployment.
+
+```sh
+git status --short --branch
+git rev-parse HEAD origin/main
+python .codex/refresh_deploy.py --check
+git diff --name-only f3f2424 HEAD
+```
+
+For this session the last command should list only deploy.md or nothing. For a later release use the new inventory target instead of f3f2424. With the verified running Git revision assigned to LIVE_SHA, use `git diff --stat "$LIVE_SHA" HEAD` to identify outstanding work. If the running application already includes 13bbe35 and only handoff files changed, confirm the worker, migration state and current services before taking the No change path. Never skip a missing migration or failed worker because the checkout is current.
+
+### Implementation and acceptance checklist
+
+Use this table during sections 3 through 5. Exercise writes on an isolated staging copy with test accounts. Keep production checks read-only except for authorized deployment operations.
+
+| Component | Apply with the candidate | Evidence to record |
+| --- | --- | --- |
+| Favorites | Apply catalog.0008 through Django. Publish landing/favorites.css. No manual import is needed. | Save a product twice, refresh /accounts/profile/ and confirm one entry. Verify isolation with a second account, removal and guest login behavior. |
+| Offers and audit history | Apply catalog.0009 and catalog.0010. The latter snapshots existing offers into revisions. Allow time for this data migration. Publish back-office/offers.css and landing/offers.css. | On /back-office/offers/ verify staff access, edit, pause, independent copy and report. Check /back-office/offers/<id>/report/ against held, sold and available quantities. Confirm ordinary customers cannot access staff data. |
+| Cart and rewards | Apply orders.0006 for price allocations and events. It depends on catalog.0009. Publish landing/product-detail.js and landing/purchase.css. | Compare /products/?discounted=1, product details, /cart/ and checkout. Test shared and customer limits, fractional availability and rewards both enabled and disabled. Reconcile discounted and regular portions with the stored total in toman. |
+| Bank transfer | Apply orders.0007 for the promotional payment window. Preserve the existing persistent private_receipts directory across releases and verify application read and write permissions. Never expose it through the static or media server. | Check the payment and expiry scenarios below. |
+| Homepage | Publish landing/home-offers.css, landing/home-offers.js and landing/cart-control.js with the matching Django templates. | With an eligible active offer, check / at mobile, tablet and desktop widths. The red badge pulses without resizing digits. Image and description open the same product. Add, decrease, remove and favorite controls stay on the page for signed-in customers. At the limit the inline message appears without increasing card height. Decreasing clears it. Verify persisted quantity after reload. |
+
+All asset paths above are relative to the static root. Check that the served files match the candidate build. A homepage without eligible offers may correctly omit the section. Do not create live offers just to make cards appear.
+
+### Payment and expiry checks before enabling new quotes
+
+1. In staging use the candidate with STOREFRONT_OFFERS=1. Place a promotional test order. Confirm that the displayed transfer amount matches the frozen order total. The payment deadline is the earlier of 30 minutes from order placement and 20:00 Tehran time on the day before delivery.
+2. Upload a test receipt before the deadline. Confirm unrelated users cannot view it. Leave it under review past the deadline and verify the reservation is protected. On a separate approved test case check that the invoice matches the frozen total and quota is consumed once.
+3. For overdue pending and rejected test orders run `python manage.py expire_offers` twice. Confirm the first run releases due holds and the second does not release them again. The command prints a count and changes database state. Never run it as a production dry run.
+4. After production migrations, use the existing scheduler. For cron, the equivalent schedule is `* * * * * cd /absolute/release/current && /absolute/venv/bin/python manage.py expire_offers`. Substitute verified paths and use the service identity and protected environment loader. For containers use the same command inside the production application runtime. Reuse an existing job if present. Verify two consecutive successful one-minute runs in scheduler logs. A zero count is valid.
+5. Record the effective flag, worker evidence and staging results in deployment-status.md. If readiness cannot be verified, keep new quotes paused on first rollout and report the incomplete activation. Keep processing existing payments.
+
 ## 3. Prepare the candidate
 
 Use the existing production service manager, runtime, settings, proxy, storage and release lock. Record a rollback point. Verify a recent restorable PostgreSQL backup and recovery coverage for media and private receipts. Keep receipts outside public roots. Preserve secrets, permissions and volumes. Do not copy .env.example over live settings, seed data, enable debug or use the development Compose stack or runserver.
