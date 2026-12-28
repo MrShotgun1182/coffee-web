@@ -9,7 +9,7 @@
 ## 2. Pricing and checkout
 
 - [x] 2.1 Build the shared Decimal quote service. Test five-box totals, changed base prices, partial personal allowances and rounding.
-- [ ] 2.2 Integrate opt-in reward comparison. Test equal savings, insufficient points, minimum spend, mixed winners and no double debit.
+- [x] 2.2 Integrate opt-in reward comparison. Test equal savings, insufficient points, minimum spend, mixed winners and no double debit.
 - [ ] 2.3 Extend signed checkout review, lock inputs, reserve and persist portions atomically. Test stale confirmation, simultaneous checkouts, retry and rollback on PostgreSQL.
 - [ ] 2.4 Render frozen amounts consistently on order, bank payment, staff detail and invoice views.
 
