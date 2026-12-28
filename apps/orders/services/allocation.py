@@ -3,6 +3,7 @@ from decimal import Decimal
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Q, Sum
+from django.utils import timezone
 
 from catalog.models import ProductOffer
 from orders.models import AllocationEvent
@@ -37,7 +38,7 @@ def record_transition(allocation, operation, transition, quantity):
     held, sold = balances(allocation.events)
     if transition == "hold":
         shared, personal = remaining(offer, customer_id)
-        if (allocation.events.exists() or quantity != allocation.quantity
+        if (not offer.scheduled_at(timezone.now()) or allocation.events.exists() or quantity != allocation.quantity
                 or allocation.offer_version != offer.version or allocation.percent != offer.percent
                 or allocation.item.product_id != offer.product_id
                 or quantity > shared or (personal is not None and quantity > personal)):

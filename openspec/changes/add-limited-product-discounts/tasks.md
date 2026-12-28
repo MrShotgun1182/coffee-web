@@ -3,8 +3,8 @@
 ## 1. Offer data and accounting
 
 - [x] 1.1 Add migrations for offers, immutable item portions and uniquely keyed allocation events with quantity checks and indexes. Test legacy reads.
-- [ ] 1.2 Implement schedule locking, overlap checks, step validation, customer and shared balances, pause, resume and copy. Test fractional quantities and boundary times.
-- [ ] 1.3 Add staff permissions, audit history and transactional edit guards for rate, cap and end date.
+- [x] 1.2 Implement schedule locking, overlap checks, step validation, customer and shared balances, pause, resume and copy. Test fractional quantities and boundary times.
+- [x] 1.3 Add staff permissions, audit history and transactional edit guards for rate, cap and end date.
 
 ## 2. Pricing and checkout
 
