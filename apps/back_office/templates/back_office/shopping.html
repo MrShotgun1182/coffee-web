@@ -1,0 +1,56 @@
+{% extends "back_office/base.html" %}
+{% load static catalog_display %}
+{% block title %}چک‌لیست خرید{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{% static 'back-office/shopping.css' %}">
+<script defer src="{% static 'back-office/shopping.js' %}"></script>
+{% endblock %}
+{% block content %}
+<div class="heading"><h1>چک‌لیست خرید</h1><button id="print" type="button">چاپ لیست</button></div>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<section class="panel">
+  <form method="get" id="filters">
+    <div class="filters">
+      <label>تاریخ تحویل
+        <select name="date">
+          <option value="">همهٔ تاریخ‌ها</option>
+          {% for date in dates %}<option value="{{ date|date:'Y-m-d' }}" {% if day == date %}selected{% endif %}>{{ date|date:"Y/m/d" }}</option>{% endfor %}
+        </select>
+      </label>
+      <b>{{ cafes|default:0|toman_price }} کافه · {{ orders|default:0|toman_price }} سفارش · {{ rows|length|toman_price }} قلم خرید</b>
+    </div>
+    <div class="tools">
+      <b>{{ completed|default:0|toman_price }} از {{ rows|length|toman_price }} قلم خریداری شد</b>
+      <label><input type="checkbox" name="left" value="1" {% if left %}checked{% endif %}>فقط باقی‌مانده‌ها</label>
+    </div>
+    <noscript><button>اعمال</button></noscript>
+  </form>
+  {% if rows %}<progress aria-label="پیشرفت خرید" value="{{ completed }}" max="{{ rows|length }}"></progress>{% endif %}
+  <div class="paper">تحویل · {{ day|date:"Y/m/d"|default:"همهٔ تاریخ‌ها" }} | {{ orders|default:0|toman_price }} سفارش | {{ completed|default:0|toman_price }} از {{ rows|length|toman_price }} قلم خریداری شد {% if left %} | فقط باقی‌مانده‌ها{% endif %}</div>
+  {% for row in rows %}
+    {% if not left or row.remaining %}
+    <div class="line {% if not row.remaining %}done{% endif %}">
+      <form method="post" class="mark">
+        {% csrf_token %}
+        <input type="hidden" name="token" value="{{ row.token }}">
+        <input type="hidden" name="checked" value="{% if row.remaining %}1{% else %}0{% endif %}">
+        <button type="submit" role="checkbox" aria-label="{{ row.name }} {{ row.unit }}" aria-checked="{% if not row.remaining %}true{% elif row.remaining != row.total %}mixed{% else %}false{% endif %}"></button>
+      </form>
+      <details>
+        <summary>
+          <span>{{ row.name }}{% if row.substitute %} (جایگزین){% endif %}
+            <small>{{ row.cafe_count|toman_price }} کافه {% if row.sku %}· <bdi>{{ row.sku }}</bdi>{% endif %}</small>
+          </span>
+          <strong>{% if row.remaining and row.remaining != row.total %}{{ row.remaining|persian_quantity }} باقی‌مانده<small>از {{ row.total|persian_quantity }} {{ row.unit }}</small>{% else %}{{ row.total|persian_quantity }} × {{ row.unit }}{% endif %}</strong>
+        </summary>
+        {% for share in row.shares %}
+        <div class="split"><span>{{ share.cafe }}<small>{{ share.date|date:"Y/m/d" }}</small></span><b>{{ share.quantity|persian_quantity }} × {{ row.unit }} {% if share.bought %}✓{% endif %}</b></div>
+        {% endfor %}
+      </details>
+    </div>
+    {% endif %}
+  {% empty %}<p>سفارشی برای خرید وجود ندارد.</p>{% endfor %}
+  {% if rows and left and completed == rows|length %}<p>خرید کامل شد.</p>{% endif %}
+</section>
+<div class="paper notes">یادداشت خرید<div></div><div></div><div></div></div>
+{% endblock %}

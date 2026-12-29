@@ -104,3 +104,16 @@ class OrderItemModel(models.Model):
                 name="orders_item_valid_quantity_and_amount",
             ),
         ]
+
+
+class PurchaseMark(models.Model):
+    item = models.ForeignKey(OrderItemModel, on_delete=models.CASCADE, related_name="purchase_marks")
+    substitute = models.BooleanField(default=False)
+    revision = models.PositiveBigIntegerField(default=0)
+    buyer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    purchased_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("item", "substitute"), name="unique_purchase_component"),
+        ]

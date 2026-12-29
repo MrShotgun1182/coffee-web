@@ -9,6 +9,7 @@ from django.shortcuts import render
 NAVIGATION = (
     ("dashboard", "داشبورد"),
     ("orders", "سفارش‌ها"),
+    ("shopping", "لیست خرید"),
     ("payments", "پرداخت‌ها و رسیدها"),
     ("products", "محصولات"),
     ("offers", "تخفیف‌ها"),
@@ -40,7 +41,7 @@ def RenderStaffPage(request, template, section, context, *, status=200):
     return render(request, template, {
         "staff_name": request.user.full_name.strip() or request.user.mobile,
         "navigation": NAVIGATION,
-        "active_sections": ("dashboard", "orders", "payments", "products", "offers", "categories", "suggestions", "feedback", "accounts", "settings"),
+        "active_sections": ("dashboard", "orders", "shopping", "payments", "products", "offers", "categories", "suggestions", "feedback", "accounts", "settings"),
         "current_section": section,
         **context,
     }, status=status)

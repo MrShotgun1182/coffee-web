@@ -3,12 +3,14 @@ from django.urls import path
 from .order_views import CoordinateOrderView, OrderDetailView, OrderOperationView, OrdersView, PaymentsView, ReviewReceiptView
 from .category_views import CategoriesView, CategoryFormView
 from . import offer_views
+from .shopping import ShoppingView
 from .product_views import ProductFormView, ProductsView
 from .views import AccountsView, DashboardView, FeedbackView, SettingsView, SuggestionsView
 
 app_name = "back_office"
 
 urlpatterns = [
+    path("shopping/", ShoppingView, name="shopping"),
     path("offers/", offer_views.offers, name="offers"),
     path("offers/<int:pk>/", offer_views.offers, name="offer_edit"),
     path("offers/<int:pk>/copy/", offer_views.offers, {"copying": True}, name="offer_copy"),
