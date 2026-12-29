@@ -46,17 +46,7 @@
             </a>
           {% endif %}
         {% endfor %}
-        <div class="hero-controls" hidden>
-          <button type="button" aria-label="تصویر قبلی" data-prev>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-          </button>
-          <button type="button" aria-label="توقف پخش خودکار" data-toggle>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
-          </button>
-          <button type="button" aria-label="تصویر بعدی" data-next>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
-          </button>
-        </div>
+        <button type="button" class="hero-playback" aria-label="توقف پخش خودکار" hidden></button>
       </div>
       <script defer src="{% static 'landing/hero.js' %}"></script>
     </section>

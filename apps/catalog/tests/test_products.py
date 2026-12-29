@@ -307,3 +307,18 @@ class StorefrontHeaderTests(TestCase):
             for label in ("خانه", "دسته‌بندی‌ها", "پیشنهاد ویژه"):
                 self.assertNotIn(f">{label}</a>", header)
             self.assertContains(page, "landing/header.js", count=1)
+
+
+class HeroGalleryTests(TestCase):
+    def test_gallery_preserves_product_links_without_direction_buttons(self):
+        category = catalog_models.CategoryModel.objects.get(name="دانه قهوه")
+        catalog_models.ProductModel.objects.create(
+            category=category, sku="HERO", name="قهوه", unit="kg", sale_price_toman=500000,
+        )
+        page = self.client.get(reverse("home"))
+        gallery = page.content.decode().split('class="hero-gallery"')[1].split('</section>')[0]
+        self.assertIn('class="hero-playback"', gallery)
+        self.assertIn('class="hero-slide"', gallery)
+        self.assertIn(reverse("catalog:product-list") + "?category_id=", gallery)
+        for control in ("data-prev", "data-next", "hero-controls"):
+            self.assertNotIn(control, gallery)
