@@ -29,6 +29,7 @@
               <th scope="col">قیمت (تومان)</th>
               <th scope="col">وضعیت فعالیت</th>
               <th scope="col">وضعیت سفارش</th>
+              <th scope="col">پیشنهاد مقایسه</th>
               <th scope="col">عملیات</th>
             </tr>
           </thead>
@@ -41,6 +42,7 @@
                 <td><bdi>{{ product.sale_price_toman|toman_price }}</bdi></td>
                 <td>{% if product.is_active %}فعال{% else %}غیرفعال{% endif %}</td>
                 <td>{% if product.is_orderable %}قابل سفارش{% else %}غیرقابل سفارش{% endif %}</td>
+                <td>{% with link=product.suggestion %}{% if link %}{{ link.target.name }} · {{ link.target.sku }} ({{ link.status }}){% else %}تعیین نشده{% endif %}{% endwith %}</td>
                 <td><a class="edit-product" href="{% url 'back_office:product_edit' product.pk %}"
                        aria-label="ویرایش {{ product.name }}">ویرایش</a></td>
               </tr>

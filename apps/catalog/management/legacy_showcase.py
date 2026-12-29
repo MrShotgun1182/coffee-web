@@ -22,7 +22,7 @@ def fingerprint(product):
 
 def obsolete_products():
     return ProductModel.objects.filter(
-        sku__startswith="SHOW-", category__parent__isnull=False, favorites=None, offers=None, orderitemmodel=None,
+        sku__startswith="SHOW-", category__parent__isnull=False, suggestion=None, recommended_by=None, favorites=None, offers=None, orderitemmodel=None,
     ).exclude(pk__in=CartLineModel.objects.values("product_id")).select_related(
         "category__parent",
     ).prefetch_related("images", "origins")

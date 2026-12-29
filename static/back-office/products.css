@@ -98,3 +98,11 @@
 }
 .attribute-row .product-field { flex: 1 1 12rem; }
 .attribute-editor [hidden] { display: none; }
+
+.comparison-editor { overflow-wrap: anywhere; }
+.comparison-editor [hidden] { display: none; }
+.comparison-editor label { display: grid; gap: .4rem; margin-block: .75rem; }
+.comparison-editor :is(input, select) { min-width: 0; width: 100%; padding: .6rem; font: inherit; }
+.comparison-editor [data-items] { display: grid; gap: .5rem; margin-block: .75rem; }
+.comparison-editor [data-items] button { white-space: normal; height: auto; text-align: start; }
+.comparison-editor [data-warning] { color: #854414; }

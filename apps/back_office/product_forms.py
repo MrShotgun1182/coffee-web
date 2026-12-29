@@ -9,6 +9,7 @@ from catalog.forms import ProductForm, ProductImageFormSet
 from catalog.models import CategoryModel, ProductImageModel, ProductModel
 from catalog.templatetags.catalog_display import UNIT_LABELS
 
+from .comparisons import validate_choice
 from .attributes import clean_product_attributes, prepare_product_attributes
 
 
@@ -64,6 +65,7 @@ class StaffProductForm(ProductForm):
         data = super().clean()
         if category := data.get("category"):
             clean_product_attributes(self, category)
+        validate_choice(self)
         return data
 
     def clean_category(self):

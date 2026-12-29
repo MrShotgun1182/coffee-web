@@ -116,7 +116,7 @@ class ShowcaseTests(TestCase):
 
         leaf = CategoryModel.objects.get(name="شیر")
         samples = []
-        for sku in ("SHOW-unused", "SHOW-edited", "SHOW-linked"):
+        for sku in ("SHOW-unused", "SHOW-edited", "SHOW-linked", "SHOW-source", "SHOW-target"):
             samples.append(ProductModel.objects.create(
                 pk=showcase_id(sku), category=leaf, sku=sku, name=sku,
                 unit="liter", sale_price_toman=100000,
@@ -128,6 +128,8 @@ class ShowcaseTests(TestCase):
             (data / "legacy.sha256").write_text("\n".join(fingerprint(p) for p in samples))
             samples[1].name = "ویرایش مدیر"
             samples[1].save()
+            from catalog.models import ProductComparisonSuggestion
+            ProductComparisonSuggestion.objects.create(source=samples[3], target=samples[4])
             ProductOffer.objects.create(product=samples[2], percent=10, quota=10)
             self.assertEqual(prune_showcase(data, set()), 1)
             self.assertEqual(set(ProductModel.objects.all()), set(samples[1:]))

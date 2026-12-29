@@ -279,3 +279,30 @@ class ProductManagementTests(TestCase):
         self.assertRedirects(self.client.post(self.edit_url, data), self.list_url)
         self.product.refresh_from_db()
         self.assertEqual(self.product.specifications, [])
+
+    def test_comparison_editor(self):
+        from catalog.models import ProductComparisonSuggestion as Link
+        lookup = reverse("back_office:comparison_candidates")
+        self.assertEqual(Client().get(lookup, {"q": "BREW"}).status_code, 302)
+        visitor = Client()
+        visitor.force_login(self.customer)
+        self.assertEqual(visitor.get(lookup, {"q": "BREW"}).status_code, 403)
+        self.assertEqual(self.client.get(lookup, {"page": -1, "q": "test"}).status_code, 400)
+        params = {"q": "BREW", "category": self.category.pk}
+        self.assertEqual(self.client.get(lookup, params).json()["items"][0]["id"], str(self.product.pk))
+        data = self.details(choice="set", revision="empty", target_id=self.product.pk)
+        self.assertRedirects(self.client.post(self.create_url, data), self.list_url)
+        link = Link.objects.get()
+        url = reverse("back_office:product_edit", args=[link.source_id])
+        self.assertContains(self.client.get(url), str(link.revision))
+        self.assertEqual(self.client.post(url, self.details(choice="clear", revision="empty")).status_code, 200)
+        for key in ["bad", link.source_id, uuid4(), [self.product.pk, self.product.pk]]:
+            response = self.client.post(url, self.details(choice="set", revision=link.revision, target_id=key))
+            self.assertTrue(response.context["form"].non_field_errors())
+        self.product.is_active = False
+        self.product.save()
+        self.assertContains(self.client.get(url), "توقف نمایش")
+        self.assertRedirects(self.client.post(url, self.details()), self.list_url)
+        self.assertTrue(Link.objects.exists())
+        self.assertRedirects(self.client.post(url, self.details(choice="clear", revision=link.revision)), self.list_url)
+        self.assertFalse(Link.objects.exists())

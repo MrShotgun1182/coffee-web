@@ -35,7 +35,7 @@ def GetDashboardOrders():
 
 
 def ListStaffProducts(query, category_id):
-    products = ProductModel.objects.select_related("category__parent").order_by("name", "sku")
+    products = ProductModel.objects.select_related("category__parent", "suggestion__target__category__parent").order_by("name", "sku")
     if query:
         products = products.filter(Q(name__icontains=query) | Q(sku__icontains=query))
     if category_id:

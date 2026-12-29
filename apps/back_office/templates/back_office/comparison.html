@@ -1,0 +1,30 @@
+<section class="panel comparison-editor" data-lookup="{% url 'back_office:comparison_candidates' %}"
+         data-source="{% if editing %}{{ form.instance.pk }}{% endif %}">
+  <h2>پیشنهاد مقایسه</h2>
+  {% with link=form.instance.suggestion %}
+    <input type="hidden" name="revision" value="{{ link.revision|default:'empty' }}">
+    <p>انتخاب فعلی · {% if link %}{{ link.target.name }} ({{ link.target.sku }}) · {{ link.status }}{% else %}تعیین نشده{% endif %}</p>
+    <label>عملیات
+      <select name="choice">
+        <option value="keep">بدون تغییر</option>
+        <option value="set">انتخاب پیشنهاد جدید</option>
+        {% if link %}<option value="clear">حذف پیشنهاد</option>{% endif %}
+      </select>
+    </label>
+    <input type="hidden" name="target_id">
+    <label data-fallback>کد دقیق کالای پیشنهادی (برای انتخاب جدید)
+      <input name="target_sku" maxlength="80">
+    </label>
+    <div data-picker hidden>
+      <label>نام یا کد کالا
+        <input type="search" maxlength="150">
+      </label>
+      <button type="button" class="product-button secondary" data-search>جست‌وجو</button>
+      <p data-result role="status"></p>
+      <div data-items></div>
+      <button type="button" class="product-button secondary" data-more hidden>بیشتر</button>
+      <p data-selection aria-live="polite"></p>
+    </div>
+    <p data-warning data-category="{{ link.target.category_id }}" hidden>محصول پیشنهادی در زیردستهٔ دیگری است.</p>
+  {% endwith %}
+</section>

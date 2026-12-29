@@ -5,6 +5,7 @@
 {% block head %}
   <link rel="stylesheet" href="{% static 'back-office/products.css' %}">
   <script src="{% static 'back-office/gallery.js' %}" defer></script>
+  <script defer src="{% static 'back-office/comparison.js' %}"></script>
 {% endblock %}
 {% block content %}
   <a class="back-to-products" href="{% url 'back_office:products' %}">بازگشت به محصولات</a>
@@ -21,6 +22,7 @@
       </div>
     </section>
     {% include "back_office/attributes.html" %}
+    {% include "back_office/comparison.html" %}
     <section class="panel" aria-labelledby="gallery-title" data-gallery>
       <h2 id="gallery-title">تصاویر محصول</h2>
       <p class="gallery-help">افزودن تصویر اختیاری است. اگر تصویر اضافه می‌کنید، یکی را به‌عنوان تصویر اصلی انتخاب کنید. عدد کوچک‌تر زودتر نمایش داده می‌شود.</p>

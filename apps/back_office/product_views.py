@@ -9,6 +9,7 @@ from catalog.actions import SaveProductAction
 from catalog.models import ProductModel
 from catalog.repositories import LockCategoryHierarchyRepository
 
+from .comparisons import save_choice
 from .product_gallery import DeleteUnusedImages, SaveGallery
 from .product_forms import ProductFilterForm, StaffGalleryFormSet, StaffProductForm
 from .selectors import ListStaffProducts
@@ -48,6 +49,7 @@ def ProductFormView(request, product_id=None):
                     gallery_valid = gallery.is_valid()
                     if product_valid and gallery_valid:
                         SaveProductAction(form.save(commit=False))
+                        save_choice(form)
                         SaveGallery(product, gallery, written_files)
                 if product_valid and gallery_valid:
                     return redirect("back_office:products")

@@ -1,5 +1,6 @@
 from django.urls import path
 
+from .comparisons import comparison_candidates
 from .order_views import CoordinateOrderView, OrderDetailView, OrderOperationView, OrdersView, PaymentsView, ReviewReceiptView
 from .category_views import CategoriesView, CategoryFormView
 from . import offer_views
@@ -10,6 +11,7 @@ from .views import AccountsView, DashboardView, FeedbackView, SettingsView, Sugg
 app_name = "back_office"
 
 urlpatterns = [
+    path("products/comparison-candidates/", comparison_candidates, name="comparison_candidates"),
     path("shopping/", ShoppingView, name="shopping"),
     path("offers/", offer_views.offers, name="offers"),
     path("offers/<int:pk>/", offer_views.offers, name="offer_edit"),
