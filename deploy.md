@@ -18,6 +18,8 @@ Record the pulled SHA and independently identify the previous live SHA or immuta
 
 Baseline: `b7cbc0b9ad02b17808165c8cdd9a04dc94c1fb54` (exclusive, previous handoff, not proof of server state).
 
+The staff shopping checklist requires a web release, orders.0008_purchase_mark and the matching static bundle. It introduces no environment variables, workers, scheduled jobs or package changes. Apply the additive migration after orders.0007 and before activating the web release. Existing orders start unchecked. Coordinate the first use with buyers to reconcile purchases already made offline.
+
 The showcase refresh affects development fixtures and commands only. No production build, configuration, migration or restart is required for this change alone. Never run the demo on production. In development, verify with the showcase, cart seed and delivery seed tests. Restore the development database and media backup to undo an import. Retain the steps below for outstanding application changes through 13bbe35.
 
 - Customers can save products privately and manage a paginated favorites gallery.
@@ -26,7 +28,7 @@ The showcase refresh affects development fixtures and commands only. No producti
 - Compact homepage offer cards link photos and descriptions to product details. Cart controls and favorite hearts act independently. The discount limit appears inline.
 
 <!-- inventory -->
-Target revision: `f3b96aef95cc13bce4167aa3f316cbff89155873`
+Target revision: `3ccda28df012afdc91dafbd194f5c21848d3fc34`
 
 ### Commits in order
 
@@ -50,6 +52,9 @@ Target revision: `f3b96aef95cc13bce4167aa3f316cbff89155873`
 - 3bf60eb Document the main pull, offer rollout, verification and recovery procedure
 - d51a64f Detail session rollout, migration dependencies and payment acceptance checks
 - f3b96ae Refresh the development showcase with three products per subcategory and sample customer activity
+- 8019051 Record development showcase verification and recovery
+- 01aad89 Specify shared staff shopping checklist before implementation
+- 3ccda28 Consolidate sourcing demand into a shared staff shopping checklist with A4 printing
 
 ### Changed migration files
 
@@ -58,6 +63,7 @@ Target revision: `f3b96aef95cc13bce4167aa3f316cbff89155873`
 - `apps/catalog/migrations/0010_offer_revision.py`
 - `apps/orders/migrations/0006_priceallocation_allocationevent_and_more.py`
 - `apps/orders/migrations/0007_promotional_payment_window.py`
+- `apps/orders/migrations/0008_purchase_mark.py`
 <!-- end inventory -->
 
 ### How to apply this session's changes
@@ -81,11 +87,18 @@ Use this table during sections 3 through 5. Exercise writes on an isolated stagi
 
 | Component | Apply with the candidate | Evidence to record |
 | --- | --- | --- |
+| Shopping checklist | Deploy the Django code and templates, migrate orders.0008 and publish back-office/shopping.css and back-office/shopping.js. | Confirm /back-office/shopping/ opens for active staff and denies ordinary customers. Check the migration and both assets. Run the staging checks below. |
 | Favorites | Apply catalog.0008 through Django. Publish landing/favorites.css. No manual import is needed. | Save a product twice, refresh /accounts/profile/ and confirm one entry. Verify isolation with a second account, removal and guest login behavior. |
 | Offers and audit history | Apply catalog.0009 and catalog.0010. The latter snapshots existing offers into revisions. Allow time for this data migration. Publish back-office/offers.css and landing/offers.css. | On /back-office/offers/ verify staff access, edit, pause, independent copy and report. Check /back-office/offers/<id>/report/ against held, sold and available quantities. Confirm ordinary customers cannot access staff data. |
 | Cart and rewards | Apply orders.0006 for price allocations and events. It depends on catalog.0009. Publish landing/product-detail.js and landing/purchase.css. | Compare /products/?discounted=1, product details, /cart/ and checkout. Test shared and customer limits, fractional availability and rewards both enabled and disabled. Reconcile discounted and regular portions with the stored total in toman. |
 | Bank transfer | Apply orders.0007 for the promotional payment window. Preserve the existing persistent private_receipts directory across releases and verify application read and write permissions. Never expose it through the static or media server. | Check the payment and expiry scenarios below. |
 | Homepage | Publish landing/home-offers.css, landing/home-offers.js and landing/cart-control.js with the matching Django templates. | With an eligible active offer, check / at mobile, tablet and desktop widths. The red badge pulses without resizing digits. Image and description open the same product. Add, decrease, remove and favorite controls stay on the page for signed-in customers. At the limit the inline message appears without increasing card height. Decreasing clears it. Verify persisted quantity after reload. |
+
+### Shopping checklist acceptance on staging
+
+Run `python manage.py test back_office.tests.test_shopping` on an isolated test database. Use three paid orders in ready-for-sourcing or sourcing with quantities 2, 3 and 5 for one SKU and pack size. Expect 10 and three café shares. Verify coordinated dates, remaining-only filtering, distinct packs, latest partial quantities and substitutes. Exclude cancelled, unpaid, dispatched and delivered orders. The development showcase uses delivered orders, so an empty checklist there is expected.
+
+Check an item, reload in another staff session, then undo. Confirm stale writes return HTTP 409 with current quantities. New demand must remain unchecked. A new shortage revision reopens that order for review. Verify unchanged payment and order statuses. Check phone, tablet, desktop and A4 printing with ticks and notes.
 
 All asset paths above are relative to the static root. Check that the served files match the candidate build. A homepage without eligible offers may correctly omit the section. Do not create live offers just to make cards appear.
 
@@ -121,7 +134,7 @@ node --test frontend/tests/coffee-quiz.test.mjs
 ## 4. Migrate and activate
 
 1. Confirm the production database and enter the established maintenance or compatible rolling procedure. Run `python manage.py migrate --plan`. Compare with the inventory and Django dependencies. Investigate unexpected or destructive operations before proceeding. Run `python manage.py migrate --noinput` once, then `python manage.py migrate --check` and `python manage.py showmigrations catalog orders`. Do not fake migrations or generate new ones.
-2. Publish tracked static assets and static/css/output.css through the production pipeline. Use `python manage.py collectstatic --noinput` only with a configured production static destination. Refresh affected caches, including landing/home-offers.css, landing/home-offers.js and landing/cart-control.js.
+2. Publish tracked static assets and static/css/output.css through the production pipeline. Use `python manage.py collectstatic --noinput` only with a configured production static destination. Refresh affected caches, including back-office/shopping.css, back-office/shopping.js, landing/home-offers.css, landing/home-offers.js and landing/cart-control.js.
 3. Preserve existing flag decisions. STOREFRONT_OFFERS defaults to 1. For a first rollout keep new quotes disabled with STOREFRONT_OFFERS=0 until the payment flow and worker are verified. Configure one production scheduler to run `python manage.py expire_offers` every minute with the web service database, settings and release. Verify successful scheduled runs. Keep expiry and receipt processing active even when new quotes are disabled.
 4. Activate the staged web release and updated workers using the existing production supervisor. Enable STOREFRONT_OFFERS=1 for the authorized rollout once ready and reload the affected services. Never override an intentional operational pause.
 
@@ -130,6 +143,7 @@ node --test frontend/tests/coffee-quiz.test.mjs
 - Verify the live revision, service health, database connectivity, HTTPS responses for / and /products/, static asset responses, recent errors, latency and resource usage. Confirm no pending migrations.
 - Check product photo and title navigation, separate cart and favorite controls, inline limits, mobile layout, private saved lists and staff access restrictions. Use authorized test accounts and isolated fixtures for writes.
 - In staging verify frozen invoice totals, upload protection during review, expiry of unpaid or rejected reservations and quota reconciliation. Never approve a real transfer based on an image alone. Review bank records before settlement. Do not place live test orders.
+- For a checklist regression, revert the compatible web release and static bundle together. Keep the purchase mark table and all rows. Reconcile outstanding purchases with staff before resuming manual buying.
 - On failure stop rollout. Before activation keep the previous version serving. For promotion errors disable new quotes and reload the web service while preserving existing reservations, receipt processing and expiry. Restore the prior image and static bundle only if compatible with the migrated schema and outstanding payments. Otherwise isolate affected traffic and escalate for a forward fix. Never drop records, reverse migrations or restore a database without a separately approved recovery plan. Repeat health checks after recovery.
 
 ## 6. Always report the actual server state
