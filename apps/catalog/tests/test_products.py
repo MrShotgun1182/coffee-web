@@ -292,3 +292,18 @@ class ProductAdminTests(TestCase):
             response = self.client.get(reverse("catalog:product-list"))
             self.assertContains(response, first.image.url)
             self.assertNotContains(response, second.image.url)
+
+
+class StorefrontHeaderTests(TestCase):
+    def test_shared_header_navigation_and_search(self):
+        for route in ("home", "catalog:product-list", "catalog:categories"):
+            page = self.client.get(reverse(route))
+            header = page.content.decode().split('<header class="storefront-header">')[1].split('</header>')[0]
+            self.assertIn(f'href="{reverse("home")}" class="storefront-brand"', header)
+            self.assertIn('branding/logo.webp', header)
+            self.assertIn(f'action="{reverse("catalog:product-list")}"', header)
+            self.assertIn('name="q"', header)
+            self.assertIn('>محصولات</a>', header)
+            for label in ("خانه", "دسته‌بندی‌ها", "پیشنهاد ویژه"):
+                self.assertNotIn(f">{label}</a>", header)
+            self.assertContains(page, "landing/header.js", count=1)
