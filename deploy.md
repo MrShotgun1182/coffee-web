@@ -17,6 +17,9 @@ Record the pulled SHA and independently identify the previous live SHA or immuta
 ## 2. Release scope
 
 Baseline: `b7cbc0b9ad02b17808165c8cdd9a04dc94c1fb54` (exclusive, previous handoff, not proof of server state).
+
+The curate-product-comparisons proposal is documentation only. It adds no runtime changes, migration, configuration, build, restart or rollback step. Its staged rollout applies only to a future implementation.
+
 Release the shared product card views and templates with landing/product-card.css, landing/product-card.js, cart-control.js, catalog.css, categories.css, favorites.css, compare.css and origins/explorer.css and explorer.js. Rebuild and publish static assets, invalidate their caches and restart web workers together. The former home-offers assets and origin_product template are retired. This change adds no migrations, dependencies or settings. Verify guest and member cards on home, listings, favorites, origins after country changes and comparison at mobile, tablet and desktop widths. Check pricing, stock, quick add through removal, offer limits, favorites, reduced motion and the separate second-product chooser from details. Roll back views, templates and the matching static bundle together if controls regress.
 
 
@@ -36,7 +39,7 @@ The showcase refresh affects development fixtures and commands only. No producti
 - Compact homepage offer cards link photos and descriptions to product details. Cart controls and favorite hearts act independently. The discount limit appears inline.
 
 <!-- inventory -->
-Target revision: `291ba487139095aaeb14082453176dc2210f8e8e`
+Target revision: `d3c759bfe5f110239de03ff41720b4a61e54d294`
 
 ### Commits in order
 
@@ -71,6 +74,8 @@ Target revision: `291ba487139095aaeb14082453176dc2210f8e8e`
 - dec1a38 Rotate homepage hero images in a seamless swipeable loop without directional controls
 - fd23209 Document hero carousel release, verification and recovery
 - 291ba48 Unify storefront product cards and animate cart and favorite controls
+- 0f44d3a Document shared card release checks and recovery
+- d3c759b Specify staff-curated comparison suggestions and legacy link handling
 
 ### Changed migration files
 
