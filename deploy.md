@@ -18,6 +18,9 @@ Record the pulled SHA and independently identify the previous live SHA or immuta
 
 Baseline: `b7cbc0b9ad02b17808165c8cdd9a04dc94c1fb54` (exclusive, previous handoff, not proof of server state).
 
+The redesign-product-detail change contains planning documents and an approved visual reference only. It needs no deployment, build, migration, configuration, restart or rollback action. Existing comparison rollout steps still apply.
+
+
 Roll out curated comparisons in two stages. Keep the clean main checkout intact. For the first stage use a separate immutable build from c4fbd07, including the staff picker, back-office/comparison.js, products.css and the old public chooser. Apply the normal build, safety, testing and activation procedure to each stage. Review the migration plan and backup before applying catalog.0011_productcomparisonsuggestion. It creates an empty table with no inferred pairs. No new dependency, environment variable or seed command is required. Avoid mixed-version product deletions and legacy pruning while old workers lack the new relation.
 
 Have authorized support staff prepare assignments through product management. The staff status indicates projected storefront visibility during stage one. Before activating the full main build, confirm at least one visible assignment, review coverage of priority products with support and record intentional gaps. If coverage is missing keep the first stage serving and report pending coverage. Never generate sample mappings in production.
@@ -43,7 +46,7 @@ The showcase refresh affects development fixtures and commands only. No producti
 - Compact homepage offer cards link photos and descriptions to product details. Cart controls and favorite hearts act independently. The discount limit appears inline.
 
 <!-- inventory -->
-Target revision: `c791de2706d2e08597ef8acabac282426c26bbe0`
+Target revision: `06a54880c2732bd6bab28958c7b1d352eab26602`
 
 ### Commits in order
 
@@ -84,6 +87,8 @@ Target revision: `c791de2706d2e08597ef8acabac282426c26bbe0`
 - 4c1635a Prepare comparison assignments in support before switching public navigation
 - c4fbd07 Cover concurrent support edits and handle plain form data
 - c791de2 Route product comparisons through eligible staff recommendations
+- 6746cd5 Document comparison migration, staged coverage check and recovery
+- 06a5488 Specify approved responsive product detail and mobile ordering design
 
 ### Changed migration files
 
