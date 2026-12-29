@@ -18,6 +18,8 @@ Record the pulled SHA and independently identify the previous live SHA or immuta
 
 Baseline: `b7cbc0b9ad02b17808165c8cdd9a04dc94c1fb54` (exclusive, previous handoff, not proof of server state).
 
+The catalog update removes the discount switch from /products/ and retains the homepage link to /products/?discounted=1. Deploy the matching Django views and templates, refresh landing/offers.css and reload web workers. This change adds no migrations or settings. Verify the switch is absent, the deals link still works and the filtered view links back to all products. With offers enabled and eligible products, check the homepage section below categories. Restore the previous web and static release together if needed.
+
 The staff shopping checklist requires a web release, orders.0008_purchase_mark and the matching static bundle. It introduces no environment variables, workers, scheduled jobs or package changes. Apply the additive migration after orders.0007 and before activating the web release. Existing orders start unchecked. Coordinate the first use with buyers to reconcile purchases already made offline.
 
 The showcase refresh affects development fixtures and commands only. No production build, configuration, migration or restart is required for this change alone. Never run the demo on production. In development, verify with the showcase, cart seed and delivery seed tests. Restore the development database and media backup to undo an import. Retain the steps below for outstanding application changes through 13bbe35.
@@ -28,7 +30,7 @@ The showcase refresh affects development fixtures and commands only. No producti
 - Compact homepage offer cards link photos and descriptions to product details. Cart controls and favorite hearts act independently. The discount limit appears inline.
 
 <!-- inventory -->
-Target revision: `3ccda28df012afdc91dafbd194f5c21848d3fc34`
+Target revision: `19a28839f13f6bc2b32663cef0e4ff015f277e2d`
 
 ### Commits in order
 
@@ -55,6 +57,8 @@ Target revision: `3ccda28df012afdc91dafbd194f5c21848d3fc34`
 - 8019051 Record development showcase verification and recovery
 - 01aad89 Specify shared staff shopping checklist before implementation
 - 3ccda28 Consolidate sourcing demand into a shared staff shopping checklist with A4 printing
+- 5271f34 Document shopping checklist rollout, staging checks and rollback for Codex
+- 19a2883 Remove catalog discount switch and verify homepage showcase promotions
 
 ### Changed migration files
 
