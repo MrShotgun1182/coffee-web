@@ -46,6 +46,7 @@ if (world) {
       panel.dataset.code = next.dataset.code;
       panel.replaceChildren(...next.childNodes);
       coffees.replaceChildren(...nextCoffees.childNodes);
+      coffees.dispatchEvent(new Event("cards-loaded", { bubbles: true }));
       zoom(world.clientWidth < 480 ? 1 : 1.25);
     } catch (error) {
       if (!signal.aborted) location.assign(url);

@@ -1,47 +1,5 @@
-{% load catalog_display %}
 <ul class="catalog-grid">
   {% for product in products %}
-    <li class="catalog-card{% if not product.can_order %} catalog-card-unavailable{% endif %}">
-      <a href="{% url 'catalog:product-detail' product.pk %}">
-        <div class="catalog-photo">
-          {% if product.primary_images %}
-            {% with image=product.primary_images.0 %}
-              <img src="{{ image.image.url }}" alt="{{ image.alt_text }}" loading="lazy">
-            {% endwith %}
-          {% else %}
-            <span class="catalog-no-photo">تصویری ثبت نشده</span>
-          {% endif %}
-          {% if product.deal %}{% include "catalog/offer_badge.html" %}{% endif %}
-          {% if not product.can_order %}
-            <span class="catalog-unavailable">ناموجود</span>
-          {% endif %}
-        </div>
-        <div class="catalog-card-body">
-          {% if card_heading == "h3" %}
-            <h3>{{ product.name }}</h3>
-          {% else %}
-            <h2>{{ product.name }}</h2>
-          {% endif %}
-          {% if product.deal %}{% include "catalog/offer_price.html" %}{% else %}
-          <p><bdi>{{ product.sale_price_toman|toman_price }}</bdi> تومان / {{ product|persian_unit }}</p>
-          {% endif %}
-        </div>
-      </a>
-      {% if quick_add and product.can_order %}
-        {% include "catalog/cart_control.html" %}
-      {% endif %}
-      <div class="favorite-actions">
-        {% if quick_add %}
-          {% if first == product %}
-            <span class="compare-link">انتخاب شده</span>
-          {% elif first %}
-            <a class="compare-link" href="{% url 'catalog:compare' first.pk product.pk %}">مقایسه با این محصول</a>
-          {% else %}
-            <a class="compare-link" href="{% querystring compare=product.pk %}" aria-label="مقایسه {{ product.name }}">مقایسه</a>
-          {% endif %}
-        {% endif %}
-        {% include "catalog/favorite.html" %}
-      </div>
-    </li>
+    <li>{% include "catalog/product_card.html" %}</li>
   {% endfor %}
 </ul>

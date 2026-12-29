@@ -3,7 +3,7 @@ from django.test import Client, TestCase
 from django.urls import reverse
 
 from accounts.models import UserModel
-from catalog.models import CategoryModel, Favorite, ProductModel
+from catalog.models import CategoryModel, Favorite, ProductModel, ProductOffer, OriginModel
 
 
 class FavoriteTests(TestCase):
@@ -14,6 +14,28 @@ class FavoriteTests(TestCase):
             category=CategoryModel.objects.create(name="Coffee"),
             name="Beans", sku="beans", unit="kg", sale_price_toman=72000,
         )
+
+    def test_same_offer_on_every_product_card(self):
+        self.client.force_login(self.owner)
+        Favorite.objects.create(owner=self.owner, product=self.product)
+        self.product.origins.add(OriginModel.objects.get(code="ET"))
+        other = ProductModel.objects.create(
+            category=self.product.category, name="Tea", sku="tea", unit="kg", sale_price_toman=30000,
+        )
+        ProductOffer.objects.create(product=self.product, percent=10, quota=10)
+        with self.settings(STOREFRONT_OFFERS=True):
+            for url in (
+                "/", reverse("catalog:product-list"), reverse("coffee-origins") + "?country=ET",
+                reverse("accounts:profile") + "?tab=favorites",
+                reverse("catalog:compare", args=[self.product.pk, other.pk]),
+            ):
+                with self.subTest(url=url):
+                    response = self.client.get(url)
+                    self.assertTemplateUsed(response, "catalog/product_card.html")
+                    self.assertContains(response, reverse("cart:add", args=[self.product.pk]))
+                    self.assertNotContains(response, 'class="compare-link"')
+                    self.assertContains(response, "<b>۶۴٬۸۰۰</b>", count=1)
+                    self.assertContains(response, reverse("catalog:favorite-remove", args=[self.product.pk]))
 
     def test_unique_and_cascade(self):
         Favorite.objects.create(owner=self.owner, product=self.product)

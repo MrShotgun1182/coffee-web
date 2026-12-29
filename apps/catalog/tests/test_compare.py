@@ -19,6 +19,7 @@ class ComparisonTests(TestCase):
     def test_select_through_search_and_render_independent_cards(self):
         listing = self.client.get(reverse("catalog:product-list"), {"compare": self.first.pk, "q": "کارامل"})
         self.assertContains(listing, self.url)
+        self.assertNotContains(listing, 'class="compare-link"')
         page = self.client.get(self.url)
         self.assertContains(page, "برند:", count=1)
         self.assertContains(page, "مناسب لاته", count=1)

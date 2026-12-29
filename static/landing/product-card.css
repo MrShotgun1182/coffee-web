@@ -1,0 +1,88 @@
+.catalog-card {
+  container-type: inline-size;
+  background: #fffaf6;
+  padding: 6px;
+  border-radius: 16px;
+  border-color: #dac1b2;
+  transition: box-shadow .28s, border-color .28s;
+}
+.catalog-card .catalog-photo { border-radius: 11px; }
+.catalog-card .catalog-card-body { padding: 10px 5px; }
+.catalog-card-body small { display: block; color: #76594b; font-size: 12px; }
+.catalog-card-body :is(bdi, .deal b) { font-size: 16px; }
+.catalog-card-body .deal { line-height: 1.55; }
+.catalog-card-body .deal del { font-size: 12px; }
+.catalog-card-body .deal .stock { padding: 0; margin-top: 5px; border: 0; font-size: 12px; }
+.catalog-card-body .stock strong { font: inherit; color: inherit; }
+.catalog-card-body .stock div { justify-content: flex-start; }
+.catalog-card-body .stock em::before { content: "· "; }
+.catalog-card .favorite-actions { gap: 5px; padding: 0; margin: 3px; flex-wrap: nowrap; }
+.catalog-card .quick-add {
+  position: relative;
+  min-width: 0;
+  isolation: isolate;
+  border-radius: 12px;
+}
+.catalog-card .quick-add::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #f1e4da;
+  border-radius: inherit;
+  transform-origin: right;
+  transform: scaleX(0);
+  transition: transform .32s cubic-bezier(.2,.8,.25,1);
+}
+.catalog-card .quick-add:has([data-decrease]:not([hidden]))::before { transform: scaleX(1); }
+.catalog-card .quick-add [data-decrease] { background: transparent; color: #694339; }
+.catalog-card .quick-add button:first-of-type { background: #694339; color: white; }
+.catalog-card .quick-add [data-quantity] { font-size: 16px; font-weight: 800; text-align: center; }
+.catalog-card .quick-add small { display: none; }
+.catalog-card .quick-add.limited { margin-top: 40px; }
+.catalog-card .limited small {
+  display: block;
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  width: 100cqi;
+  color: #942136;
+  font: 12px/18px Vazirmatn, sans-serif;
+}
+body .catalog-card .favorite-form button.favorite-control[aria-pressed=true] {
+  color: #b31e42;
+  background: #ffe8ec;
+  border-color: #efb3bf;
+}
+.catalog-card :is(button,.favorite-control) {
+  touch-action: manipulation;
+  transition: background .22s, color .22s, border-color .22s, box-shadow .22s, transform .15s;
+}
+.catalog-card button:focus-visible { outline: 3px solid #995035; outline-offset: 2px; }
+@media (hover:hover) {
+  .catalog-card:hover { box-shadow: 0 8px 22px #60322013; border-color: #c49e88; }
+  .catalog-card :is(button:enabled,a.favorite-control):hover {
+    box-shadow: 0 4px 10px #602f2626;
+    transform: translateY(-2px);
+  }
+}
+.catalog-card :is(button:enabled,a.favorite-control):active { transform: scale(.88); }
+@container (max-width: 175px) {
+  .catalog-card .favorite-actions { margin-inline: 0; }
+  .catalog-card .quick-add button { width: 36px; }
+  body .catalog-card .favorite-actions .favorite-control { min-width: 38px; }
+}
+@container (max-width: 146px) {
+  .catalog-card .favorite-actions > :is(.favorite-form,.favorite-control) {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 3;
+  }
+  .catalog-card .catalog-photo .sale { top: auto; bottom: 5px; right: 5px; font-size: 12px; }
+}
+.catalog-card { position: relative; }
+@media (prefers-reduced-motion: reduce) {
+  .catalog-card, .catalog-card *, .catalog-card .quick-add::before { transition: none; }
+  .catalog-card :is(button:enabled,a.favorite-control):is(:hover,:active) { transform: none; }
+}

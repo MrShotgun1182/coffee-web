@@ -108,10 +108,16 @@ def ProfileView(request: HttpRequest) -> HttpResponse:
 
     if request.method in ("GET", "HEAD") and request.GET.get("tab") == "favorites":
         from catalog.repositories.product_repository import favorite_page
+        from catalog.services.product_cards import card_context
+        from catalog.services.storefront_offers import mark_offers
+
+        page = favorite_page(user, request.GET.get("page"))
+        mark_offers(user, page.object_list)
 
         return render(request, "accounts/favorites.html", {
             "favorites": True,
-            "page": favorite_page(user, request.GET.get("page")),
+            "page": page,
+            **card_context(request, page.object_list),
         })
 
     if request.GET.get("tab") == "suggestions":

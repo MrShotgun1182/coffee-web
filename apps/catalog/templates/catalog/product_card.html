@@ -1,0 +1,36 @@
+{% load catalog_display %}
+<div class="catalog-card{% if not product.can_order %} catalog-card-unavailable{% endif %}">
+  <a href="{% url 'catalog:product-detail' product.pk %}">
+    <div class="catalog-photo">
+      {% with image=product.primary_images.0 %}
+        {% if image %}
+          <img src="{{ image.image.url }}" alt="{{ image.alt_text }}" loading="lazy">
+        {% else %}
+          <span class="catalog-no-photo">تصویری ثبت نشده</span>
+        {% endif %}
+      {% endwith %}
+      {% if product.deal %}{% include "catalog/offer_badge.html" %}{% endif %}
+      {% if not product.can_order %}
+        <span class="catalog-unavailable">ناموجود</span>
+      {% endif %}
+    </div>
+    <div class="catalog-card-body">
+      {% if card_heading == "h3" %}
+        <h3>{{ product.name }}</h3>
+      {% else %}
+        <h2>{{ product.name }}</h2>
+      {% endif %}
+      {% if product.deal %}
+        {% include "catalog/offer_price.html" with on_card=True %}
+      {% else %}
+        <p><bdi>{{ product.sale_price_toman|toman_price }}</bdi> تومان <small>هر {{ product|persian_unit }}</small></p>
+      {% endif %}
+    </div>
+  </a>
+  <div class="favorite-actions" data-name="{{ product.name }}">
+    {% if product.can_order %}
+      {% include "catalog/cart_control.html" %}
+    {% endif %}
+    {% include "catalog/favorite.html" %}
+  </div>
+</div>

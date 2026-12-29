@@ -96,7 +96,7 @@ class ShowcaseTests(TestCase):
             self.assertEqual(ProductModel.objects.count(), 81)
             with self.settings(STOREFRONT_OFFERS=True):
                 home = self.client.get("/")
-                self.assertContains(home, 'class="home-offer"', count=3)
+                self.assertContains(home, 'data-limit="', count=3)
                 self.assertContains(home, 'id="homepage-deals"')
             with self.settings(STOREFRONT_OFFERS=False):
                 self.assertNotContains(self.client.get("/"), 'id="homepage-deals"')

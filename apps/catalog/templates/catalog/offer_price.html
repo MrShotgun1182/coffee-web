@@ -2,7 +2,7 @@
 {% with deal=product.deal %}
 <div class="deal">
   <del>{{ product.sale_price_toman|toman_price }}</del><br>
-  <b>{{ deal.price|toman_price }}</b> تومان / {{ product|persian_unit }}
+  <b>{{ deal.price|toman_price }}</b> تومان {% if on_card %}<small>هر {{ product|persian_unit }}</small>{% else %}/ {{ product|persian_unit }}{% endif %}
   <div class="stock">
     <div>
       <strong>{{ deal.shared|persian_quantity }} {{ product|persian_unit }} باقی‌مانده</strong>

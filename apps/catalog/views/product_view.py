@@ -9,7 +9,7 @@ from catalog import repositories as catalog_repositories
 from catalog.repositories.product_repository import homepage_offer_candidates, mark_favorites
 from catalog.services.storefront_offers import mark_offers
 from catalog.models import StorefrontSettings
-from cart.repositories import ListCartLinesRepository
+from catalog.services.product_cards import card_context
 from cart.services.cart_amount_service import CalculateLineAmountService
 
 
@@ -55,7 +55,8 @@ def StorefrontHomeView(request: HttpRequest) -> HttpResponse:
         "roots": _roots(),
         "products": mark_offers(request.user, products),
         "deals": deals,
-        "cart_count": _card_context(request, deals)["cart_count"] if deals else 0,
+        "quick_add": True,
+        "cart_count": card_context(request, products + deals)["cart_count"],
     })
 
 
@@ -99,7 +100,7 @@ def ProductListView(request: HttpRequest) -> HttpResponse:
         products = [p for p in products if getattr(p, "deal", None)]
     products.sort(key=lambda product: not product.can_order)
     return render(request, "catalog/product_list.html", {
-        **_card_context(request, products),
+        **card_context(request, products),
         "discounted": discounted,
         "roots": roots,
         "first": first,
@@ -119,20 +120,16 @@ def _public_product(product_id: UUID):
     return product
 
 
-def _card_context(request, products):
-    lines = ListCartLinesRepository(request.user.pk) if request.user.is_authenticated else []
-    amounts = {line.product_id: line.quantity for line in lines}
-    for product in products:
-        product.cart_quantity = amounts.get(product.pk)
-    return {"products": products, "cart_count": len(lines), "quick_add": True}
-
-
 @require_safe
 def ProductComparisonView(request: HttpRequest, first: UUID, second: UUID) -> HttpResponse:
     if first == second:
         raise Http404
     products = [_public_product(first), _public_product(second)]
-    return render(request, "catalog/compare.html", _card_context(request, products))
+    for product in products:
+        product.primary_images = product.gallery
+    mark_offers(request.user, products)
+    mark_favorites(request.user, products)
+    return render(request, "catalog/compare.html", card_context(request, products))
 
 
 @require_safe

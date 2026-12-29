@@ -1,8 +1,8 @@
 (() => {
   const count = document.querySelector("[data-cart-count]");
-  if (!count) return;
+
   const number = new Intl.NumberFormat("fa-IR");
-  count.textContent = number.format(count.textContent);
+  if (count) count.textContent = number.format(count.textContent);
   const notice = document.querySelector(".cart-notice");
   function render(form, quantity) {
     const decrease = form.querySelector("[data-decrease]");
@@ -20,9 +20,13 @@
     decrease.querySelector("span").hidden = remove;
     decrease.setAttribute("aria-label", (remove ? "حذف " : "کاهش تعداد ") + form.dataset.product);
   }
-  for (const form of document.querySelectorAll(".quick-add")) {
-    render(form, Number(form.dataset.initial));
+  function initialize(root) {
+    for (const form of root.querySelectorAll(".quick-add")) {
+      render(form, Number(form.dataset.initial));
+    }
   }
+  initialize(document);
+  document.addEventListener("cards-loaded", event => initialize(event.target));
   let timer;
   document.addEventListener("submit", async (event) => {
     const form = event.target;
@@ -48,10 +52,10 @@
       if (!response.ok) {
         notice.textContent = data.error || "تغییر سبد انجام نشد";
       } else {
-        count.textContent = number.format(data.count);
+        if (count) count.textContent = number.format(data.count);
         const quantity = Number(data.quantity);
         render(form, quantity);
-        form.dispatchEvent(new Event("cart-updated"));
+        form.dispatchEvent(new CustomEvent("cart-updated", { bubbles: true, detail: { quantity } }));
         notice.textContent = quantity
           ? form.dataset.product + " در سبد خرید: " + number.format(quantity)
           : form.dataset.product + " از سبد خرید حذف شد";

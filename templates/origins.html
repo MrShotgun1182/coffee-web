@@ -7,9 +7,11 @@
   <link rel="stylesheet" href="{% static 'landing/storefront.css' %}">
   <link rel="stylesheet" href="{% static 'origins/explorer.css' %}">
   <script defer src="{% static 'origins/explorer.js' %}"></script>
+  {% include "catalog/card_assets.html" %}
 {% endblock %}
 {% block body_class %}storefront{% endblock %}
 {% block content %}
+  <div role="status" class="cart-notice"></div>
   {% include "storefront/header.html" %}
   <main class="storefront-main explorer" id="storefront-content" tabindex="-1">
     <h1>سفر به سرزمین قهوه</h1>
@@ -60,7 +62,7 @@
         <section class="origin-coffees" aria-labelledby="origin-coffees-title">
           <h2 id="origin-coffees-title">قهوه‌های {{ selected.name }}{% if products %} ({{ products|length|persian_number }}){% endif %}</h2>
           {% if products %}
-            {% include "storefront/origin_product.html" with item=products.0 %}
+            {% include "catalog/product_card.html" with product=products.0 card_heading="h3" %}
             {% if products|length > 1 %}
               <details>
                 <summary class="storefront-button">
@@ -69,7 +71,7 @@
                 </summary>
                 <div class="origin-grid">
                   {% for item in products|slice:"1:" %}
-                    {% include "storefront/origin_product.html" %}
+                    {% include "catalog/product_card.html" with product=item card_heading="h3" %}
                   {% endfor %}
                 </div>
               </details>

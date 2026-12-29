@@ -2,7 +2,9 @@ from django.shortcuts import render
 from django.templatetags.static import static
 
 from catalog.models import OriginModel
-from catalog.repositories.product_repository import ListOriginProductsRepository
+from catalog.repositories.product_repository import ListOriginProductsRepository, mark_favorites
+from catalog.services.product_cards import card_context
+from catalog.services.storefront_offers import mark_offers
 
 
 def coffee_origins(request):
@@ -15,5 +17,8 @@ def coffee_origins(request):
             photo.url if photo and photo.storage.exists(photo.name)
             else static(f"origins/{selected.code}.webp")
         )
-        context["products"] = ListOriginProductsRepository(selected)
+        products = list(ListOriginProductsRepository(selected))
+        mark_favorites(request.user, products)
+        mark_offers(request.user, products)
+        context.update(card_context(request, products))
     return render(request, "origins.html", context)

@@ -5,18 +5,15 @@
 {% block direction %}rtl{% endblock %}
 {% block title %}محصولات | {{ site_name_fa }}{% endblock %}
 {% block stylesheets %}
-  <link rel="stylesheet" href="{% static 'landing/cart-control.css' %}">
   <link rel="stylesheet" href="{% static 'landing/compare.css' %}">
   <link rel="stylesheet" href="{% static 'landing/storefront.css' %}">
-  <link rel="stylesheet" href="{% static 'landing/offers.css' %}">
-  <link rel="stylesheet" href="{% static 'landing/catalog.css' %}">
   <link rel="stylesheet" href="{% static 'landing/categories.css' %}">
+  {% include "catalog/card_assets.html" %}
 {% endblock %}
 {% block body_class %}storefront{% endblock %}
 
 {% block content %}
   <div role="status" class="cart-notice"></div>
-  <script defer src="{% static 'landing/cart-control.js' %}"></script>
   {% url 'catalog:product-list' as product_list_url %}
   {% include "storefront/header.html" with catalog_current=True %}
   <main id="storefront-content" tabindex="-1" class="storefront-main browse">
@@ -66,7 +63,15 @@
       <script defer src="{% static 'landing/category-switch.js' %}"></script>
       {% if first %}
         <div class="compare-note">
-          <strong>برای مقایسه با «{{ first.name }}» محصول دوم را انتخاب کنید.</strong>
+          <details>
+            <summary>انتخاب محصول دوم برای مقایسه با «{{ first.name }}»</summary>
+            {% for candidate in products %}
+              {% if candidate != first %}
+                <a href="{% url 'catalog:compare' first.pk candidate.pk %}">{{ candidate.name }}</a>
+              {% endif %}
+            {% endfor %}
+            <p>برای یافتن محصول دیگر، دسته‌بندی را تغییر دهید.</p>
+          </details>
           <a href="{{ product_list_url }}{% querystring compare=None %}">لغو مقایسه</a>
         </div>
       {% endif %}

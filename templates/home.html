@@ -7,23 +7,17 @@
 {% block stylesheets %}
   <link rel="preload" href="{% static 'landing/estedad-extrabold.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'landing/storefront.css' %}">
-  <link rel="stylesheet" href="{% static 'landing/offers.css' %}">
   <link rel="stylesheet" href="{% static 'landing/hero.css' %}">
-  <link rel="stylesheet" href="{% static 'landing/catalog.css' %}">
   <link rel="stylesheet" href="{% static 'landing/categories.css' %}">
-  {% if deals %}
-    <link rel="stylesheet" href="{% static 'landing/cart-control.css' %}">
-    <link rel="stylesheet" href="{% static 'landing/home-offers.css' %}">
-    <script defer src="{% static 'landing/cart-control.js' %}"></script>
-    <script defer src="{% static 'landing/home-offers.js' %}"></script>
-  {% endif %}
+  {% include "catalog/card_assets.html" %}
 {% endblock %}
 {% block body_class %}storefront{% endblock %}
 
 {% block content %}
+  <div role="status" class="cart-notice"></div>
   {% if rain_enabled %}<script defer src="{% static 'landing/rain.js' %}"></script>{% endif %}
   {% url 'catalog:product-list' as product_list_url %}
-  {% include "storefront/header.html" with quick_add=deals %}
+  {% include "storefront/header.html" %}
 
   <main id="storefront-content" tabindex="-1" class="storefront-main">
     {% for message in messages %}<p role="alert">{{ message }}</p>{% endfor %}

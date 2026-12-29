@@ -5,13 +5,12 @@
 {% block title %}مقایسه محصولات | {{ site_name_fa }}{% endblock %}
 {% block body_class %}storefront{% endblock %}
 {% block stylesheets %}
-  <link rel="stylesheet" href="{% static 'landing/cart-control.css' %}">
   <link rel="stylesheet" href="{% static 'landing/storefront.css' %}">
   <link rel="stylesheet" href="{% static 'landing/compare.css' %}">
+  {% include "catalog/card_assets.html" %}
 {% endblock %}
 {% block content %}
   <div role="status" class="cart-notice"></div>
-  <script defer src="{% static 'landing/cart-control.js' %}"></script>
   {% include "storefront/header.html" with catalog_current=True %}
   <main class="storefront-main comparison" id="storefront-content" tabindex="-1">
     <nav aria-label="مسیر صفحه"><a href="{% url 'catalog:product-list' %}">محصولات</a> ‹ مقایسه محصولات</nav>
@@ -19,22 +18,12 @@
     <div class="compare-pair">
       {% for product in products %}
         <article>
-          <a href="{% url 'catalog:product-detail' product.pk %}">
-            {% with photo=product.gallery.0 %}
-              {% if photo %}<img class="compare-photo" src="{{ photo.image.url }}" alt="{{ photo.alt_text }}">
-              {% else %}<span class="compare-photo">بدون تصویر</span>{% endif %}
-            {% endwith %}
-            <h2>{{ product.name }}</h2>
-          </a>
-          <strong><bdi>{{ product.sale_price_toman|toman_price }}</bdi> تومان</strong>
+          {% include "catalog/product_card.html" %}
           {% if product.brand %}<p>برند: {{ product.brand }}</p>{% endif %}
           <p>واحد فروش: {{ product|persian_unit }}</p>
           <p>حداقل سفارش: {{ product.storefront_minimum|persian_quantity }} {% if product.unit_quantity == 1 %}{{ product|persian_unit }}{% else %}واحد فروش{% endif %}</p>
           {% for label, value in product.specifications %}<p>{{ label }}: <bdi>{{ value }}</bdi></p>{% endfor %}
           {% if product.description %}<p>{{ product.description|linebreaksbr }}</p>{% endif %}
-          {% if product.can_order %}
-            {% include "catalog/cart_control.html" %}
-          {% else %}<p>ناموجود</p>{% endif %}
         </article>
       {% endfor %}
     </div>

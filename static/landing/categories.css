@@ -461,14 +461,6 @@
   border: none;
   padding: 0;
 }
-.browse .catalog-card {
-  display: flex;
-  flex-direction: column;
-}
-.browse .catalog-card > a {
-  height: auto;
-  flex: 1;
-}
 @media (max-width: 1100px) {
   .picker:not([hidden]) {
     display: block;

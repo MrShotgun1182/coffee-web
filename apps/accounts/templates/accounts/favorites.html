@@ -1,6 +1,10 @@
 {% extends "accounts/shell.html" %}
-{% load catalog_display panel %}
+{% load static panel %}
+{% block extra_styles %}
+  {% include "catalog/card_assets.html" %}
+{% endblock %}
 {% block panel_content %}
+  <div role="status" class="cart-notice"></div>
 <div class="panel-top">
   <h1>علاقه‌مندی‌ها</h1>
   <small>{{ page.paginator.count|digits }} محصول ذخیره‌شده</small>
@@ -8,20 +12,7 @@
 {% if page %}
   <div class="favorite-gallery">
     {% for product in page %}
-      <section class="favorite-tile">
-        <a href="{% url 'catalog:product-detail' product.pk %}">
-          {% with image=product.primary_images.0 %}
-            {% if image %}<img src="{{ image.image.url }}" alt="{{ image.alt_text }}" loading="lazy">
-            {% else %}<span class="favorite-placeholder">تصویری ثبت نشده</span>{% endif %}
-          {% endwith %}
-          <div>
-            <b>{{ product.name }}</b>
-            <p><bdi>{{ product.sale_price_toman|toman_price }}</bdi> تومان / {{ product|persian_unit }}{% if not product.can_order %} · ناموجود{% endif %}</p>
-            <strong>مشاهده محصول <span aria-hidden="true">←</span></strong>
-          </div>
-        </a>
-        {% include "catalog/favorite.html" with saved=True %}
-      </section>
+      {% include "catalog/product_card.html" with saved=True %}
     {% endfor %}
   </div>
   {% if page.has_other_pages %}

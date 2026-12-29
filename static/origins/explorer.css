@@ -100,19 +100,7 @@
   gap: .85rem;
   margin-top: .85rem;
 }
-.origin-product {
-  display: flex;
-  align-items: center;
-  gap: .85rem;
-  padding: .75rem 1rem;
-  border: 1px solid var(--storefront-border);
-  border-radius: 1rem;
-  background: var(--theme-panel);
-  font-weight: bold;
-  min-height: 4.5rem;
-}
-.origin-product img { flex: none; }
-.origin-product::after { content: "←"; margin-inline-start: auto; color: var(--storefront-accent); }
+.origin-coffees > .catalog-card { max-width: 22rem; }
 .origin-coffees details { text-align: center; }
 .origin-grid { text-align: right; }
 @media (min-width: 600px) {
@@ -129,8 +117,6 @@
   .pin[data-country=BR] span { left: auto; right: 100%; }
   .zoom button { width: 2.25rem; height: 2.25rem; }
 }
-.origin-product:hover { text-decoration: underline; }
-.origin-product img { object-fit: contain; }
 .explorer .storefront-button { width: 100%; cursor: pointer; }
 .credits { display: inline-block; font-size: .83rem; margin-top: 1rem; text-decoration: underline; }
 @media (max-width: 860px) {
