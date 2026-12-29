@@ -18,6 +18,8 @@ Record the pulled SHA and independently identify the previous live SHA or immuta
 
 Baseline: `b7cbc0b9ad02b17808165c8cdd9a04dc94c1fb54` (exclusive, previous handoff, not proof of server state).
 
+Deploy templates/home.html, landing/hero.css and landing/hero.js together. Publish and invalidate both assets, then reload web workers. The hero adds no dependencies, configuration or database migrations. Verify / on mobile, tablet and desktop with multiple category covers. Confirm continuous last-to-first rotation, no direction buttons, swipe and drag, tap to pause and resume, keyboard arrows and category caption links. Reduced motion must start paused. A single image stays static. Restore the previous home template and both assets together if the gallery regresses.
+
 Deploy templates/storefront/header.html with landing/storefront.css and landing/header.js. Refresh both static caches and reload the web service. No new migration, environment variable or dependency is required for the header. Check guest and member navigation on mobile, tablet and desktop. Confirm the full-width header becomes rounded 2px below the viewport top after scrolling and resets at the top. Test search, cart, sign-in and the brand home link. Restore the prior template and static assets together on regression.
 
 The catalog update removes the discount switch from /products/ and retains the homepage link to /products/?discounted=1. Deploy the matching Django views and templates, refresh landing/offers.css and reload web workers. This change adds no migrations or settings. Verify the switch is absent, the deals link still works and the filtered view links back to all products. With offers enabled and eligible products, check the homepage section below categories. Restore the previous web and static release together if needed.
@@ -32,7 +34,7 @@ The showcase refresh affects development fixtures and commands only. No producti
 - Compact homepage offer cards link photos and descriptions to product details. Cart controls and favorite hearts act independently. The discount limit appears inline.
 
 <!-- inventory -->
-Target revision: `546939bb9c05352e3f780915bba9ca6fffa020fc`
+Target revision: `dec1a38d20e2dc909acdc59343be4a921dad3cb5`
 
 ### Commits in order
 
@@ -63,6 +65,8 @@ Target revision: `546939bb9c05352e3f780915bba9ca6fffa020fc`
 - 19a2883 Remove catalog discount switch and verify homepage showcase promotions
 - 6e6f4ad Record catalog switch removal and homepage verification in rollout guide
 - 546939b Float the shared storefront header on scroll and simplify navigation
+- 3fd1509 Document storefront header rollout and recovery
+- dec1a38 Rotate homepage hero images in a seamless swipeable loop without directional controls
 
 ### Changed migration files
 
