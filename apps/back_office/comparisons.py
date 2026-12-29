@@ -49,15 +49,16 @@ def validate_choice(form):
     """Run inside the catalog lock, before any file or product write."""
     data = form.data
     source = form.instance
-    current = ProductComparisonSuggestion.objects.filter(source_id=source.pk).first()
     form.choice = None
-    if any(len(data.getlist(k)) > 1 for k in ("choice", "revision", "target_id", "target_sku")):
+    keys = ("choice", "revision", "target_id", "target_sku")
+    if hasattr(data, "getlist") and any(len(data.getlist(k)) > 1 for k in keys):
         raise ValidationError("فقط یک پیشنهاد مجاز است.")
     action = data.get("choice", "keep")
     key = data.get("target_id", "")
     sku = data.get("target_sku", "").strip()
     if action == "keep" and not key and not sku:
         return
+    current = ProductComparisonSuggestion.objects.filter(source_id=source.pk).first()
     if data.get("revision") != (str(current.revision) if current else "empty"):
         raise ValidationError("پیشنهاد تغییر کرده است. انتخاب فعلی را بررسی و دوباره اقدام کنید.")
     if action == "clear" and not key and not sku:
