@@ -18,6 +18,8 @@ Record the pulled SHA and independently identify the previous live SHA or immuta
 
 Baseline: `b7cbc0b9ad02b17808165c8cdd9a04dc94c1fb54` (exclusive, previous handoff, not proof of server state).
 
+Deploy templates/storefront/header.html with landing/storefront.css and landing/header.js. Refresh both static caches and reload the web service. No new migration, environment variable or dependency is required for the header. Check guest and member navigation on mobile, tablet and desktop. Confirm the full-width header becomes rounded 2px below the viewport top after scrolling and resets at the top. Test search, cart, sign-in and the brand home link. Restore the prior template and static assets together on regression.
+
 The catalog update removes the discount switch from /products/ and retains the homepage link to /products/?discounted=1. Deploy the matching Django views and templates, refresh landing/offers.css and reload web workers. This change adds no migrations or settings. Verify the switch is absent, the deals link still works and the filtered view links back to all products. With offers enabled and eligible products, check the homepage section below categories. Restore the previous web and static release together if needed.
 
 The staff shopping checklist requires a web release, orders.0008_purchase_mark and the matching static bundle. It introduces no environment variables, workers, scheduled jobs or package changes. Apply the additive migration after orders.0007 and before activating the web release. Existing orders start unchecked. Coordinate the first use with buyers to reconcile purchases already made offline.
@@ -30,7 +32,7 @@ The showcase refresh affects development fixtures and commands only. No producti
 - Compact homepage offer cards link photos and descriptions to product details. Cart controls and favorite hearts act independently. The discount limit appears inline.
 
 <!-- inventory -->
-Target revision: `19a28839f13f6bc2b32663cef0e4ff015f277e2d`
+Target revision: `546939bb9c05352e3f780915bba9ca6fffa020fc`
 
 ### Commits in order
 
@@ -59,6 +61,8 @@ Target revision: `19a28839f13f6bc2b32663cef0e4ff015f277e2d`
 - 3ccda28 Consolidate sourcing demand into a shared staff shopping checklist with A4 printing
 - 5271f34 Document shopping checklist rollout, staging checks and rollback for Codex
 - 19a2883 Remove catalog discount switch and verify homepage showcase promotions
+- 6e6f4ad Record catalog switch removal and homepage verification in rollout guide
+- 546939b Float the shared storefront header on scroll and simplify navigation
 
 ### Changed migration files
 
