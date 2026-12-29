@@ -17,6 +17,8 @@ Record the pulled SHA and independently identify the previous live SHA or immuta
 ## 2. Release scope
 
 Baseline: `b7cbc0b9ad02b17808165c8cdd9a04dc94c1fb54` (exclusive, previous handoff, not proof of server state).
+Release the shared product card views and templates with landing/product-card.css, landing/product-card.js, cart-control.js, catalog.css, categories.css, favorites.css, compare.css and origins/explorer.css and explorer.js. Rebuild and publish static assets, invalidate their caches and restart web workers together. The former home-offers assets and origin_product template are retired. This change adds no migrations, dependencies or settings. Verify guest and member cards on home, listings, favorites, origins after country changes and comparison at mobile, tablet and desktop widths. Check pricing, stock, quick add through removal, offer limits, favorites, reduced motion and the separate second-product chooser from details. Roll back views, templates and the matching static bundle together if controls regress.
+
 
 Deploy templates/home.html, landing/hero.css and landing/hero.js together. Publish and invalidate both assets, then reload web workers. The hero adds no dependencies, configuration or database migrations. Verify / on mobile, tablet and desktop with multiple category covers. Confirm continuous last-to-first rotation, no direction buttons, swipe and drag, tap to pause and resume, keyboard arrows and category caption links. Reduced motion must start paused. A single image stays static. Restore the previous home template and both assets together if the gallery regresses.
 
@@ -34,7 +36,7 @@ The showcase refresh affects development fixtures and commands only. No producti
 - Compact homepage offer cards link photos and descriptions to product details. Cart controls and favorite hearts act independently. The discount limit appears inline.
 
 <!-- inventory -->
-Target revision: `dec1a38d20e2dc909acdc59343be4a921dad3cb5`
+Target revision: `291ba487139095aaeb14082453176dc2210f8e8e`
 
 ### Commits in order
 
@@ -67,6 +69,8 @@ Target revision: `dec1a38d20e2dc909acdc59343be4a921dad3cb5`
 - 546939b Float the shared storefront header on scroll and simplify navigation
 - 3fd1509 Document storefront header rollout and recovery
 - dec1a38 Rotate homepage hero images in a seamless swipeable loop without directional controls
+- fd23209 Document hero carousel release, verification and recovery
+- 291ba48 Unify storefront product cards and animate cart and favorite controls
 
 ### Changed migration files
 
