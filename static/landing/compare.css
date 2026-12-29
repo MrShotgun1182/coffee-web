@@ -1,5 +1,4 @@
 .storefront .compare-link,
-.compare-note a,
 .comparison nav a {
   color: var(--storefront-accent);
   font-weight: 700;
@@ -12,15 +11,8 @@
   flex: none;
   border-top: 1px solid var(--storefront-border);
 }
-.compare-note {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: .75rem;
-  padding: 1rem;
-  background: var(--storefront-cream);
-  overflow-wrap: anywhere;
-}
+.compare-role { display: block; margin-bottom: .6rem; }
+.storefront .compare-link { overflow-wrap: anywhere; }
 .storefront .comparison {
   max-width: 68rem;
   margin: auto;
@@ -45,7 +37,3 @@
   padding: .65rem .4rem;
   border-bottom: 1px solid var(--storefront-border);
 }
-
-.compare-note summary { cursor: pointer; font-weight: 700; }
-.compare-note details { max-height: 18rem; overflow: auto; }
-.compare-note details a { display: block; padding-block: .7rem; }

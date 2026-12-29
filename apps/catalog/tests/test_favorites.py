@@ -22,6 +22,8 @@ class FavoriteTests(TestCase):
         other = ProductModel.objects.create(
             category=self.product.category, name="Tea", sku="tea", unit="kg", sale_price_toman=30000,
         )
+        from catalog.models import ProductComparisonSuggestion
+        ProductComparisonSuggestion.objects.create(source=self.product, target=other)
         ProductOffer.objects.create(product=self.product, percent=10, quota=10)
         with self.settings(STOREFRONT_OFFERS=True):
             for url in (

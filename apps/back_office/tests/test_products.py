@@ -240,6 +240,8 @@ class ProductManagementTests(TestCase):
         other = ProductModel.objects.create(
             name="دوم", sku="B", category=self.category, unit="piece", sale_price_toman=10,
         )
+        from catalog.models import ProductComparisonSuggestion
+        ProductComparisonSuggestion.objects.create(source=product, target=other)
         for url in (reverse("catalog:product-detail", args=[product.pk]),
                     reverse("catalog:compare", args=[product.pk, other.pk])):
             page = self.client.get(url)

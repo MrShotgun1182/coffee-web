@@ -88,3 +88,21 @@ class ComparisonWrites(TransactionTestCase):
             for product in ListStaffProducts("", None):
                 if hasattr(product, "suggestion"):
                     self.assertEqual(product.suggestion.status, "فعال")
+
+    def test_lookup_access_and_ranking(self):
+        url = reverse("back_office:comparison_candidates")
+        self.c.name = "A"
+        self.c.save()
+        result = self.client.get(url, {"q": "A", "category": self.c.category_id})
+        self.assertIn("no-store", result.headers["Cache-Control"])
+        self.assertEqual(result.json()["items"][0]["id"], str(self.a.pk))
+        self.assertEqual(self.client.post(url).status_code, 405)
+        self.assertEqual(self.client.get(url, {"q": "A" * 151}).status_code, 400)
+        self.assertEqual(self.client.get(url, {"q": "B", "source": self.b.pk}).json()["items"], [])
+        staff = UserModel.objects.get(is_staff=True)
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(staff)
+        self.assertEqual(client.post(self.url, {**self.data, "target_id": self.b.pk}).status_code, 403)
+        staff.is_active = False
+        staff.save()
+        self.assertEqual(self.client.get(url, {"q": "A"}).status_code, 403)

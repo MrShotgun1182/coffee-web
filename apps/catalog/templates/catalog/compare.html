@@ -18,6 +18,7 @@
     <div class="compare-pair">
       {% for product in products %}
         <article>
+          <strong class="compare-role">{% if forloop.first %}محصول انتخابی شما{% else %}پیشنهاد فروشگاه{% endif %}</strong>
           {% include "catalog/product_card.html" %}
           {% if product.brand %}<p>برند: {{ product.brand }}</p>{% endif %}
           <p>واحد فروش: {{ product|persian_unit }}</p>

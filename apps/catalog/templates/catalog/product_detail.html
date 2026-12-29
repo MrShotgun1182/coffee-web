@@ -47,7 +47,11 @@
         {% else %}
         <p class="detail-price"><span>قیمت هر {{ product|persian_unit }}</span><strong><bdi>{{ product.sale_price_toman|toman_price }}</bdi> تومان</strong></p>
         {% endif %}
-        <a class="compare-link" href="{% url 'catalog:product-list' %}?compare={{ product.pk }}">مقایسه با محصول دیگر</a>
+        {% if recommended %}
+          <a class="compare-link" href="{% url 'catalog:compare' product.pk recommended.pk %}">
+            مقایسه با {{ recommended.name }}{% if recommended.brand %} · {{ recommended.brand }}{% endif %} · {{ recommended|persian_unit }}
+          </a>
+        {% endif %}
         <section class="ordering" aria-label="سفارش محصول">
           {% for message in messages %}<p role="alert">{{ message }}</p>{% endfor %}
           {% if product.can_order %}

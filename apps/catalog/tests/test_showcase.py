@@ -68,10 +68,14 @@ class ShowcaseTests(TestCase):
                 self.assertTrue(origin.products.exists())
             self.assertTrue(previous.issubset(ProductModel.objects.values_list("pk", "name")))
             edited = products[0]
+            from catalog.models import ProductComparisonSuggestion
+            pair = ProductComparisonSuggestion.objects.create(source=edited, target=products[1])
             edited.name = "ویرایش مدیر"
             edited.save()
             call_command("seed_showcase", stdout=StringIO())
             edited.refresh_from_db()
+            pair.refresh_from_db()
+            self.assertEqual(pair.target_id, products[1].pk)
             self.assertEqual(edited.name, "ویرایش مدیر")
             self.assertEqual(ProductModel.objects.count(), 81 + len(previous))
 

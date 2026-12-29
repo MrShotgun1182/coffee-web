@@ -2,11 +2,14 @@ from uuid import UUID
 
 from django.conf import settings
 from django.http import Http404, HttpRequest, HttpResponse
-from django.shortcuts import render
+from django.contrib import messages
+from django.shortcuts import redirect, render
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
 from catalog import repositories as catalog_repositories
 from catalog.repositories.product_repository import homepage_offer_candidates, mark_favorites
+from catalog.services.comparisons import recommended_for
 from catalog.services.storefront_offers import mark_offers
 from catalog.models import StorefrontSettings
 from catalog.services.product_cards import card_context
@@ -60,8 +63,13 @@ def StorefrontHomeView(request: HttpRequest) -> HttpResponse:
     })
 
 
+@never_cache
 @require_safe
 def ProductListView(request: HttpRequest) -> HttpResponse:
+    if "compare" in request.GET:
+        params = request.GET.copy()
+        del params["compare"]
+        return redirect(request.path + ("?" + params.urlencode() if params else ""))
     roots = _roots()
     key = request.GET.get("category_id", "")
     legacy = request.GET.get("category", "").strip()[:150]
@@ -84,12 +92,6 @@ def ProductListView(request: HttpRequest) -> HttpResponse:
                 break
         if not selected:
             raise Http404
-    first = None
-    if key_to_compare := request.GET.get("compare"):
-        try:
-            first = _public_product(UUID(key_to_compare))
-        except ValueError as error:
-            raise Http404 from error
     products = catalog_repositories.ListPublicProductsRepository(
         legacy, category_id=selected.pk if selected else None, query=query,
     )
@@ -103,7 +105,6 @@ def ProductListView(request: HttpRequest) -> HttpResponse:
         **card_context(request, products),
         "discounted": discounted,
         "roots": roots,
-        "first": first,
         "parent": parent,
         "selected": selected,
         "query": query,
@@ -120,11 +121,16 @@ def _public_product(product_id: UUID):
     return product
 
 
+@never_cache
 @require_safe
 def ProductComparisonView(request: HttpRequest, first: UUID, second: UUID) -> HttpResponse:
     if first == second:
         raise Http404
     products = [_public_product(first), _public_product(second)]
+    if recommended_for(products[0]) != products[1]:
+        if request.method == "GET":
+            messages.info(request, "این مقایسه دیگر در دسترس نیست.")
+        return redirect("catalog:product-detail", product_id=first)
     for product in products:
         product.primary_images = product.gallery
     mark_offers(request.user, products)
@@ -132,6 +138,7 @@ def ProductComparisonView(request: HttpRequest, first: UUID, second: UUID) -> Ht
     return render(request, "catalog/compare.html", card_context(request, products))
 
 
+@never_cache
 @require_safe
 def ProductDetailView(request: HttpRequest, product_id: UUID) -> HttpResponse:
     product = _public_product(product_id)
@@ -139,5 +146,6 @@ def ProductDetailView(request: HttpRequest, product_id: UUID) -> HttpResponse:
     mark_offers(request.user, [product])
     return render(request, "catalog/product_detail.html", {
         "product": product,
+        "recommended": recommended_for(product),
         "initial_amount": CalculateLineAmountService(product.sale_price_toman, product.storefront_minimum),
     })
