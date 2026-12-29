@@ -18,9 +18,13 @@ Record the pulled SHA and independently identify the previous live SHA or immuta
 
 Baseline: `b7cbc0b9ad02b17808165c8cdd9a04dc94c1fb54` (exclusive, previous handoff, not proof of server state).
 
-The curate-product-comparisons proposal is documentation only. It adds no runtime changes, migration, configuration, build, restart or rollback step. Its staged rollout applies only to a future implementation.
+Roll out curated comparisons in two stages. Keep the clean main checkout intact. For the first stage use a separate immutable build from c4fbd07, including the staff picker, back-office/comparison.js, products.css and the old public chooser. Apply the normal build, safety, testing and activation procedure to each stage. Review the migration plan and backup before applying catalog.0011_productcomparisonsuggestion. It creates an empty table with no inferred pairs. No new dependency, environment variable or seed command is required. Avoid mixed-version product deletions and legacy pruning while old workers lack the new relation.
 
-Release the shared product card views and templates with landing/product-card.css, landing/product-card.js, cart-control.js, catalog.css, categories.css, favorites.css, compare.css and origins/explorer.css and explorer.js. Rebuild and publish static assets, invalidate their caches and restart web workers together. The former home-offers assets and origin_product template are retired. This change adds no migrations, dependencies or settings. Verify guest and member cards on home, listings, favorites, origins after country changes and comparison at mobile, tablet and desktop widths. Check pricing, stock, quick add through removal, offer limits, favorites, reduced motion and the separate second-product chooser from details. Roll back views, templates and the matching static bundle together if controls regress.
+Have authorized support staff prepare assignments through product management. The staff status indicates projected storefront visibility during stage one. Before activating the full main build, confirm at least one visible assignment, review coverage of priority products with support and record intentional gaps. If coverage is missing keep the first stage serving and report pending coverage. Never generate sample mappings in production.
+
+For the second stage publish the current templates, views and matching static assets including landing/compare.css. Invalidate affected caches and reload workers. Verify a named direct comparison from details, no card chooser, redirect of stale public pairs, hidden pair 404s, unavailable source, paused target, guest and member actions and legacy filtered search. Check RTL staff search and exact SKU fallback at phone and desktop widths. To recover, restore the first stage and matching assets with the table intact. Export links before any separately approved destructive reversal. Suspend deletion and pruning if rolling further back to software unaware of the table.
+
+Release the shared product card views and templates with landing/product-card.css, landing/product-card.js, cart-control.js, catalog.css, categories.css, favorites.css, compare.css and origins/explorer.css and explorer.js. Rebuild and publish static assets, invalidate their caches and restart web workers together. The former home-offers assets and origin_product template are retired. This change adds no migrations, dependencies or settings. Verify guest and member cards on home, listings, favorites, origins after country changes and comparison at mobile, tablet and desktop widths. Check pricing, stock, quick add through removal, offer limits, favorites, reduced motion and the current comparison flow for the active stage. Roll back views, templates and the matching static bundle together if controls regress.
 
 
 Deploy templates/home.html, landing/hero.css and landing/hero.js together. Publish and invalidate both assets, then reload web workers. The hero adds no dependencies, configuration or database migrations. Verify / on mobile, tablet and desktop with multiple category covers. Confirm continuous last-to-first rotation, no direction buttons, swipe and drag, tap to pause and resume, keyboard arrows and category caption links. Reduced motion must start paused. A single image stays static. Restore the previous home template and both assets together if the gallery regresses.
@@ -39,7 +43,7 @@ The showcase refresh affects development fixtures and commands only. No producti
 - Compact homepage offer cards link photos and descriptions to product details. Cart controls and favorite hearts act independently. The discount limit appears inline.
 
 <!-- inventory -->
-Target revision: `d3c759bfe5f110239de03ff41720b4a61e54d294`
+Target revision: `c791de2706d2e08597ef8acabac282426c26bbe0`
 
 ### Commits in order
 
@@ -76,12 +80,17 @@ Target revision: `d3c759bfe5f110239de03ff41720b4a61e54d294`
 - 291ba48 Unify storefront product cards and animate cart and favorite controls
 - 0f44d3a Document shared card release checks and recovery
 - d3c759b Specify staff-curated comparison suggestions and legacy link handling
+- 846d297 Record documentation-only comparison proposal in handoff
+- 4c1635a Prepare comparison assignments in support before switching public navigation
+- c4fbd07 Cover concurrent support edits and handle plain form data
+- c791de2 Route product comparisons through eligible staff recommendations
 
 ### Changed migration files
 
 - `apps/catalog/migrations/0008_favorite.py`
 - `apps/catalog/migrations/0009_productoffer.py`
 - `apps/catalog/migrations/0010_offer_revision.py`
+- `apps/catalog/migrations/0011_productcomparisonsuggestion.py`
 - `apps/orders/migrations/0006_priceallocation_allocationevent_and_more.py`
 - `apps/orders/migrations/0007_promotional_payment_window.py`
 - `apps/orders/migrations/0008_purchase_mark.py`
