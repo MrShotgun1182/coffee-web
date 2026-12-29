@@ -108,13 +108,14 @@ confirmed prices. Readiness does not submit an order.
 
 ## Development seed data
 
-With the development stack running, load the optional catalog and cart examples:
+For the full site demo use [seed_showcase](fake_data/README.md).
+The separate cart regression examples include unavailable products:
 
 ```sh
 docker compose exec web python manage.py seed_demo
 ```
 
-Apply migrations through catalog 0004 before running the command. To refresh
+Apply all pending migrations before running the command. To refresh
 an existing demo catalog without creating accounts or carts, run
 `docker compose exec web python manage.py seed_demo --catalog-only`.
 This fills missing demo specifications, including shared parent fields,
@@ -207,7 +208,7 @@ photo sources. Keep the credits available when deploying static files.
 
 ## Full presentation catalog
 
-For a complete development storefront with 648 orderable products, run
+For a complete development storefront with 81 orderable products, run
 `docker compose exec web python manage.py seed_showcase` after startup
 migrations. See [fake_data](fake_data/README.md) for setup, coverage and
 rerun behavior. This optional command works independently of `seed_demo`.

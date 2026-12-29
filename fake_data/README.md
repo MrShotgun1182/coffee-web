@@ -1,30 +1,37 @@
-# Presentation catalog
+# Coffee House development demo
 
-This directory contains 648 fictional sellable variants. Each of the 27
-seeded subcategories has eight base products in three sizes. The ten parent
-categories display their descendants. The hidden archive used by cart tests
-is intentionally excluded. The 72 coffee variants include single origins
-and blends linked to ET, KE, CO and BR.
+The showcase contains 81 products across 10 parent categories. Each of the
+27 visible subcategories has three distinct products. Nine coffees cover
+all four origins. The hidden archive belongs to the separate cart test fixture.
 
-## Load a demo
+## Load or upgrade
 
-Use a development database with the standard category hierarchy, the four
-origin profiles and DEBUG enabled. From the repository root run
+Use a development database with DEBUG enabled. After the web container starts,
+run these commands from the repository root.
 
 ```sh
-docker compose up -d --build
-docker compose exec web python manage.py seed_showcase
+docker compose exec web python manage.py migrate
+docker compose exec web python manage.py seed_showcase --replace
 ```
 
-Wait for the web service to finish its startup migrations before running the
-second command. Without Compose, run `python manage.py migrate` followed by
-`python manage.py seed_showcase` in the configured development environment.
+Without Compose use the same manage.py commands locally. The initial import
+creates 81 products. The optional `--replace` flag removes up to 567 obsolete
+variants from the old 648-product showcase. It checks deterministic IDs and
+the original product, specification, origin and image metadata against
+legacy.sha256. It skips products with orders, favorites, offers or cart lines.
+Stored media files remain on disk. Edited or unrelated products and the
+separate `seed_demo` cart fixtures can increase the total above 81.
 
-The first run on a clean database reports `Created 648 products. Kept 0.`
-Reruns skip existing showcase SKUs, preserving edits. No accounts, carts,
-orders or passwords are created. The older seed_demo command is optional and
-includes intentionally incomplete and unavailable test products. For a clean
-presentation use a separate database with only seed_showcase.
+The full command creates three offers, three customers with café profiles,
+favorites, carts, suggestions, delivered orders, simulated receipts, invoices
+and feedback. It sets up delivery and dummy bank details only when missing.
+Never transfer funds. An inactive reviewer has no usable password.
+A new current-month league includes enrollment, purchase points and rewards
+when no season exists for the month. Existing seasons are preserved.
+
+Save the generated customer passwords from the first run. Reruns keep existing
+customer data and passwords. Add `--catalog-only` to skip all activity and settings.
+Use a fresh development database for an isolated presentation.
 
 ## Contents
 
@@ -35,7 +42,8 @@ presentation use a separate database with only seed_showcase.
   using the storefront fonts. The command copies these to product media.
 - Each SKU and its derived UUID identify one variant. Edit records before
   initial import. Existing category fields are matched by label. The importer
-  adds missing local fields and stops if a custom field lacks a value.
+  adds missing local fields and uses «نمونه» for additional custom fields.
+  Default category IDs continue to work after display name changes.
 - All commercial details and flavor profiles are illustrative. Do not use
   this dataset as a live price list or as verified product information.
 

@@ -20,7 +20,7 @@ class ShowcaseTests(TestCase):
             call_command("refresh_demo_photos")
 
     def test_refresh_only_original_seed_paths(self):
-        with TemporaryDirectory() as media, self.settings(DEBUG=True, MEDIA_ROOT=media):
+        with TemporaryDirectory() as media, self.settings(DEBUG=True, MEDIA_ROOT=media, RECEIPT_ROOT=media):
             call_command("seed_demo", catalog_only=True, stdout=StringIO())
             beans = ProductModel.objects.get(sku="DEMO-BEANS")
             photo = beans.images.get(is_primary=True)
@@ -36,7 +36,7 @@ class ShowcaseTests(TestCase):
                 self.assertEqual(milk.images.get(is_primary=True).image.name, "products/custom.webp")
 
     def test_complete_catalog_alongside_existing_demo(self):
-        with TemporaryDirectory() as media, self.settings(DEBUG=True, MEDIA_ROOT=media):
+        with TemporaryDirectory() as media, self.settings(DEBUG=True, MEDIA_ROOT=media, RECEIPT_ROOT=media):
             call_command("seed_demo", catalog_only=True, stdout=StringIO())
             previous = set(ProductModel.objects.values_list("pk", "name"))
             call_command("seed_showcase", stdout=StringIO())
@@ -45,8 +45,8 @@ class ShowcaseTests(TestCase):
             ).prefetch_related("images", "origins")
             leaves = CategoryModel.objects.filter(parent__is_active=True, is_active=True)
             self.assertEqual(leaves.count(), 27)
-            self.assertEqual(Counter(p.category_id for p in products), {leaf.pk: 24 for leaf in leaves})
-            self.assertEqual(len({p.name for p in products}), 648)
+            self.assertEqual(Counter(p.category_id for p in products), {leaf.pk: 3 for leaf in leaves})
+            self.assertEqual(len({p.name for p in products}), 81)
             self.assertEqual(len({p.category.parent_id for p in products}), 10)
             files = set()
             for item in products:
@@ -62,8 +62,8 @@ class ShowcaseTests(TestCase):
                 with Image.open(image.image.path) as photo:
                     self.assertEqual(photo.size, (800, 560))
                     photo.verify()
-            self.assertEqual(len(files), 648)
-            self.assertGreaterEqual(sum("/photos/" in name for name in files), 72)
+            self.assertEqual(len(files), 81)
+            self.assertGreaterEqual(sum("/photos/" in name for name in files), 9)
             for origin in OriginModel.objects.all():
                 self.assertTrue(origin.products.exists())
             self.assertTrue(previous.issubset(ProductModel.objects.values_list("pk", "name")))
@@ -73,4 +73,55 @@ class ShowcaseTests(TestCase):
             call_command("seed_showcase", stdout=StringIO())
             edited.refresh_from_db()
             self.assertEqual(edited.name, "ویرایش مدیر")
-            self.assertEqual(ProductModel.objects.count(), 648 + len(previous))
+            self.assertEqual(ProductModel.objects.count(), 81 + len(previous))
+
+    def test_compact_showcase_on_fresh_database(self):
+        from accounts.models import CafeProfileModel, ProductSuggestionModel, PurchaseFeedbackModel
+        from cart.models import CartLineModel
+        from catalog.models import Favorite, ProductOffer
+        from loyalty.models import Contribution, Enrollment, RewardEntry
+        from orders.models import InvoiceModel, OrderModel, ReceiptModel
+        from orders.receipt_storage import GetReceiptStorage
+
+        leaf = CategoryModel.objects.get(name="دانه قهوه")
+        leaf.name = "دانه اسپرسو"
+        leaf.attribute_fields = [{"id": "extra", "label": "ویژگی جدید"}]
+        leaf.save()
+        with TemporaryDirectory() as media, self.settings(DEBUG=True, MEDIA_ROOT=media, RECEIPT_ROOT=media):
+            call_command("seed_showcase", catalog_only=True, stdout=StringIO())
+            self.assertFalse(CafeProfileModel.objects.exists())
+            self.assertEqual(leaf.products.count(), 3)
+            for _ in range(2):
+                call_command("seed_showcase", replace=True, stdout=StringIO())
+            self.assertEqual(ProductModel.objects.count(), 81)
+            self.assertEqual(Favorite.objects.count(), 9)
+            self.assertEqual(CartLineModel.objects.count(), 9)
+            for model in (ProductOffer, CafeProfileModel, ProductSuggestionModel, PurchaseFeedbackModel,
+                          OrderModel, InvoiceModel, ReceiptModel, Enrollment, Contribution, RewardEntry):
+                self.assertEqual(model.objects.count(), 3, model.__name__)
+            for receipt in ReceiptModel.objects.all():
+                self.assertTrue(GetReceiptStorage().exists(receipt.image_key))
+
+    def test_replace_only_removes_matching_unused_variants(self):
+        from pathlib import Path
+        from catalog.management.legacy_showcase import fingerprint, prune_showcase
+        from catalog.management.showcase_activity import showcase_id
+        from catalog.models import ProductOffer
+
+        leaf = CategoryModel.objects.get(name="شیر")
+        samples = []
+        for sku in ("SHOW-unused", "SHOW-edited", "SHOW-linked"):
+            samples.append(ProductModel.objects.create(
+                pk=showcase_id(sku), category=leaf, sku=sku, name=sku,
+                unit="liter", sale_price_toman=100000,
+            ))
+        with TemporaryDirectory() as directory:
+            data = Path(directory)
+            for product in samples:
+                product.refresh_from_db()
+            (data / "legacy.sha256").write_text("\n".join(fingerprint(p) for p in samples))
+            samples[1].name = "ویرایش مدیر"
+            samples[1].save()
+            ProductOffer.objects.create(product=samples[2], percent=10, quota=10)
+            self.assertEqual(prune_showcase(data, set()), 1)
+            self.assertEqual(set(ProductModel.objects.all()), set(samples[1:]))
