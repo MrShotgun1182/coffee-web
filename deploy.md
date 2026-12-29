@@ -18,7 +18,7 @@ Record the pulled SHA and independently identify the previous live SHA or immuta
 
 Baseline: `b7cbc0b9ad02b17808165c8cdd9a04dc94c1fb54` (exclusive, previous handoff, not proof of server state).
 
-Last application change for this release: `13bbe359ba82dd7ac2dc0f973f3a7ea2316f937c`. The subsequent handoff policy and report template require no application restart.
+The showcase refresh affects development fixtures and commands only. No production build, configuration, migration or restart is required for this change alone. Never run the demo on production. In development, verify with the showcase, cart seed and delivery seed tests. Restore the development database and media backup to undo an import. Retain the steps below for outstanding application changes through 13bbe35.
 
 - Customers can save products privately and manage a paginated favorites gallery.
 - Staff can schedule, pause, copy and audit limited discounts and review retained sales. Shared and customer quotas and reward comparisons affect checkout.
@@ -26,7 +26,7 @@ Last application change for this release: `13bbe359ba82dd7ac2dc0f973f3a7ea2316f9
 - Compact homepage offer cards link photos and descriptions to product details. Cart controls and favorite hearts act independently. The discount limit appears inline.
 
 <!-- inventory -->
-Target revision: `f3f24247372c776fff8a61920f267c2188984c4b`
+Target revision: `f3b96aef95cc13bce4167aa3f316cbff89155873`
 
 ### Commits in order
 
@@ -47,6 +47,9 @@ Target revision: `f3f24247372c776fff8a61920f267c2188984c4b`
 - fe35796 Enable limited discounts, staff offer management, retained sales reporting and automatic expiry
 - 13bbe35 Add compact interactive homepage offer cards with linked product details
 - f3f2424 Configure Codex release maintenance and local server deployment reporting
+- 3bf60eb Document the main pull, offer rollout, verification and recovery procedure
+- d51a64f Detail session rollout, migration dependencies and payment acceptance checks
+- f3b96ae Refresh the development showcase with three products per subcategory and sample customer activity
 
 ### Changed migration files
 
