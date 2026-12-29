@@ -92,6 +92,9 @@ class OfferTests(TestCase):
         with self.settings(STOREFRONT_OFFERS=False):
             self.assertNotContains(self.client.get(listing), 'class="sale"')
         with self.settings(STOREFRONT_OFFERS=True):
+            for url in (reverse("catalog:product-list"), listing):
+                self.assertNotContains(self.client.get(url), "فقط تخفیف‌دارها")
+            self.assertContains(self.client.get(listing), "همهٔ محصولات")
             for url in (listing, detail):
                 page = self.client.get(url)
                 self.assertContains(page, "۱۲٫۵٪ تخفیف")

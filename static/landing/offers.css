@@ -34,18 +34,5 @@
 .dealbox .stock { font-size: 15px; }
 .dealbox .sale { float: left; }
 .result-summary { flex-wrap: wrap; }
-.result-summary .sale-filter {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 14px;
-  color: #633f33;
-  margin-inline-start: auto;
-  min-height: 44px;
-}
-.sale-filter i { width: 34px; background: #b9a499; border-radius: 30px; padding: 3px; }
-.sale-filter i::after { content: ''; display: block; width: 15px; height: 15px; border-radius: 50%; background: white; }
-.sale-filter[aria-checked=true] i { background: #a80016; }
-.sale-filter[aria-checked=true] i::after { margin-inline-start: auto; }
 .promo-head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
 .promo-head a { color:var(--theme-primary); font-weight:700; }

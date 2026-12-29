@@ -4,7 +4,7 @@
 
 ### Requirement: Promotional product discovery
 
-The system SHALL offer a discounted-only filter and show the original and special prices, percentage, remaining quantity with unit and applicable personal limit and end date on cards and detail pages.
+The system SHALL link to discounted products from the homepage without a discount switch on the product list and show the original and special prices, percentage, remaining quantity with unit and applicable personal limit and end date on cards and detail pages.
 
 #### Scenario: Base price
 

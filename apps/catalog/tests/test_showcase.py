@@ -94,6 +94,12 @@ class ShowcaseTests(TestCase):
             for _ in range(2):
                 call_command("seed_showcase", replace=True, stdout=StringIO())
             self.assertEqual(ProductModel.objects.count(), 81)
+            with self.settings(STOREFRONT_OFFERS=True):
+                home = self.client.get("/")
+                self.assertContains(home, 'class="home-offer"', count=3)
+                self.assertContains(home, 'id="homepage-deals"')
+            with self.settings(STOREFRONT_OFFERS=False):
+                self.assertNotContains(self.client.get("/"), 'id="homepage-deals"')
             self.assertEqual(Favorite.objects.count(), 9)
             self.assertEqual(CartLineModel.objects.count(), 9)
             for model in (ProductOffer, CafeProfileModel, ProductSuggestionModel, PurchaseFeedbackModel,

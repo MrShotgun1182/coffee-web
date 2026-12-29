@@ -100,7 +100,6 @@ def ProductListView(request: HttpRequest) -> HttpResponse:
     products.sort(key=lambda product: not product.can_order)
     return render(request, "catalog/product_list.html", {
         **_card_context(request, products),
-        "show_offers": settings.STOREFRONT_OFFERS,
         "discounted": discounted,
         "roots": roots,
         "first": first,

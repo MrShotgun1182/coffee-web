@@ -72,12 +72,7 @@
       {% endif %}
       <div class="result-summary">
         <strong>{% if query %}نتایج جستجوی «{{ query }}»{% elif selected %}{{ selected.name }}{% else %}فهرست محصولات{% endif %}</strong>
-        {% if show_offers %}
-          <a class="sale-filter" role="switch" aria-checked="{{ discounted|yesno:'true,false' }}"
-             href="{% if discounted %}{% querystring discounted=None %}{% else %}{% querystring discounted='1' %}{% endif %}">
-            <i aria-hidden="true"></i>فقط تخفیف‌دارها
-          </a>
-        {% endif %}
+        {% if discounted %}<a href="{{ product_list_url }}{% querystring discounted=None %}">همهٔ محصولات</a>{% endif %}
         <span>{{ products|length|toman_price }} محصول</span>
         {% if query %}<a href="{{ product_list_url }}{% querystring q=None %}">پاک کردن جستجو ×</a>{% endif %}
       </div>
